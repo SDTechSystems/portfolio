@@ -23,6 +23,9 @@ export const siteConfig = {
   github: 'https://github.com/SDTechSystems',
   // WhatsApp Business with country code, digits only (57 = Colombia).
   whatsapp: '573058147293',
+  // Public profiles that belong to the business (Instagram, Facebook...). They go into the
+  // structured data as "sameAs" so search engines link them to the site. Add only real ones.
+  profiles: [] as string[],
   defaultLocale: 'es' as Locale,
 };
 

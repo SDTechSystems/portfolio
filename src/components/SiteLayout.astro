@@ -11,6 +11,19 @@ const suffix=path??(projectId?`proyectos/${projectId}/`:'');
 const url=(lang:string)=>new URL(`${base}${lang}/${suffix}`,Astro.site).href;
 // Intake forms may only reach Google Forms; every other page keeps connections blocked.
 const connectSrc=connect?`connect-src ${connect}`:"connect-src 'none'";
+// Structured data (schema.org) so search engines and AI answers identify the business correctly.
+const home=new URL(base,Astro.site).href;
+const structuredData={
+  '@context':'https://schema.org',
+  '@graph':[
+    {'@type':'Organization','@id':`${home}#organization`,name:siteConfig.name,url:home,
+      logo:new URL(`${base}icon-192.png`,Astro.site).href,image:new URL(`${base}brand/og-card.png`,Astro.site).href,
+      email:siteConfig.email,
+      contactPoint:{'@type':'ContactPoint',contactType:'customer service',telephone:`+${siteConfig.whatsapp}`,email:siteConfig.email,availableLanguage:['es','en']},
+      sameAs:[siteConfig.github,...siteConfig.profiles]},
+    {'@type':'WebSite','@id':`${home}#website`,name:siteConfig.name,url:home,inLanguage:['es','en'],publisher:{'@id':`${home}#organization`}},
+  ],
+};
 ---
 <!doctype html>
 <html lang={locale}>
@@ -20,7 +33,8 @@ const connectSrc=connect?`connect-src ${connect}`:"connect-src 'none'";
   <meta http-equiv="Content-Security-Policy" content={import.meta.env.PROD?`form-action 'none'; frame-src 'none'; ${connectSrc}; object-src 'none'; base-uri 'self'`:"form-action 'none'; frame-src 'none'; object-src 'none'; base-uri 'self'"}/>
   <link rel="canonical" href={url(locale)}/>{!single&&<><link rel="alternate" hreflang="es" href={url('es')}/><link rel="alternate" hreflang="en" href={url('en')}/><link rel="alternate" hreflang="x-default" href={url('es')}/></>}
   <meta property="og:type" content="website"/><meta property="og:site_name" content={siteConfig.name}/><meta property="og:title" content={title}/><meta property="og:description" content={description}/><meta property="og:url" content={url(locale)}/><meta property="og:locale" content={locale==='es'?'es_CO':'en_US'}/><meta property="og:image" content={new URL(`${base}brand/og-card.png`,Astro.site).href}/><meta property="og:image:width" content="1200"/><meta property="og:image:height" content="630"/><meta property="og:image:alt" content="SD Tech Systems"/><meta name="twitter:card" content="summary_large_image"/>
-  <link rel="icon" href={`${base}favicon.ico`} sizes="any"/><link rel="icon" href={`${base}favicon-32.png`} type="image/png" sizes="32x32"/>
+  <link rel="icon" href={`${base}favicon.ico`} sizes="any"/><link rel="icon" href={`${base}favicon-32.png`} type="image/png" sizes="32x32"/><link rel="icon" href={`${base}icon-192.png`} type="image/png" sizes="192x192"/><link rel="apple-touch-icon" href={`${base}apple-touch-icon.png`}/>
+  <script is:inline type="application/ld+json" set:html={JSON.stringify(structuredData)}></script>
   <script is:inline>
     document.documentElement.classList.add('js');
     try {
