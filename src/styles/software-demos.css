@@ -1,14 +1,31 @@
+/* Fonts built by tools/fonts/subset.py: Latin text plus a symbols file that only downloads when a page uses one. */
 @font-face {
-  font-family: "SD Sans";
-  src: url("../assets/sd-sans.woff") format("woff");
-  font-weight: 400;
-  font-display: swap;
+  font-family:"SD Sans";
+  src:url("../assets/sd-sans.woff2") format("woff2");
+  font-weight:400;
+  font-display:swap;
+  unicode-range:U+0020-007E,U+00A0-017F,U+0192,U+0218-021B,U+02C6-02DD,U+2000-206F,U+20AC,U+2122,U+2212
 }
 @font-face {
-  font-family: "SD Sans";
-  src: url("../assets/sd-sans-bold.woff") format("woff");
-  font-weight: 700;
-  font-display: swap;
+  font-family:"SD Sans";
+  src:url("../assets/sd-sans-symbols.woff2") format("woff2");
+  font-weight:400;
+  font-display:swap;
+  unicode-range:U+2116,U+2160-216F,U+2190-21FF,U+221E,U+2248,U+2260,U+2264-2265,U+2300-23FF,U+25A0-25FF,U+2600-26FF,U+2700-27BF,U+FF0B
+}
+@font-face {
+  font-family:"SD Sans";
+  src:url("../assets/sd-sans-bold.woff2") format("woff2");
+  font-weight:700;
+  font-display:swap;
+  unicode-range:U+0020-007E,U+00A0-017F,U+0192,U+0218-021B,U+02C6-02DD,U+2000-206F,U+20AC,U+2122,U+2212
+}
+@font-face {
+  font-family:"SD Sans";
+  src:url("../assets/sd-sans-bold-symbols.woff2") format("woff2");
+  font-weight:700;
+  font-display:swap;
+  unicode-range:U+2116,U+2160-216F,U+2190-21FF,U+221E,U+2248,U+2260,U+2264-2265,U+2300-23FF,U+25A0-25FF,U+2600-26FF,U+2700-27BF,U+FF0B
 }
 :root {
   font-family: "SD Sans", sans-serif;

@@ -7,7 +7,7 @@ Fuente: kit oficial `SD_Tech_Systems_Branding.zip` suministrado por el propietar
 - `public/brand/logo-horizontal.png`: maestro blanco transparente, intacto, para superficies oscuras. Ancho de 280 px en cabecera y 220 px en pie, sin deformación, rotación ni sombra.
 - `public/brand/symbol.png`: maestro blanco transparente, intacto. Sustituye al horizontal en móvil, a 64 px de ancho, por encima del mínimo de 32 px.
 - `public/favicon.ico` y `public/favicon-32.png`: iconos técnicos originales del kit.
-- `src/assets/sd-sans.woff`, `sd-sans-bold.woff` y `sd-mono.woff`: versiones WOFF de los TTF suministrados, con licencia en `public/fonts/LICENSE.txt`. No requieren servicios externos.
+- `src/assets/sd-sans.woff2`, `sd-sans-bold.woff2` y `sd-mono.woff2` (más sus archivos `-symbols.woff2`): subconjuntos WOFF2 generados con `python tools/fonts/subset.py` a partir de las versiones WOFF completas de los TTF suministrados, guardadas en `tools/fonts/source/`, con licencia en `public/fonts/LICENSE.txt`. No requieren servicios externos.
 - `src/data/brand-tokens.json`: tokens oficiales originales.
 
 ## Color y composición
