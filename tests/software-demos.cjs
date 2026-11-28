@@ -417,7 +417,7 @@ async function run() {
           await page
             .locator('meta[http-equiv="Content-Security-Policy"]')
             .getAttribute("content")
-        ).includes("connect-src 'none'"),
+        ).includes("connect-src 'self';"),
       );
       if (lang === "es") await screenshot(page, id);
       if (id === "openmultipos" || id === "easy-drink")

@@ -22,7 +22,7 @@ const stamp=(value:string)=>value.replace(/[-:]/g,'').replace('.000','');
 <head>
   <meta charset="utf-8"/><meta name="viewport" content="width=device-width, initial-scale=1"/>
   <title>{t.title} — SD Tech Systems</title><meta name="description" content={t.demo}/><meta name="theme-color" content="#faf8f2"/><meta name="robots" content="noindex,follow"/>
-  <meta http-equiv="Content-Security-Policy" content={import.meta.env.PROD?"form-action 'none'; frame-src 'none'; connect-src 'none'; object-src 'none'; base-uri 'self'":"form-action 'none'; frame-src 'none'; object-src 'none'; base-uri 'self'"}/>
+  <meta http-equiv="Content-Security-Policy" content={import.meta.env.PROD?"form-action 'none'; frame-src 'none'; connect-src 'self'; object-src 'none'; base-uri 'self'":"form-action 'none'; frame-src 'none'; object-src 'none'; base-uri 'self'"}/>
   <link rel="icon" href={`${base}favicon.ico`} sizes="any"/>
   <script is:inline>
     document.documentElement.classList.add('js');

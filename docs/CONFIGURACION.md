@@ -45,7 +45,7 @@ La ficha de boda debe usar únicamente nombres, fechas, horarios, lugares, conta
 
 La ficha de boda no contiene un formulario. Su imagen y el botón «Ver sitio interactivo» abren una página independiente en `/{idioma}/demos/invitacion/`. Esta página permite recorrer la invitación completa, incluida una confirmación simulada que no envía ni guarda respuestas. Los datos se borran al reiniciar; sin JavaScript el envío permanece deshabilitado. Consulta `docs/DEMO_INTERACTIVA.md` para su mantenimiento.
 
-`SiteLayout.astro` bloquea formularios e iframes mediante Content Security Policy (`form-action 'none'`, `frame-src 'none'`). En producción también bloquea conexiones iniciadas por scripts (`connect-src 'none'`). La demo independiente aplica las mismas restricciones. No conviertas esta demostración en un formulario operativo ni añadas servicios de invitados reales al portafolio.
+`SiteLayout.astro` bloquea formularios e iframes mediante Content Security Policy (`form-action 'none'`, `frame-src 'none'`). En producción solo permite conexiones iniciadas por scripts hacia el propio dominio (`connect-src 'self'`), que es donde las estadísticas de visitas de Cloudflare envían sus mediciones (`/cdn-cgi/rum`); ningún script puede enviar datos a otros servicios. Los formularios de cotización añaden únicamente `https://docs.google.com`. Las demos aplican las mismas restricciones. No conviertas esta demostración en un formulario operativo ni añadas servicios de invitados reales al portafolio.
 
 ## Redacción pública
 

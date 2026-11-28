@@ -17,7 +17,7 @@ const preload = fonts.slice(0, 2);
 <head>
   <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>{title}</title><meta name="description" content={description} /><meta name="theme-color" content={theme} />
-  <meta http-equiv="Content-Security-Policy" content="form-action 'none'; frame-src 'none'; connect-src 'none'; object-src 'none'; base-uri 'self'" />
+  <meta http-equiv="Content-Security-Policy" content="form-action 'none'; frame-src 'none'; connect-src 'self'; object-src 'none'; base-uri 'self'" />
   <link rel="canonical" href={url} />
   <meta property="og:type" content="website" /><meta property="og:title" content={title} /><meta property="og:description" content={description} /><meta property="og:url" content={url} />
   <link rel="icon" href={`${base}marcas/${site.brand}/logo-simbolo.svg`} type="image/svg+xml" />

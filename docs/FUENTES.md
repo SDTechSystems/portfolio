@@ -17,7 +17,7 @@ No se copiaron fuentes operativas de proyectos privados, certificados, claves, r
 
 ## Recursos
 
-Tipografías DejaVu Sans regular y bold y DejaVu Sans Mono del kit oficial, convertidas a WOFF para la web y alojadas en `src/assets/`. Licencia conservada en `public/fonts/LICENSE.txt`. Las capturas corresponden a interfaces de los proyectos del propietario y preservan las atribuciones de sus bases; EasyDrink se identifica como adaptación de FreeKasir.
+Tipografías DejaVu Sans regular y bold y DejaVu Sans Mono del kit oficial, convertidas a WOFF (`tools/fonts/source/`) y reducidas a subconjuntos WOFF2 para la web en `src/assets/` con `python tools/fonts/subset.py`: un archivo con el texto latino y otro con flechas y símbolos que el navegador solo descarga cuando una página los muestra. Licencia conservada en `public/fonts/LICENSE.txt`. Las capturas corresponden a interfaces de los proyectos del propietario y preservan las atribuciones de sus bases; EasyDrink se identifica como adaptación de FreeKasir.
 
 ## Visibilidad
 
