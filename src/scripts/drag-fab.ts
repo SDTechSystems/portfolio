@@ -1,6 +1,8 @@
 // Floating WhatsApp buttons ([data-drag-fab]) can be dragged out of the way with a finger or the mouse.
 // A tap still opens the link; a drag of more than a few pixels moves the button instead, and on release
 // it settles against the nearest side. The spot is remembered in this browser for the next pages.
+// A short hint ("Arrástrame…") shows for about two seconds after the page loads, while the mouse is over
+// the button and while it is held down.
 const KEY = 'sd-wa-fab';
 const MARGIN = 12;
 const DRAG_THRESHOLD = 6;
@@ -18,6 +20,52 @@ const write = (saved: Saved) => {
 };
 
 const clamp = (value: number, min: number, max: number) => Math.min(Math.max(value, min), Math.max(min, max));
+
+const HINT_TEXT = document.documentElement.lang.startsWith('en') ? 'Drag me to move me' : 'Arrástrame para moverme';
+const HINT_DELAY = 1800; // the button itself fades in during the first ~1.8 s
+const HINT_ON_LOAD = 2200;
+
+// The hint is for pointer users only; screen readers already get the button's own label.
+function createHint(fab: HTMLElement) {
+  const hint = document.createElement('span');
+  hint.className = 'drag-fab-hint';
+  hint.textContent = HINT_TEXT;
+  hint.setAttribute('aria-hidden', 'true');
+  document.body.append(hint);
+
+  const reasons = new Set<string>();
+  let frame = 0;
+  let timer = 0;
+
+  // Sits above the button (below it near the top of the screen), aligned with the side it is on.
+  const follow = () => {
+    const b = fab.getBoundingClientRect();
+    const h = hint.getBoundingClientRect();
+    const onLeft = b.left + b.width / 2 < innerWidth / 2;
+    const left = onLeft ? b.left : b.right - h.width;
+    const above = b.top - h.height - 10;
+    hint.style.left = `${clamp(left, MARGIN, innerWidth - h.width - MARGIN)}px`;
+    hint.style.top = `${above >= MARGIN ? above : b.bottom + 10}px`;
+    hint.classList.toggle('is-below', above < MARGIN);
+    hint.classList.toggle('is-right', !onLeft);
+    frame = requestAnimationFrame(follow);
+  };
+
+  const update = () => {
+    const visible = reasons.size > 0;
+    hint.classList.toggle('is-visible', visible);
+    if (visible && !frame) follow();
+    if (!visible && frame) { cancelAnimationFrame(frame); frame = 0; }
+  };
+
+  return {
+    on(reason: string) { reasons.add(reason); update(); },
+    off(reason: string, after = 0) {
+      if (after) { clearTimeout(timer); timer = window.setTimeout(() => { reasons.delete(reason); update(); }, after); }
+      else { reasons.delete(reason); update(); }
+    },
+  };
+}
 
 function setup(fab: HTMLElement) {
   fab.draggable = false;
@@ -48,6 +96,14 @@ function setup(fab: HTMLElement) {
 
   const saved = read();
   if (saved) settle(saved);
+
+  const hint = createHint(fab);
+  setTimeout(() => {
+    hint.on('load');
+    setTimeout(() => hint.off('load'), HINT_ON_LOAD);
+  }, HINT_DELAY);
+  fab.addEventListener('pointerenter', event => { if (event.pointerType === 'mouse') hint.on('hover'); });
+  fab.addEventListener('pointerleave', event => { if (event.pointerType === 'mouse') hint.off('hover'); });
   addEventListener('resize', () => { const s = read(); if (s) settle(s); });
 
   let start: { x: number; y: number; left: number; top: number; id: number } | null = null;
@@ -61,6 +117,7 @@ function setup(fab: HTMLElement) {
     const rect = fab.getBoundingClientRect();
     start = { x: event.clientX, y: event.clientY, left: rect.left, top: rect.top, id: event.pointerId };
     dragging = false;
+    hint.on('press');
   });
 
   // Move and release are heard on the whole window: a quick mouse flick leaves the button before the drag starts.
@@ -81,7 +138,11 @@ function setup(fab: HTMLElement) {
   const end = (event: PointerEvent) => {
     if (!start || event.pointerId !== start.id) return;
     start = null;
+    // Stays a moment after release so a quick press can still be read.
+    hint.off('press', 700);
     if (!dragging) return;
+    // The button slides away from the pointer when it settles, so no "leave" event may follow.
+    hint.off('hover');
     dragging = false;
     justDragged = true;
     fab.classList.remove('is-dragging');
