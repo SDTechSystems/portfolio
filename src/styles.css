@@ -102,7 +102,8 @@ button {
 .eyebrow {
   font-size:0.6875rem;
   font-weight:600;
-  letter-spacing:1.5px
+  letter-spacing:1.5px;
+  line-height:1.6
 }
 .review {
   padding:10px 6%;
@@ -220,7 +221,8 @@ h1 em {
   display:flex;
   gap:30px;
   align-items:center;
-  font-size:0.75rem
+  font-size:0.75rem;
+  line-height:1.5
 }
 .circle {
   width:52px;
@@ -241,7 +243,7 @@ h1 em {
   display:flex;
   gap:24px;
   padding:19px 0;
-  font:0.625rem "SD Mono",monospace;
+  font:0.625rem/1.6 "SD Mono",monospace;
   letter-spacing:.8px
 }
 .line-end {
@@ -333,7 +335,7 @@ h2>span {
   display:flex;
   justify-content:space-between;
   gap:8px;
-  font:0.5rem "SD Mono",monospace;
+  font:0.5rem/1.6 "SD Mono",monospace;
   letter-spacing:.5px;
   margin-bottom:35px
 }
@@ -872,8 +874,10 @@ dialog p {
     letter-spacing:-1.7px;
     margin-top:19px
   }
+  .section-heading>p,.section-heading-side {
+    margin-top:22px
+  }
   .section-heading>p {
-    margin-top:22px;
     font-size:0.75rem
   }
   .eyebrow {
@@ -1333,8 +1337,9 @@ html[data-motion] .terminal-heading [data-caret]::after { animation:none!importa
 .site-header nav .nav-quotes-menu a span{font:inherit;margin:0;vertical-align:baseline}
 @keyframes quotes-open{from{opacity:0;transform:translate(-50%,-8px) scale(.97)}to{opacity:1;transform:translate(-50%,0)}}
 @keyframes quotes-item{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
-.section-heading-side{display:flex;flex-direction:column;align-items:flex-start;gap:18px;max-width:520px}
-.wa-pill{display:inline-flex;align-items:center;gap:9px;padding:10px 16px;border:1px solid #5275a3;border-radius:30px;background:var(--sd-navy);color:var(--sd-white);font-size:.8125rem;transition:border-color .2s,transform .25s cubic-bezier(.34,1.56,.64,1)}
+.section-heading-side{display:flex;flex-direction:column;align-items:flex-start;gap:22px;max-width:440px}
+.section-heading-side>p{font-size:.9375rem;line-height:1.7;color:var(--muted)}
+.wa-pill{display:inline-flex;align-items:center;gap:9px;line-height:1.4;padding:10px 16px;border:1px solid #5275a3;border-radius:30px;background:var(--sd-navy);color:var(--sd-white);font-size:.8125rem;transition:border-color .2s,transform .25s cubic-bezier(.34,1.56,.64,1)}
 .wa-pill .wa-icon{color:var(--sd-cyan)}
 .wa-pill:hover{border-color:var(--sd-cyan);transform:translateY(-2px)}
 .card-links{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px 18px;margin-top:16px}

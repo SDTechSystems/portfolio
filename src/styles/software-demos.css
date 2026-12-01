@@ -1256,7 +1256,8 @@ td .text-button {
   background: var(--soft);
   color: var(--action);
 }
-.demo-easy-drink .accessibility-launcher {
+.demo-easy-drink .accessibility-launcher,
+body.demo-easy-drink .wa-fab {
   bottom: 90px;
 }
 /* Akashic Vault: quiet dark panels, lavender accents, compact workspace. */
