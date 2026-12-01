@@ -1,9 +1,12 @@
 ---
 // Floating WhatsApp button for demo pages, bottom-left so it never covers the accessibility launcher.
+// Visitors can drag it out of the way (src/scripts/drag-fab.ts).
 import WhatsAppIcon from './WhatsAppIcon.astro';
+import '../styles/drag-fab.css';
 const { href, label } = Astro.props as { href: string; label: string };
 ---
-<a class="wa-fab" href={href} target="_blank" rel="noopener noreferrer" aria-label={label}><WhatsAppIcon/><span>{label}</span></a>
+<a class="wa-fab" data-drag-fab href={href} target="_blank" rel="noopener noreferrer" aria-label={label}><WhatsAppIcon/><span>{label}</span></a>
+<script>import '../scripts/drag-fab';</script>
 <style>
   .wa-fab{position:fixed;left:18px;bottom:18px;z-index:60;display:inline-flex;align-items:center;gap:9px;padding:11px 16px 11px 12px;border-radius:40px;background:#0b6e38;border:1px solid #25d366;color:#fff;font:600 .85rem/1.2 system-ui,sans-serif;text-decoration:none;box-shadow:0 10px 28px #0007;transition:transform .25s cubic-bezier(.34,1.56,.64,1),background .2s;animation:wa-fab-in .6s 1.2s cubic-bezier(.16,1,.3,1) both}
   .wa-fab:hover{background:#085c2e;transform:translateY(-3px)}

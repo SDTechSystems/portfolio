@@ -3,6 +3,7 @@ import Screenshot from './Screenshot.astro';
 import SiteLayout from './SiteLayout.astro';
 import SiteHeader from './SiteHeader.astro';
 import Brand from './Brand.astro';
+import '../styles/drag-fab.css';
 import TerminalTitle from './TerminalTitle.astro';
 import WhatsAppIcon from './WhatsAppIcon.astro';
 import { categories, assignments, softwareProjectIds, siteConfig, interactiveDemos, demoLabel, waLink, waMessages, formatUpdated, type Locale } from '../data/catalog';
@@ -54,8 +55,9 @@ const featuredSites=['brasa-brava','ebano','orbita'].map(slug=>sites.find(s=>s.s
       <div class="quote-grid">{forms.map((f,i)=><a class="quote-card" href={formHref(f.slug)} style={`--i:${i}`}><span class="quote-num">{String(i+1).padStart(2,'0')}</span><h3>{formName(f)}</h3><p>{es?f.card:formsEn[f.slug].card}</p><span class="quote-meta"><span>{f.sections.reduce((n,s)=>n+s.questions.length,0)} {es?'preguntas':'questions'} · ≈ {f.minutes} min</span><span class="quote-go" aria-hidden="true">↗</span></span></a>)}</div>
     </section>
     <section id="contacto" class="contact-section wrap"><p class="eyebrow">{es?'06 / CONECTEMOS':'06 / LET’S CONNECT'}</p><div class="collaboration-copy"><h3>{t.collaborationTitle}</h3><p>{t.collaboration}</p></div><div class="contact-heading"><h2>{t.idea}<br/><em>{t.idea2}</em></h2><a href={waLink(waMessages.contact[locale])} class="contact-arrow contact-arrow-wa" target="_blank" rel="noopener noreferrer" aria-label={es?'Escribir por WhatsApp':'Message on WhatsApp'}><WhatsAppIcon/></a></div><div class="contact-links"><a class="contact-wa" href={waLink(waMessages.contact[locale])} target="_blank" rel="noopener noreferrer"><WhatsAppIcon/>WhatsApp · 305 814 7293 ↗</a><a href={`mailto:${siteConfig.email}`}>{siteConfig.email} ↗</a><a href={siteConfig.github} target="_blank" rel="noopener noreferrer">GitHub / SDTechSystems ↗</a></div></section>
-    <a class="wa-float" href={waLink(waMessages.portfolio[locale])} target="_blank" rel="noopener noreferrer" aria-label={es?'Escribir por WhatsApp sobre el portafolio':'Message on WhatsApp about the portfolio'}><WhatsAppIcon/><span>{es?'Hablemos':'Let’s talk'}</span></a>
+    <a class="wa-float" data-drag-fab href={waLink(waMessages.portfolio[locale])} target="_blank" rel="noopener noreferrer" aria-label={es?'Escribir por WhatsApp sobre el portafolio':'Message on WhatsApp about the portfolio'}><WhatsAppIcon/><span>{es?'Hablemos':'Let’s talk'}</span></a>
   </main>
+<script>import '../scripts/drag-fab';</script>
 <script>
  const buttons=document.querySelectorAll<HTMLButtonElement>('[data-filter]');
  buttons.forEach(button=>button.addEventListener('click',()=>{
