@@ -1,51 +1,191 @@
 ---
-// "Flagship product" banner on the home page, linking to the AuditorTech page.
+// "Flagship product" box on the home page: a frosted-glass panel with a carousel of AuditorTech's features.
+// The carousel is a scroll-snap track (swipe works without JavaScript); the script adds autoplay, arrows and dots.
 import WhatsAppIcon from './WhatsAppIcon.astro';
 import { waLink, waMessages, type Locale } from '../data/catalog';
 const { locale } = Astro.props as { locale: Locale };
 const es = locale === 'es', base = import.meta.env.BASE_URL;
 const href = `${base}${locale}/auditortech/`;
+
+// Simple line icons (24×24, stroke).
+const icons: Record<string, string> = {
+  venta: 'M3 4h2l2.4 11h10.2L20 7H6.3M9 20a1 1 0 1 0 0-.01M17 20a1 1 0 1 0 0-.01',
+  inventario: 'M12 3 3 7.5 12 12l9-4.5L12 3ZM3 12l9 4.5 9-4.5M3 16.5 12 21l9-4.5',
+  fiados: 'M16 20v-1.5A3.5 3.5 0 0 0 12.5 15h-5A3.5 3.5 0 0 0 4 18.5V20M10 11a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7ZM17 8v6M14 11h6',
+  ganancia: 'M4 20V10M10 20V4M16 20v-7M22 20H2',
+  recibo: 'M6 3h12v18l-3-2-3 2-3-2-3 2V3ZM9 8h6M9 12h6M9 16h3',
+  offline: 'M2 8.5a15 15 0 0 1 20 0M5.5 12a10 10 0 0 1 13 0M9 15.5a5 5 0 0 1 6 0M12 19h.01M3 3l18 18',
+  marca: 'M12 3a9 9 0 1 0 0 18c1 0 1.5-.8 1.5-1.6 0-.5-.2-.8-.4-1.1-.2-.3-.4-.6-.4-1.1 0-.9.7-1.6 1.6-1.6H16a5 5 0 0 0 5-5c0-4.1-4-7.6-9-7.6ZM7.5 11h.01M10 7h.01M15 7.5h.01',
+  pin: 'M6 11h12v10H6V11ZM8.5 11V7.5a3.5 3.5 0 0 1 7 0V11M12 15v2',
+  pedidos: 'M7 3v3M17 3v3M4 8h16M5 5h14v16H5V5ZM9 14l2 2 4-4',
+  recetas: 'M9 3h6M10 3v6l-5 9.5A1.7 1.7 0 0 0 6.5 21h11a1.7 1.7 0 0 0 1.5-2.5L14 9V3M7.5 15h9',
+  qr: 'M4 4h6v6H4V4ZM14 4h6v6h-6V4ZM4 14h6v6H4v-6ZM14 14h2v2h-2zM18 18h2v2h-2zM14 18h2M18 14h2',
+  nube: 'M7 18a4.5 4.5 0 0 1-.7-8.95A6 6 0 0 1 17.7 8.6 4.5 4.5 0 0 1 17 18H7ZM12 11v5M9.5 13.5 12 11l2.5 2.5',
+};
+const slides = es ? [
+  ['venta', 'Vender rápido', 'Caja sencilla, descuentos y varios medios de pago.', 'Incluido'],
+  ['inventario', 'Inventario al día', 'Cada venta descuenta del inventario y te avisa cuando algo se acaba.', 'Incluido'],
+  ['fiados', 'Clientes y fiados', 'Quién te debe, cuánto y desde cuándo. Abonos y estado de cuenta.', 'Incluido'],
+  ['ganancia', 'Cuánto ganas', 'Ventas, gastos y ganancia por día o por mes, con reportes en Excel.', 'Incluido'],
+  ['recibo', 'Recibos con tu marca', 'Por WhatsApp o impresora Bluetooth, con tu logo y tus datos.', 'Incluido'],
+  ['offline', 'Funciona sin internet', 'Se va la señal y sigues vendiendo: todo queda guardado en tu celular.', 'Incluido'],
+  ['marca', 'Tu logo y tus colores', 'La app llega con el nombre y la identidad de tu negocio.', 'Incluido'],
+  ['pin', 'Tu equipo, con PIN', 'Cada persona entra con su propio PIN.', 'Incluido'],
+  ['pedidos', 'Pedidos y entregas', 'Pedidos con abonos, fecha de entrega y la lista de lo de hoy.', 'Módulo'],
+  ['recetas', 'Materia prima y recetas', 'Costo real de cada producto y producción por tandas.', 'Módulo'],
+  ['qr', 'Recibo QR y seguimiento', 'Tu cliente abre su recibo y sigue su pedido desde el celular.', 'Con nube'],
+  ['nube', 'Copia en la nube', 'Si cambias o pierdes el celular, recuperas todo.', 'Con nube'],
+] : [
+  ['venta', 'Sell fast', 'A simple till, discounts and several payment methods.', 'Included'],
+  ['inventario', 'Stock up to date', 'Every sale updates stock and warns you when something runs low.', 'Included'],
+  ['fiados', 'Customers and credit', 'Who owes you, how much and since when. Payments and statements.', 'Included'],
+  ['ganancia', 'What you earn', 'Sales, expenses and profit by day or month, with Excel reports.', 'Included'],
+  ['recibo', 'Branded receipts', 'By WhatsApp or Bluetooth printer, with your logo and details.', 'Included'],
+  ['offline', 'Works offline', 'The signal drops and you keep selling: everything stays on your phone.', 'Included'],
+  ['marca', 'Your logo and colours', 'The app comes with your business’s name and identity.', 'Included'],
+  ['pin', 'Your team, with PIN', 'Everyone signs in with their own PIN.', 'Included'],
+  ['pedidos', 'Orders and deliveries', 'Orders with deposits, delivery dates and today’s list.', 'Module'],
+  ['recetas', 'Materials and recipes', 'Real cost of each product and batch production.', 'Module'],
+  ['qr', 'QR receipt and tracking', 'Your customer opens the receipt and tracks the order on their phone.', 'With cloud'],
+  ['nube', 'Cloud backup', 'If you change or lose your phone, you get everything back.', 'With cloud'],
+];
 ---
 <section id="auditortech" class="wrap atf-wrap" aria-labelledby="atf-titulo">
+  <div class="atf-glow" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
   <div class="atf">
     <div class="atf-copy">
-      <p class="atf-tag">★ {es ? 'PRODUCTO ESTRELLA · PARA EMPRENDEDORES' : 'FLAGSHIP PRODUCT · FOR SMALL BUSINESSES'}</p>
-      <img src={`${base}auditortech/logo-claro.png`} alt="AuditorTech" width="760" height="145" loading="lazy" />
+      <p class="atf-tag"><span aria-hidden="true">★</span> {es ? 'PRODUCTO ESTRELLA · PARA EMPRENDEDORES' : 'FLAGSHIP PRODUCT · FOR SMALL BUSINESSES'}</p>
+      <img class="atf-logo" src={`${base}auditortech/logo-claro.png`} alt="AuditorTech" width="760" height="145" loading="lazy" />
       <h2 id="atf-titulo">{es ? 'La app de tu negocio, con tu marca.' : 'Your business app, with your brand.'}</h2>
-      <p>{es ? 'Ventas, inventario, fiados y ganancias en tu celular. Funciona sin internet. Desde $100.000, pago único, con 3 meses de nube incluidos.' : 'Sales, stock, credit and profit on your phone. Works offline. From COP 100,000, one-time, with 3 months of cloud included.'}</p>
+      <p>{es ? 'Ventas, inventario, fiados y ganancias en tu celular. Funciona sin internet.' : 'Sales, stock, credit and profit on your phone. Works offline.'}</p>
+      <p class="atf-price"><b>$100.000</b><span>{es ? 'pago único · 3 meses de nube incluidos' : 'COP, one-time · 3 months of cloud included'}</span></p>
       <div class="atf-actions">
         <a class="atf-btn atf-main" href={href}>{es ? 'Ver cómo funciona' : 'See how it works'} →</a>
         <a class="atf-btn atf-wa" href={waLink(waMessages.auditortech[locale])} target="_blank" rel="noopener noreferrer"><WhatsAppIcon />WhatsApp</a>
       </div>
     </div>
-    <a class="atf-art" href={href} tabindex="-1" aria-hidden="true">
-      <span class="atf-blocks">{['#B4532A', '#A4526A', '#2F6B4F', '#1F5FA8'].map((c, i) => <i style={`--c:${c};--i:${i}`}></i>)}</span>
-      <img src={`${base}auditortech/icono.png`} alt="" width="256" height="256" loading="lazy" />
-    </a>
+    <div class="atf-carousel" data-atf-carousel role="region" aria-roledescription={es ? 'carrusel' : 'carousel'} aria-label={es ? 'Lo que trae AuditorTech' : 'What AuditorTech includes'}>
+      <ul class="atf-track" data-track tabindex="0">
+        {slides.map(([ic, t, d, k], i) => (
+          <li class="atf-slide" role="group" aria-roledescription={es ? 'diapositiva' : 'slide'} aria-label={`${i + 1} / ${slides.length}`}>
+            <span class="atf-ic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d={icons[ic]} /></svg></span>
+            <span class={`atf-kind${k === 'Incluido' || k === 'Included' ? ' inc' : ''}`}>{k}</span>
+            <h3>{t}</h3>
+            <p>{d}</p>
+          </li>
+        ))}
+      </ul>
+      <div class="atf-nav">
+        <button type="button" data-prev aria-label={es ? 'Anterior' : 'Previous'}>←</button>
+        <div class="atf-dots" data-dots>{slides.map((_, i) => <button type="button" aria-label={`${es ? 'Ir a' : 'Go to'} ${i + 1}`}></button>)}</div>
+        <button type="button" data-next aria-label={es ? 'Siguiente' : 'Next'}>→</button>
+      </div>
+    </div>
   </div>
 </section>
+
+<script>
+  document.querySelectorAll<HTMLElement>('[data-atf-carousel]').forEach(root => {
+    const track = root.querySelector<HTMLElement>('[data-track]')!;
+    const slides = [...track.children] as HTMLElement[];
+    const dots = [...root.querySelectorAll<HTMLButtonElement>('[data-dots] button')];
+    const calm = matchMedia('(prefers-reduced-motion: reduce)').matches || document.documentElement.hasAttribute('data-motion');
+    const step = () => slides[1] ? slides[1].offsetLeft - slides[0].offsetLeft : track.clientWidth;
+    const perView = () => Math.max(1, Math.round(track.clientWidth / step()));
+    const current = () => Math.round(track.scrollLeft / step());
+    const last = () => slides.length - perView();
+    const go = (i: number) => track.scrollTo({ left: Math.max(0, Math.min(i, last())) * step(), behavior: calm ? 'auto' : 'smooth' });
+    const paint = () => {
+      const c = current(), n = perView();
+      dots.forEach((d, i) => { d.classList.toggle('on', i === c); d.setAttribute('aria-current', String(i === c)); d.hidden = i > last(); });
+      slides.forEach((s, i) => s.toggleAttribute('inert', i < c || i >= c + n));
+    };
+    track.addEventListener('scroll', () => requestAnimationFrame(paint), { passive: true });
+    addEventListener('resize', paint);
+    root.querySelector('[data-prev]')!.addEventListener('click', () => go(current() <= 0 ? last() : current() - 1));
+    root.querySelector('[data-next]')!.addEventListener('click', () => go(current() >= last() ? 0 : current() + 1));
+    dots.forEach((d, i) => d.addEventListener('click', () => go(i)));
+    paint();
+    if (calm) return;
+    // Autoplay only while visible and nobody is touching, hovering or focused on it.
+    let visible = false, held = false;
+    const hold = (v: boolean) => () => { held = v; };
+    root.addEventListener('pointerenter', hold(true)); root.addEventListener('pointerleave', hold(false));
+    root.addEventListener('focusin', hold(true)); root.addEventListener('focusout', hold(false));
+    track.addEventListener('touchstart', () => { held = true; setTimeout(() => { held = false; }, 6000); }, { passive: true });
+    new IntersectionObserver(([e]) => { visible = e.isIntersecting; }, { threshold: 0.4 }).observe(root);
+    setInterval(() => { if (visible && !held && !document.hidden) go(current() >= last() ? 0 : current() + 1); }, 3800);
+  });
+</script>
+
 <style>
-  .atf-wrap{padding-top:24px;padding-bottom:24px}
-  .atf{position:relative;display:grid;grid-template-columns:1.4fr 1fr;gap:32px;align-items:center;padding:40px;border-radius:28px;background:radial-gradient(ellipse at 85% 30%,#262626,#060606 65%);border:1px solid #2a2a2a;overflow:hidden;color:#F5F5F5}
-  .atf::before{content:"";position:absolute;inset:0;background-image:linear-gradient(#ffffff08 1px,transparent 1px),linear-gradient(90deg,#ffffff08 1px,transparent 1px);background-size:36px 36px;pointer-events:none}
-  .atf-copy{position:relative;display:flex;flex-direction:column;gap:14px}
-  .atf-tag{font:600 .7rem/1.6 "SD Mono",monospace;letter-spacing:1.5px;color:#B8B8B8}
-  .atf-copy img{width:min(300px,80%);height:auto}
-  .atf h2{font-size:clamp(1.6rem,3.2vw,2.5rem);line-height:1.08;letter-spacing:-.02em;color:#F5F5F5}
-  .atf-copy>p:not(.atf-tag){color:#c9c9c9;line-height:1.6;max-width:560px}
-  .atf-actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:6px}
-  .atf-btn{display:inline-flex;align-items:center;gap:8px;padding:12px 18px;border-radius:12px;font-weight:700;font-size:.9rem;transition:transform .25s cubic-bezier(.34,1.56,.64,1)}
+  .atf-wrap{position:relative;padding-top:28px;padding-bottom:28px;isolation:isolate;overflow-x:clip}
+  /* Coloured lights behind the glass so the transparency shows. */
+  .atf-glow{position:absolute;inset:0 6%;z-index:-1;pointer-events:none}
+  .atf-glow i{position:absolute;width:min(380px,55vw);aspect-ratio:1;border-radius:50%;filter:blur(70px);opacity:.5;animation:atf-drift 16s ease-in-out infinite alternate}
+  .atf-glow i:nth-child(1){left:-4%;top:0;background:#00BDE8}
+  .atf-glow i:nth-child(2){right:4%;top:-6%;background:#A4526A;animation-delay:-4s}
+  .atf-glow i:nth-child(3){right:24%;bottom:-10%;background:#2F6B4F;animation-delay:-8s}
+  .atf-glow i:nth-child(4){left:30%;bottom:-6%;background:#B4532A;opacity:.35;animation-delay:-12s}
+  .atf{position:relative;display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:clamp(24px,4vw,48px);align-items:center;padding:clamp(22px,4vw,44px);border-radius:28px;color:#F5F5F5;
+    background:linear-gradient(140deg,rgba(255,255,255,.12),rgba(255,255,255,.03) 55%,rgba(255,255,255,.08));
+    -webkit-backdrop-filter:blur(22px) saturate(140%);backdrop-filter:blur(22px) saturate(140%);
+    border:1px solid rgba(255,255,255,.18);box-shadow:0 30px 80px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.22)}
+  .atf::before{content:"";position:absolute;inset:-1px;border-radius:inherit;padding:1px;background:linear-gradient(120deg,rgba(0,189,232,.8),transparent 30%,transparent 70%,rgba(255,255,255,.6));-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;pointer-events:none}
+  .atf-copy{display:flex;flex-direction:column;gap:12px;min-width:0}
+  .atf-tag{align-self:flex-start;font:600 .68rem/1.4 "SD Mono",monospace;letter-spacing:1.4px;color:#060606;background:#F5F5F5;padding:6px 12px;border-radius:30px}
+  .atf-tag span{color:#B4532A}
+  .atf-logo{width:min(280px,75%);height:auto;margin-top:6px}
+  .atf h2{font-size:clamp(1.5rem,2.8vw,2.3rem);line-height:1.1;letter-spacing:-.02em;color:#fff}
+  .atf-copy>p:not(.atf-tag):not(.atf-price){color:#d6dde6;line-height:1.55}
+  .atf-price{display:flex;align-items:baseline;flex-wrap:wrap;gap:4px 10px}
+  .atf-price b{font-size:1.7rem;letter-spacing:-.02em;color:#fff}
+  .atf-price span{font-size:.85rem;color:#b9c4d2}
+  .atf-actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:4px}
+  .atf-btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:12px 18px;border-radius:12px;font-weight:700;font-size:.9rem;transition:transform .25s cubic-bezier(.34,1.56,.64,1)}
   .atf-btn:hover{transform:translateY(-3px)}
   .atf-btn :global(.wa-icon){width:18px;height:18px}
   .atf-main{background:#F5F5F5;color:#060606}
   .atf-wa{background:#0b6e38;border:1px solid #25d366;color:#fff}
-  .atf-art{position:relative;display:grid;place-items:center;min-height:220px}
-  .atf-art img{position:relative;width:160px;height:160px;border-radius:38px;box-shadow:0 30px 60px #000c;animation:atf-float 6s ease-in-out infinite}
-  .atf-blocks{position:absolute;display:grid;grid-template-columns:repeat(2,70px);gap:14px;transform:rotate(-8deg)}
-  .atf-blocks i{height:70px;border-radius:20px;background:var(--c);opacity:.55;filter:blur(1px);animation:atf-orbit 8s calc(var(--i)*-2s) ease-in-out infinite}
-  @keyframes atf-float{0%,100%{transform:translateY(0)}50%{transform:translateY(-10px)}}
-  @keyframes atf-orbit{0%,100%{transform:translate(0,0)}25%{transform:translate(-40px,-10px)}50%{transform:translate(10px,30px)}75%{transform:translate(40px,-20px)}}
-  @media(max-width:760px){.atf{grid-template-columns:1fr;padding:28px 22px}.atf-art{order:-1;min-height:170px}.atf-art img{width:120px;height:120px;border-radius:28px}.atf-blocks{grid-template-columns:repeat(2,52px)}.atf-blocks i{height:52px}}
-  @media(prefers-reduced-motion:reduce){.atf *{animation:none!important}}
-  :global(html[data-motion]) .atf *{animation:none!important}
+
+  .atf-carousel{min-width:0}
+  .atf-track{list-style:none;margin:0;padding:4px 2px 8px;display:flex;gap:14px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;overscroll-behavior-x:contain;border-radius:20px}
+  .atf-track::-webkit-scrollbar{display:none}
+  .atf-track:focus-visible{outline:3px solid #2563EB;outline-offset:4px}
+  .atf-slide{flex:0 0 calc((100% - 14px)/2);scroll-snap-align:start;min-height:220px;display:flex;flex-direction:column;gap:8px;padding:22px;border-radius:20px;
+    background:linear-gradient(160deg,rgba(6,6,6,.55),rgba(6,6,6,.3));border:1px solid rgba(255,255,255,.12);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);transition:border-color .3s,transform .4s cubic-bezier(.16,1,.3,1)}
+  .atf-slide:hover{border-color:rgba(255,255,255,.35);transform:translateY(-4px)}
+  .atf-ic{width:46px;height:46px;border-radius:14px;display:grid;place-items:center;background:#F5F5F5;margin-bottom:6px}
+  .atf-ic svg{width:24px;height:24px;fill:none;stroke:#060606;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+  .atf-kind{align-self:flex-start;font:600 .62rem "SD Mono",monospace;letter-spacing:1.2px;text-transform:uppercase;padding:3px 8px;border-radius:20px;border:1px solid rgba(255,255,255,.25);color:#cfd6df}
+  .atf-kind.inc{border-color:rgba(126,226,168,.5);color:#9ff0c2}
+  .atf-slide h3{font-size:1.12rem;color:#fff}
+  .atf-slide p{color:#c9d1db;font-size:.9rem;line-height:1.5}
+  .atf-nav{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:14px}
+  .atf-nav>button{flex:none;width:42px;height:42px;border-radius:50%;border:1px solid rgba(255,255,255,.25);background:rgba(255,255,255,.06);color:#fff;font-size:1rem;transition:background .2s,border-color .2s}
+  .atf-nav>button:hover{background:rgba(255,255,255,.16);border-color:#fff}
+  .atf-dots{display:flex;flex-wrap:wrap;justify-content:center;gap:6px}
+  .atf-dots button{width:8px;height:8px;padding:0;border:0;border-radius:8px;background:rgba(255,255,255,.28);transition:width .3s,background .3s}
+  .atf-dots button.on{width:22px;background:#F5F5F5}
+  .atf-dots button[hidden]{display:none}
+
+  @keyframes atf-drift{from{transform:translate(0,0) scale(1)}to{transform:translate(40px,-24px) scale(1.15)}}
+  /* Tablet: one column, two cards per view. */
+  @media(max-width:960px){
+    .atf{grid-template-columns:1fr}
+    .atf-logo{width:min(260px,70%)}
+  }
+  /* Phone: one card with a peek at the next one. */
+  @media(max-width:600px){
+    .atf{border-radius:22px}
+    .atf-tag{font-size:.6rem;letter-spacing:1px}
+    .atf-slide{flex-basis:84%;min-height:200px;padding:20px}
+    .atf-actions .atf-btn{flex:1 1 auto}
+    .atf-nav>button{width:38px;height:38px}
+  }
+  /* Large screens: wider carousel column. */
+  @media(min-width:1400px){.atf{grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr)}}
+  @supports not ((-webkit-backdrop-filter:blur(1px)) or (backdrop-filter:blur(1px))){.atf{background:#0d1a2b}}
+  @media(prefers-reduced-motion:reduce){.atf-glow i{animation:none}}
+  :global(html[data-motion]) .atf-glow i{animation:none}
 </style>
