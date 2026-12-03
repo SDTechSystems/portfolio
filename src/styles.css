@@ -1364,7 +1364,7 @@ html[data-motion] .terminal-heading [data-caret]::after { animation:none!importa
 .contact-arrow-wa:hover{background:var(--sd-blue)!important}
 .contact-arrow-wa .wa-icon{width:46px;height:46px}
 .contact-links a.contact-wa{display:inline-flex;align-items:center;gap:8px}
-.wa-float{position:fixed;left:18px;bottom:18px;z-index:40;display:inline-flex;align-items:center;gap:9px;padding:11px 16px 11px 12px;border-radius:40px;background:#0b6e38;border:1px solid #25d366;color:#fff;font-size:.85rem;font-weight:700;box-shadow:0 10px 28px #0008;transition:transform .25s cubic-bezier(.34,1.56,.64,1),background .2s;animation:arrive .6s 1.4s ease-out both}
+.wa-float{position:fixed;left:18px;bottom:18px;z-index:40;display:inline-flex;align-items:center;gap:9px;padding:11px 16px 11px 12px;border-radius:40px;background:#0b6e38;border:1px solid #25d366;color:#fff;font-size:.85rem;font-weight:700;box-shadow:0 10px 28px #0008;transition:transform .25s cubic-bezier(.34,1.56,.64,1),background .2s;animation:arrive .5s .2s ease-out both}
 .wa-float:hover{background:#085c2e;transform:translateY(-3px)}
 .wa-float .wa-icon{width:22px;height:22px}
 .detail-status{display:flex;flex-direction:column;align-items:flex-end;gap:10px}
