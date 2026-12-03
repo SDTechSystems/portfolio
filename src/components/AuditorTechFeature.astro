@@ -107,14 +107,16 @@ const slides = es ? [
     dots.forEach((d, i) => d.addEventListener('click', () => go(i)));
     track.scrollLeft = centre(slides[0]); paint();
     if (calm) return;
-    // Autoplay only while visible and nobody is touching, hovering or focused on it.
-    let visible = false, held = false;
-    const hold = (v: boolean) => () => { held = v; };
-    root.addEventListener('pointerenter', hold(true)); root.addEventListener('pointerleave', hold(false));
-    root.addEventListener('focusin', hold(true)); root.addEventListener('focusout', hold(false));
-    track.addEventListener('touchstart', () => { held = true; setTimeout(() => { held = false; }, 6000); }, { passive: true });
+    // Autoplay only while visible. Any interaction (tap, swipe, click, wheel, keyboard, hovering) pauses it so
+    // people can read at their own pace; it starts again after 30 seconds without interaction.
+    const IDLE = 30000;
+    let visible = false, hovering = false, lastTouch = -Infinity;
+    const touched = () => { lastTouch = Date.now(); };
+    ['pointerdown', 'touchstart', 'wheel', 'keydown', 'focusin'].forEach(ev => root.addEventListener(ev, touched, { passive: true }));
+    root.addEventListener('pointerenter', e => { if (e.pointerType === 'mouse') { hovering = true; touched(); } });
+    root.addEventListener('pointerleave', e => { if (e.pointerType === 'mouse') { hovering = false; touched(); } });
     new IntersectionObserver(([e]) => { visible = e.isIntersecting; }, { threshold: 0.4 }).observe(root);
-    setInterval(() => { if (visible && !held && !document.hidden) go(current() + 1); }, 3800);
+    setInterval(() => { if (visible && !hovering && !document.hidden && Date.now() - lastTouch > IDLE) go(current() + 1); }, 3800);
   });
 </script>
 
