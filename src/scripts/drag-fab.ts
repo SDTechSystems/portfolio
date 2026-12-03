@@ -22,7 +22,7 @@ const write = (saved: Saved) => {
 const clamp = (value: number, min: number, max: number) => Math.min(Math.max(value, min), Math.max(min, max));
 
 const HINT_TEXT = document.documentElement.lang.startsWith('en') ? 'Drag me to move me' : 'Arrástrame para moverme';
-const HINT_DELAY = 1800; // the button itself fades in during the first ~1.8 s
+const HINT_DELAY = 900; // the button itself fades in during the first ~0.7 s
 const HINT_ON_LOAD = 2200;
 
 // The hint is for pointer users only; screen readers already get the button's own label.
@@ -69,6 +69,11 @@ function createHint(fab: HTMLElement) {
 
 function setup(fab: HTMLElement) {
   fab.draggable = false;
+  // Once the entrance animation has played (or the button is first grabbed), it is switched off for good:
+  // otherwise removing the drag styles would restart it and the button would vanish for a moment on release.
+  const ready = () => fab.classList.add('is-ready');
+  fab.addEventListener('animationend', event => { if (!event.pseudoElement) ready(); });
+  setTimeout(ready, 1500);
   const place = (left: number, top: number) => {
     const { width, height } = fab.getBoundingClientRect();
     fab.style.left = `${clamp(left, MARGIN, innerWidth - width - MARGIN)}px`;
@@ -117,6 +122,7 @@ function setup(fab: HTMLElement) {
     const rect = fab.getBoundingClientRect();
     start = { x: event.clientX, y: event.clientY, left: rect.left, top: rect.top, id: event.pointerId };
     dragging = false;
+    ready();
     hint.on('press');
   });
 
