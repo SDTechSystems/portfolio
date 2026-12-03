@@ -21,6 +21,7 @@ const pad = (n: number) => String(n).padStart(2, '0');
   <div class="site-header wrap">
     <Brand href={home} />
     <nav class="main-navigation" id="main-menu" aria-label={es ? 'Navegación principal' : 'Main navigation'}>
+      <a class="nav-star" href={`${home}auditortech/`} aria-current={path === 'auditortech/' ? 'page' : undefined}>AuditorTech <span>★</span></a>
       <a href={anchor('software')}>Software <span>{pad(softwareProjectIds.length)}</span></a>
       <a href={`${home}paginas/`} aria-current={section === 'paginas' ? 'page' : undefined}>{es ? 'Páginas web' : 'Websites'} <span>{pad(sites.length)}</span></a>
       <a href={`${home}marcas/`} aria-current={section === 'marcas' ? 'page' : undefined}>{es ? 'Marcas' : 'Brands'} <span>{brands.length}</span></a>

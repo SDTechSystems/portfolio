@@ -1412,6 +1412,7 @@ html{scroll-padding-top:104px}
 .page-crumb{padding-top:22px;font:.75rem "SD Mono",monospace;color:var(--muted)}
 .page-crumb a:hover{color:var(--sd-cyan)}
 @media(max-width:1100px){.site-header .main-navigation{gap:20px}.site-header .brand-lockup img{width:170px}}
+@media(max-width:1080px) and (min-width:961px){.site-header .main-navigation{gap:12px;font-size:.84rem}.site-header .brand-lockup img{width:132px}.site-header .main-navigation>a>span{display:none}}
 @media(max-width:960px){
   html{scroll-padding-top:84px}
   .site-header{height:72px;gap:10px}

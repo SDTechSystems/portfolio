@@ -9,6 +9,7 @@ import WhatsAppIcon from './WhatsAppIcon.astro';
 import { categories, assignments, softwareProjectIds, siteConfig, interactiveDemos, demoLabel, waLink, waMessages, formatUpdated, type Locale } from '../data/catalog';
 import { forms } from '../data/forms';
 import BrandCard from './BrandCard.astro';
+import AuditorTechFeature from './AuditorTechFeature.astro';
 import { brands, featuredBrands } from '../data/brands';
 import SiteCard from './SiteCard.astro';
 import { sites } from '../data/sites';
@@ -30,6 +31,7 @@ const featuredSites=['brasa-brava','ebano','orbita'].map(slug=>sites.find(s=>s.s
   <SiteHeader locale={locale} section="home" />
   <main id="contenido">
     <section class="hero wrap" aria-labelledby="titulo"><div class="hero-top"><p class="eyebrow"><span class="terminal-cursor" aria-hidden="true">&gt;_</span>{t.heroLabel}</p><p class="hero-index">{t.portfolio}<br/>2025 — 2026</p></div><TerminalTitle first={t.tagline} second={t.tagline2}/><div class="hero-bottom"><p>{t.intro}</p><a class="round-link" href="#software"><span>{t.explore}</span><span class="circle" aria-hidden="true">↓</span></a></div><div class="hero-line"><span>{t.ai}</span><span aria-hidden="true">/</span><span>{t.management}</span><span aria-hidden="true">/</span><span>{t.web}</span><span class="line-end">{t.design}</span></div></section>
+    <AuditorTechFeature locale={locale}/>
     <section id="software" class="projects-section wrap" aria-labelledby="proyectos-titulo">
       <div class="section-heading" id="proyectos"><div><p class="eyebrow">{t.selected}</p><h2 id="proyectos-titulo">{t.concept}<br/>{t.interface}<span>.</span></h2></div><div class="section-heading-side"><p>{t.selection}</p><a class="wa-pill" href={waLink(waMessages.projects[locale])} target="_blank" rel="noopener noreferrer"><WhatsAppIcon/>{es?'¿Cuál se adapta a tu negocio? Pregúntame':'Which one fits your business? Ask me'}</a></div></div>
       <div class="filter-bar"><div class="filters" role="group" aria-label={t.filter}><button data-filter="all" aria-pressed="true">{t.all} <span>{projects.length}</span></button>{categories.filter(c=>c.visible).map(c=><button data-filter={c.id} aria-pressed="false">{c.label[locale]} <span>{projects.filter(p=>assignments[p.id]?.includes(c.id)).length}</span></button>)}</div><span class="filter-count" role="status" aria-live="polite" data-plural={t.count} data-singular={t.one}>{projects.length} {t.count}</span></div>
