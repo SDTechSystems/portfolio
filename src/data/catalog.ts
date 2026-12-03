@@ -35,6 +35,7 @@ export const waMessages = {
   portfolio: { es:'Hola Juan, estuve viendo el portafolio de SD Tech Systems y me gustaría hablar sobre un proyecto.', en:'Hi Juan, I was looking at the SD Tech Systems portfolio and would like to talk about a project.' },
   projects: { es:'Hola Juan, vi los proyectos de tu portafolio y quiero saber cuál solución se adapta a mi negocio.', en:'Hi Juan, I saw the projects in your portfolio and would like to know which solution fits my business.' },
   contact: { es:'Hola Juan, vengo de la sección de contacto de tu portafolio. Tengo una idea y me gustaría conversarla contigo.', en:'Hi Juan, I’m coming from the contact section of your portfolio. I have an idea and would like to discuss it with you.' },
+  auditortech: { es:'Hola Juan, vi AuditorTech en tu portafolio y quiero la app para mi negocio.', en:'Hi Juan, I saw AuditorTech in your portfolio and I’d like the app for my business.' },
   quotes: { es:'Hola Juan, quiero cotizar un proyecto con SD Tech Systems, pero aún no sé cuál formulario llenar.', en:'Hi Juan, I’d like a quote from SD Tech Systems, but I’m not sure which form to fill in.' },
   project: (name:string,locale:Locale) => locale==='es'
     ? `Hola Juan, estuve viendo ${name} en tu portafolio y me interesa una solución así para mi negocio.`

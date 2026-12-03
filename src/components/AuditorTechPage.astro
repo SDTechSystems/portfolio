@@ -1,0 +1,573 @@
+---
+// Product page for AuditorTech, the SD Tech Systems app for small businesses.
+// Black and grey brand (each business brings its own colours); motion respects reduced-motion and the site's motion switch.
+import SiteLayout from './SiteLayout.astro';
+import SiteHeader from './SiteHeader.astro';
+import WhatsAppIcon from './WhatsAppIcon.astro';
+import WhatsAppFab from './WhatsAppFab.astro';
+import { waLink, waMessages, type Locale } from '../data/catalog';
+const { locale } = Astro.props as { locale: Locale };
+const es = locale === 'es', base = import.meta.env.BASE_URL;
+const wa = waLink(waMessages.auditortech[locale]);
+const img = (f: string) => `${base}auditortech/${f}`;
+
+const c = es ? {
+  title: 'AuditorTech — La app de tu negocio, con tu marca',
+  description: 'AuditorTech: ventas, inventario, fiados y ganancias en tu celular. Funciona sin internet, con tu logo y tus colores. Instalación desde $100.000, pago único.',
+  eyebrow: 'PRODUCTO ESTRELLA · PARA EMPRENDEDORES',
+  h1a: 'Tu negocio,', h1b: 'organizado en tu celular.',
+  lead: 'AuditorTech es la app para vender, llevar el inventario, saber quién te debe y cuánto ganas. Funciona sin internet y llega con tu nombre, tu logo y tus colores.',
+  cta: 'Quiero AuditorTech', prices: 'Ver precios',
+  badges: ['Funciona sin internet', 'Pago único', 'No vence', 'Con tu marca'],
+  stats: [['$100.000', 'pago único por tu app'], ['3', 'meses de nube incluidos'], ['0%', 'comisión por venta'], ['0', 'mensualidades obligatorias']],
+  whatK: '01 / LO QUE HACE', whatH: 'Las cuatro piezas', whatH2: 'de tu negocio.',
+  whatP: 'El símbolo de AuditorTech es una A hecha de cuatro bloques: productos, inventario, ventas y cuentas. Así está pensada la app.',
+  blocks: [
+    ['Productos', 'Tu catálogo con precios, fotos y categorías. Lo encuentras en segundos a la hora de vender.'],
+    ['Inventario', 'Cada venta descuenta del inventario y te avisa cuando algo se está acabando.'],
+    ['Ventas', 'Caja sencilla, descuentos, varios medios de pago y recibos por WhatsApp o impresora Bluetooth.'],
+    ['Cuentas', 'Quién te debe y cuánto, abonos, gastos y la ganancia del día o del mes, con reportes en Excel.'],
+  ],
+  extraH: 'Y si tu negocio necesita más, se le suma:',
+  modules: ['Pedidos con abonos y fecha de entrega', 'Materia prima, recetas y costo real', 'Producción por tandas', 'Recibos en línea con código QR', 'Seguimiento del pedido para tu cliente', 'Reportes de tu taller', 'Usuarios con PIN', 'Copias de seguridad'],
+  brandK: '02 / TU MARCA', brandH: 'Tu marca,', brandH2: 'tus colores.',
+  brandP: 'AuditorTech es neutra a propósito: negro y grises. Cuando la instalamos, se viste con el logo y los colores de tu negocio. Toca un color y mira el cambio.',
+  offK: '03 / SIN INTERNET', offH: 'Se fue el internet.', offH2: 'Tú sigues vendiendo.',
+  offP: 'La app guarda todo en tu celular. Vendes, cobras y revisas el inventario aunque no haya señal. Cuando vuelve la conexión, la copia en la nube se pone al día sola.',
+  offBtn: ['Quitar el internet', 'Devolver el internet'],
+  howK: '04 / CÓMO FUNCIONA', howH: 'Sin enredos,', howH2: 'en cuatro pasos.',
+  steps: [
+    ['Conversamos', 'Por WhatsApp me cuentas qué vendes, cómo trabajas y qué te quita tiempo.'],
+    ['Armamos tu app', 'Con los módulos que necesitas, tu nombre, tu logo y tus colores.'],
+    ['La instalamos', 'En tu celular o computador, con tus productos cargados, y te enseñamos a usarla.'],
+    ['Te acompañamos', 'Si algo falla, lo arreglamos. Si tu negocio crece, la app crece contigo.'],
+  ],
+  priceK: '05 / PRECIOS', priceH: 'Precios claros,', priceH2: 'sin sorpresas.',
+  priceP: 'Pagas una sola vez por tu app. La nube es opcional y la decides tú.',
+  plans: [
+    { tag: 'Para empezar', name: 'Tu app instalada', n: 100000, per: 'pago único', star: true,
+      items: ['App con tu nombre, logo y colores', 'Los módulos que tu negocio necesita', 'Instalación y explicación de uso', 'Funciona sin internet', '3 meses de nube incluidos', 'Es tuya: no vence y no se bloquea'] },
+    { tag: 'Opcional', name: 'Copia en la nube', n: 100000, per: 'al año · menos de $8.400 al mes',
+      items: ['Copia automática de tus datos', 'Recuperas todo si cambias o pierdes el celular', 'Activa los recibos con QR y el seguimiento de pedidos'] },
+    { tag: 'Cuando quieras', name: 'Cambios a tu app', n: 50000, per: 'por cambio pequeño',
+      items: ['Un dato más en el recibo, otro color, un campo nuevo', 'Cambios grandes: te damos el valor antes', 'Nada se hace sin tu aprobación'] },
+  ],
+  free: ['Gratis', 'Si algo no funciona como acordamos, lo arreglamos sin costo. Solo envíanos una captura por WhatsApp.'],
+  example: 'Ejemplo: pagas $100.000 por tu app con 3 meses de nube incluidos. Si quieres seguir con la nube, desde el cuarto mes son $100.000 al año. Si no, tu app sigue funcionando igual.',
+  priceNote: 'Precios en pesos colombianos, vigentes en diciembre de 2026. No incluyen celular, impresora, internet ni dominio propio.',
+  faqK: '06 / PREGUNTAS', faqH: 'Lo que más', faqH2: 'nos preguntan.',
+  faq: [
+    ['¿Necesito internet?', 'No para vender ni para el día a día. Solo para la copia en la nube y los recibos en línea.'],
+    ['¿Qué pasa si no renuevo la nube?', 'Tu app sigue funcionando con todos tus datos. Solo se detienen las copias en internet, y tienes 60 días para descargarlas.'],
+    ['¿Quién puede ver mis datos?', 'Tus datos son tuyos. No los vendemos ni los compartimos, y solo los miramos si tú nos pides ayuda.'],
+    ['¿Puedo imprimir recibos?', 'Sí, en impresoras térmicas Bluetooth. Pregúntanos antes de comprar una para revisar que funcione.'],
+    ['¿Y si mi negocio cambia?', 'Agregamos o ajustamos módulos cuando lo necesites. Te damos el valor antes.'],
+    ['¿Estos precios pagan IVA?', 'No. Somos persona natural no responsable de IVA: el precio que ves es el que pagas.'],
+  ],
+  endH: '¿Hablamos de tu negocio?', endP: 'Cuéntame qué vendes y te digo qué módulos te sirven. Sin compromiso.',
+  endBtn: 'Escribir por WhatsApp', pdf: 'Folleto para celular (PDF)', pdfLetter: 'Folleto tamaño carta (PDF)', fab: 'Quiero AuditorTech',
+  by: 'Un producto de SD Tech Systems',
+  demo: {
+    sale: 'Venta nueva', total: 'Total', pay: 'Cobrar', saved: 'Venta guardada · inventario al día', left: 'quedan', online: 'En línea', offline: 'Sin internet · guardando en el celular',
+    biz: [
+      { name: 'Panadería Luz', color: '#B4532A', items: [['Pan francés', 2, 1200], ['Café con leche', 1, 3500], ['Pandebono', 3, 1500]] },
+      { name: 'Vale Moda', color: '#A4526A', items: [['Blusa lino', 1, 59000], ['Aretes', 2, 12000]] },
+      { name: 'Café Raíz', color: '#2F6B4F', items: [['Americano', 2, 4000], ['Torta de zanahoria', 1, 7500]] },
+      { name: 'Ferretería Don Jorge', color: '#1F5FA8', items: [['Tornillos x50', 1, 6000], ['Cinta aislante', 2, 3500], ['Brocha 2"', 1, 5500]] },
+    ],
+  },
+} : {
+  title: 'AuditorTech — Your business app, with your brand',
+  description: 'AuditorTech: sales, inventory, credit and profit on your phone. Works offline, with your logo and colours. Setup from COP 100,000, one-time payment.',
+  eyebrow: 'FLAGSHIP PRODUCT · FOR SMALL BUSINESSES',
+  h1a: 'Your business,', h1b: 'organized on your phone.',
+  lead: 'AuditorTech is the app to sell, keep track of stock, know who owes you and how much you earn. It works offline and comes with your name, your logo and your colours.',
+  cta: 'I want AuditorTech', prices: 'See pricing',
+  badges: ['Works offline', 'One-time payment', 'Never expires', 'Your brand'],
+  stats: [['$100,000', 'one-time, in COP'], ['3', 'months of cloud included'], ['0%', 'fee per sale'], ['0', 'mandatory monthly fees']],
+  whatK: '01 / WHAT IT DOES', whatH: 'The four pieces', whatH2: 'of your business.',
+  whatP: 'The AuditorTech symbol is an A made of four blocks: products, inventory, sales and accounts. That is how the app is built.',
+  blocks: [
+    ['Products', 'Your catalogue with prices, photos and categories, found in seconds when you sell.'],
+    ['Inventory', 'Every sale updates your stock and warns you when something is running low.'],
+    ['Sales', 'A simple till, discounts, several payment methods and receipts by WhatsApp or Bluetooth printer.'],
+    ['Accounts', 'Who owes you and how much, payments, expenses and the day’s or month’s profit, with Excel reports.'],
+  ],
+  extraH: 'And when your business needs more, add:',
+  modules: ['Orders with deposits and delivery dates', 'Raw materials, recipes and real cost', 'Batch production', 'Online receipts with QR code', 'Order tracking for your customer', 'Workshop reports', 'Users with PIN', 'Backups'],
+  brandK: '02 / YOUR BRAND', brandH: 'Your brand,', brandH2: 'your colours.',
+  brandP: 'AuditorTech is neutral on purpose: black and greys. When we install it, it wears your business’s logo and colours. Tap a colour and see it change.',
+  offK: '03 / OFFLINE', offH: 'The internet is down.', offH2: 'You keep selling.',
+  offP: 'The app keeps everything on your phone. You sell, charge and check stock with no signal. When the connection is back, the cloud copy catches up on its own.',
+  offBtn: ['Turn the internet off', 'Turn the internet back on'],
+  howK: '04 / HOW IT WORKS', howH: 'No hassle,', howH2: 'four steps.',
+  steps: [
+    ['We talk', 'On WhatsApp you tell me what you sell, how you work and what eats your time.'],
+    ['We build your app', 'With the modules you need, your name, your logo and your colours.'],
+    ['We install it', 'On your phone or computer, with your products loaded, and we show you how to use it.'],
+    ['We stay with you', 'If something breaks, we fix it. If your business grows, the app grows with you.'],
+  ],
+  priceK: '05 / PRICING', priceH: 'Clear prices,', priceH2: 'no surprises.',
+  priceP: 'You pay once for your app. The cloud is optional and up to you. Prices in Colombian pesos (COP).',
+  plans: [
+    { tag: 'To start', name: 'Your app, installed', n: 100000, per: 'one-time payment', star: true,
+      items: ['App with your name, logo and colours', 'The modules your business needs', 'Setup and training', 'Works offline', '3 months of cloud included', 'It’s yours: never expires or locks'] },
+    { tag: 'Optional', name: 'Cloud backup', n: 100000, per: 'per year · under $8,400 a month',
+      items: ['Automatic copy of your data', 'Get everything back if you change or lose your phone', 'Turns on QR receipts and order tracking'] },
+    { tag: 'Whenever you like', name: 'Changes to your app', n: 50000, per: 'per small change',
+      items: ['One more field on the receipt, another colour, a new field', 'Big changes: you get the price first', 'Nothing is done without your approval'] },
+  ],
+  free: ['Free', 'If something doesn’t work as agreed, we fix it at no cost. Just send us a screenshot on WhatsApp.'],
+  example: 'Example: you pay $100,000 for your app with 3 months of cloud included. To keep the cloud, from month four it’s $100,000 a year. If not, your app keeps working the same.',
+  priceNote: 'Prices in Colombian pesos, valid in December 2026. Phone, printer, internet and own domain not included.',
+  faqK: '06 / QUESTIONS', faqH: 'What people', faqH2: 'ask the most.',
+  faq: [
+    ['Do I need internet?', 'Not to sell or for day-to-day work. Only for the cloud backup and online receipts.'],
+    ['What if I don’t renew the cloud?', 'Your app keeps working with all your data. Only the online copies stop, and you have 60 days to download them.'],
+    ['Who can see my data?', 'Your data is yours. We don’t sell or share it, and we only look at it if you ask us for help.'],
+    ['Can I print receipts?', 'Yes, on Bluetooth thermal printers. Ask us before buying one so we can check it works.'],
+    ['What if my business changes?', 'We add or adjust modules whenever you need. You get the price first.'],
+    ['Do these prices include VAT?', 'No VAT applies: the price you see is the price you pay.'],
+  ],
+  endH: 'Shall we talk about your business?', endP: 'Tell me what you sell and I’ll tell you which modules fit. No commitment.',
+  endBtn: 'Message on WhatsApp', pdf: 'Phone brochure (PDF, Spanish)', pdfLetter: 'Letter brochure (PDF, Spanish)', fab: 'I want AuditorTech',
+  by: 'A product by SD Tech Systems',
+  demo: {
+    sale: 'New sale', total: 'Total', pay: 'Charge', saved: 'Sale saved · stock updated', left: 'left', online: 'Online', offline: 'Offline · saving on the phone',
+    biz: [
+      { name: 'Luz Bakery', color: '#B4532A', items: [['French bread', 2, 1200], ['Latte', 1, 3500], ['Cheese bread', 3, 1500]] },
+      { name: 'Vale Fashion', color: '#A4526A', items: [['Linen blouse', 1, 59000], ['Earrings', 2, 12000]] },
+      { name: 'Raíz Coffee', color: '#2F6B4F', items: [['Americano', 2, 4000], ['Carrot cake', 1, 7500]] },
+      { name: 'Don Jorge Hardware', color: '#1F5FA8', items: [['Screws x50', 1, 6000], ['Electrical tape', 2, 3500], ['2" brush', 1, 5500]] },
+    ],
+  },
+};
+const money = (n: number) => '$' + n.toLocaleString(es ? 'es-CO' : 'en-US');
+const first = c.demo.biz[0];
+const swatches = [['#060606', 'AuditorTech'], ...c.demo.biz.map(b => [b.color, b.name])];
+---
+<SiteLayout locale={locale} title={c.title} description={c.description} path="auditortech/">
+  <SiteHeader locale={locale} section="proyecto" path="auditortech/" />
+  <main id="contenido" class="at">
+    <section class="at-hero" aria-labelledby="at-titulo">
+      <div class="at-grid-bg" aria-hidden="true"></div>
+      <div class="wrap at-hero-in">
+        <div class="at-hero-copy">
+          <img class="at-logo" src={img('logo-claro.png')} alt="AuditorTech" width="760" height="145" />
+          <p class="at-eyebrow at-rise" style="--d:1">{c.eyebrow}</p>
+          <h1 id="at-titulo" class="at-rise" style="--d:2">{c.h1a}<br /><span>{c.h1b}</span></h1>
+          <p class="at-lead at-rise" style="--d:3">{c.lead}</p>
+          <div class="at-actions at-rise" style="--d:4">
+            <a class="at-btn at-btn-wa" href={wa} target="_blank" rel="noopener noreferrer"><WhatsAppIcon />{c.cta}</a>
+            <a class="at-btn at-btn-ghost" href="#precios">{c.prices} ↓</a>
+          </div>
+          <ul class="at-badges at-rise" style="--d:5">{c.badges.map(b => <li>{b}</li>)}</ul>
+        </div>
+        <div class="at-hero-phone at-rise" style="--d:2">
+          <div class="at-phone" data-demo={JSON.stringify(c.demo)} style={`--tema:${first.color}`}>
+            <div class="at-notch" aria-hidden="true"></div>
+            <div class="at-screen" aria-hidden="true">
+              <div class="at-app-bar"><span class="at-app-logo" data-initials>{first.name.split(' ').map(w => w[0]).slice(0, 2).join('')}</span><b data-biz>{first.name}</b></div>
+              <p class="at-net" data-net><i></i><span>{c.demo.online}</span></p>
+              <p class="at-app-label">{c.demo.sale}</p>
+              <ul class="at-cart" data-cart>{first.items.map(([n, q, p]) => <li class="on"><span>{q} × {n}</span><b>{money(Number(q) * Number(p))}</b></li>)}</ul>
+              <div class="at-total"><span>{c.demo.total}</span><b data-total>{money(first.items.reduce((s, [, q, p]) => s + Number(q) * Number(p), 0))}</b></div>
+              <span class="at-pay" data-pay>{c.demo.pay}</span>
+              <p class="at-toast" data-toast>✓ {c.demo.saved}</p>
+              <div class="at-stock"><span data-stock-name>{first.items[0][0]}</span><span class="at-bar"><i data-stock-bar></i></span><small data-stock-left>12 {c.demo.left}</small></div>
+            </div>
+            <p class="sr-only">{es ? 'Animación: una venta en AuditorTech con los colores de distintos negocios.' : 'Animation: a sale in AuditorTech in the colours of different businesses.'}</p>
+          </div>
+          <img class="at-float-icon" src={img('icono.png')} alt="" width="256" height="256" />
+        </div>
+      </div>
+      <div class="wrap"><div class="at-stats">{c.stats.map(([n, t], i) => <div class="at-stat at-reveal" style={`--i:${i}`}><b>{n}</b><span>{t}</span></div>)}</div></div>
+    </section>
+
+    <section class="wrap at-sec" aria-labelledby="at-que">
+      <div class="at-head at-reveal"><p class="at-kicker">{c.whatK}</p><h2 id="at-que">{c.whatH}<br /><span>{c.whatH2}</span></h2><p>{c.whatP}</p></div>
+      <div class="at-blocks">
+        {c.blocks.map(([t, d], i) => (
+          <article class="at-block at-reveal" style={`--i:${i}`}>
+            <span class="at-mini" aria-hidden="true">{[0, 1, 2, 3].map(k => <i class={k === i ? 'lit' : ''}></i>)}</span>
+            <p class="at-num">0{i + 1}</p><h3>{t}</h3><p>{d}</p>
+          </article>
+        ))}
+      </div>
+      <div class="at-modules at-reveal"><p>{c.extraH}</p><ul>{c.modules.map((m, i) => <li style={`--i:${i}`}>+ {m}</li>)}</ul></div>
+    </section>
+
+    <section class="at-band" aria-labelledby="at-marca">
+      <div class="wrap at-split">
+        <div class="at-head at-reveal"><p class="at-kicker">{c.brandK}</p><h2 id="at-marca">{c.brandH}<br /><span>{c.brandH2}</span></h2><p>{c.brandP}</p>
+          <div class="at-swatches" role="group" aria-label={c.brandK}>
+            {swatches.map(([col, name], i) => <button type="button" data-swatch={col} data-name={name} aria-pressed={i === 1 ? 'true' : 'false'} style={`--sw:${col}`}><i></i><span>{name}</span></button>)}
+          </div>
+        </div>
+        <div class="at-brand-card at-reveal" data-brand-card style={`--tema:${first.color}`}>
+          <div class="at-bc-top"><span class="at-app-logo" data-bc-initials>{first.name.split(' ').map(w => w[0]).slice(0, 2).join('')}</span><b data-bc-name>{first.name}</b></div>
+          <div class="at-bc-row"><span>{es ? 'Ventas de hoy' : 'Today’s sales'}</span><b>{money(486500)}</b></div>
+          <div class="at-bc-chart" aria-hidden="true">{[40, 62, 35, 80, 55, 92, 70].map((h, i) => <i style={`--h:${h}%;--i:${i}`}></i>)}</div>
+          <div class="at-bc-row"><span>{es ? 'Ganancia del mes' : 'Month’s profit'}</span><b>{money(3240000)}</b></div>
+          <span class="at-pay">{es ? 'Nueva venta' : 'New sale'}</span>
+        </div>
+      </div>
+    </section>
+
+    <section class="wrap at-sec at-split" aria-labelledby="at-off">
+      <div class="at-head at-reveal"><p class="at-kicker">{c.offK}</p><h2 id="at-off">{c.offH}<br /><span>{c.offH2}</span></h2><p>{c.offP}</p>
+        <button type="button" class="at-btn at-btn-ghost at-off-btn" data-offline aria-pressed="false" data-on={c.offBtn[0]} data-off={c.offBtn[1]}><span class="at-wifi" aria-hidden="true"></span><span data-off-label>{c.offBtn[0]}</span></button>
+      </div>
+      <div class="at-off-demo at-reveal" data-off-demo>
+        <div class="at-off-row"><span class="at-off-dot"></span><b data-off-state>{c.demo.online}</b></div>
+        <ol class="at-off-log" data-off-log>
+          <li>✓ {es ? 'Venta $12.900 guardada' : 'Sale $12,900 saved'}</li>
+          <li>✓ {es ? 'Inventario actualizado' : 'Stock updated'}</li>
+          <li>✓ {es ? 'Copia en la nube al día' : 'Cloud copy up to date'}</li>
+        </ol>
+      </div>
+    </section>
+
+    <section class="at-band" aria-labelledby="at-como">
+      <div class="wrap at-sec">
+        <div class="at-head at-reveal"><p class="at-kicker">{c.howK}</p><h2 id="at-como">{c.howH}<br /><span>{c.howH2}</span></h2></div>
+        <div class="at-steps-wrap" data-steps><span class="at-line" aria-hidden="true"><i data-line></i></span>
+        <ol class="at-steps">
+          {c.steps.map(([t, d], i) => <li class="at-step at-reveal" style={`--i:${i}`}><span class="at-step-n">{i + 1}</span><h3>{t}</h3><p>{d}</p></li>)}
+        </ol></div>
+      </div>
+    </section>
+
+    <section id="precios" class="wrap at-sec" aria-labelledby="at-precios">
+      <div class="at-head at-reveal"><p class="at-kicker">{c.priceK}</p><h2 id="at-precios">{c.priceH}<br /><span>{c.priceH2}</span></h2><p>{c.priceP}</p></div>
+      <div class="at-plans">
+        {c.plans.map((p, i) => (
+          <article class={`at-plan at-reveal${p.star ? ' star' : ''}`} style={`--i:${i}`}>
+            <p class="at-plan-tag">{p.tag}</p><h3>{p.name}</h3>
+            <p class="at-price"><b data-count={p.n}>{money(p.n)}</b><span>{p.per}</span></p>
+            <ul>{p.items.map(it => <li>{it}</li>)}</ul>
+          </article>
+        ))}
+      </div>
+      <div class="at-free at-reveal"><b>{c.free[0]}</b><p>{c.free[1]}</p></div>
+      <p class="at-example at-reveal">{c.example}</p>
+      <p class="at-note">{c.priceNote}</p>
+    </section>
+
+    <section class="at-band" aria-labelledby="at-faq">
+      <div class="wrap at-sec at-split at-faq-wrap">
+        <div class="at-head at-reveal"><p class="at-kicker">{c.faqK}</p><h2 id="at-faq">{c.faqH}<br /><span>{c.faqH2}</span></h2></div>
+        <div class="at-faq">{c.faq.map(([q, a], i) => <details class="at-reveal" style={`--i:${i}`} open={i === 0}><summary>{q}</summary><p>{a}</p></details>)}</div>
+      </div>
+    </section>
+
+    <section class="at-end" aria-labelledby="at-fin">
+      <div class="wrap at-end-in at-reveal">
+        <img src={img('icono.png')} alt="" width="96" height="96" />
+        <h2 id="at-fin">{c.endH}</h2>
+        <p>{c.endP}</p>
+        <a class="at-btn at-btn-wa at-btn-big" href={wa} target="_blank" rel="noopener noreferrer"><WhatsAppIcon />{c.endBtn} · 305 814 7293</a>
+        <div class="at-pdfs"><a href={img('AuditorTech-folleto-celular.pdf')} download>↓ {c.pdf}</a><a href={img('AuditorTech-folleto-carta.pdf')} download>↓ {c.pdfLetter}</a></div>
+        <p class="at-by">{c.by}</p>
+      </div>
+    </section>
+    <WhatsAppFab href={wa} label={c.fab} />
+  </main>
+</SiteLayout>
+
+<script>
+  const calm = matchMedia('(prefers-reduced-motion: reduce)').matches || document.documentElement.hasAttribute('data-motion');
+  const root = document.documentElement;
+  const locale = root.lang?.startsWith('en') ? 'en-US' : 'es-CO';
+  const money = (n: number) => '$' + Math.round(n).toLocaleString(locale);
+  const initials = (s: string) => s.split(' ').map(w => w[0]).slice(0, 2).join('');
+
+  // Scroll reveals (content stays visible without JavaScript or with reduced motion).
+  const reveals = document.querySelectorAll<HTMLElement>('.at-reveal');
+  const counters = document.querySelectorAll<HTMLElement>('[data-count]');
+  const countUp = (el: HTMLElement) => {
+    const to = Number(el.dataset.count), t0 = performance.now(), dur = 1100;
+    const tick = (t: number) => { const k = Math.min(1, (t - t0) / dur); el.textContent = money(to * (1 - Math.pow(1 - k, 3))); if (k < 1) requestAnimationFrame(tick); };
+    requestAnimationFrame(tick);
+  };
+  if ('IntersectionObserver' in window && !calm) {
+    root.classList.add('at-js');
+    const io = new IntersectionObserver(entries => entries.forEach(e => {
+      if (!e.isIntersecting) return;
+      io.unobserve(e.target);
+      e.target.classList.add('in');
+      e.target.querySelectorAll<HTMLElement>('[data-count]').forEach(countUp);
+    }), { threshold: 0.15, rootMargin: '0px 0px -6% 0px' });
+    reveals.forEach(el => io.observe(el));
+    // The line between the steps draws itself as the section scrolls by.
+    const steps = document.querySelector<HTMLElement>('[data-steps]'), line = document.querySelector<HTMLElement>('[data-line]');
+    if (steps && line) {
+      const draw = () => { const r = steps.getBoundingClientRect(); const k = Math.min(1, Math.max(0, (innerHeight * 0.75 - r.top) / r.height)); line.style.transform = `scaleX(${k})`; line.style.setProperty('--k', String(k)); };
+      addEventListener('scroll', draw, { passive: true }); draw();
+    }
+  } else counters.forEach(el => { el.textContent = money(Number(el.dataset.count)); });
+
+  // Phone demo: a sale plays out, then the app changes to the next business's colours.
+  type Biz = { name: string; color: string; items: [string, number, number][] };
+  const phone = document.querySelector<HTMLElement>('[data-demo]');
+  let offline = false;
+  if (phone) {
+    const d = JSON.parse(phone.dataset.demo!) as { biz: Biz[]; left: string; online: string; offline: string };
+    const $ = <T extends HTMLElement>(s: string) => phone.querySelector<T>(s)!;
+    const cart = $('[data-cart]'), total = $('[data-total]'), pay = $('[data-pay]'), toast = $('[data-toast]');
+    const bar = $('[data-stock-bar]'), left = $('[data-stock-left]'), net = $('[data-net]');
+    const wait = (ms: number) => new Promise(r => setTimeout(r, ms));
+    const setNet = () => { net.classList.toggle('off', offline); net.querySelector('span')!.textContent = offline ? d.offline : d.online; };
+    (window as any).__atNet = setNet;
+    let i = 0;
+    const play = async () => {
+      const b = d.biz[i % d.biz.length];
+      phone.style.setProperty('--tema', b.color);
+      $('[data-biz]').textContent = b.name; $('[data-initials]').textContent = initials(b.name);
+      $('[data-stock-name]').textContent = b.items[0][0];
+      cart.innerHTML = ''; total.textContent = money(0); toast.classList.remove('on'); pay.classList.remove('press');
+      let stock = 14 + (i % 3) * 3; bar.style.width = `${stock / 30 * 100}%`; left.textContent = `${stock} ${d.left}`;
+      let sum = 0;
+      await wait(500);
+      for (const [n, q, p] of b.items) {
+        const li = document.createElement('li'); li.innerHTML = `<span>${q} × ${n}</span><b>${money(q * p)}</b>`;
+        cart.append(li); await wait(40); li.classList.add('on');
+        const from = sum; sum += q * p; const t0 = performance.now();
+        await new Promise<void>(res => { const f = (t: number) => { const k = Math.min(1, (t - t0) / 450); total.textContent = money(from + (sum - from) * k); k < 1 ? requestAnimationFrame(f) : res(); }; requestAnimationFrame(f); });
+        await wait(450);
+      }
+      pay.classList.add('press'); await wait(350);
+      toast.classList.add('on');
+      stock -= b.items[0][1]; bar.style.width = `${stock / 30 * 100}%`; left.textContent = `${stock} ${d.left}`;
+      await wait(2200);
+      i++; play();
+    };
+    if (!calm) play();
+  }
+
+  // Colour swatches recolour the sample screen.
+  const card = document.querySelector<HTMLElement>('[data-brand-card]');
+  document.querySelectorAll<HTMLButtonElement>('[data-swatch]').forEach(btn => btn.addEventListener('click', () => {
+    document.querySelectorAll('[data-swatch]').forEach(b => b.setAttribute('aria-pressed', String(b === btn)));
+    if (!card) return;
+    card.style.setProperty('--tema', btn.dataset.swatch!);
+    card.querySelector('[data-bc-name]')!.textContent = btn.dataset.name!;
+    card.querySelector('[data-bc-initials]')!.textContent = initials(btn.dataset.name!);
+    card.classList.remove('swap'); void card.offsetWidth; card.classList.add('swap');
+  }));
+
+  // Offline switch: sales keep saving; the cloud copy waits until the connection returns.
+  const offBtn = document.querySelector<HTMLButtonElement>('[data-offline]');
+  const offDemo = document.querySelector<HTMLElement>('[data-off-demo]');
+  if (offBtn && offDemo && phone) {
+    const d = JSON.parse(phone.dataset.demo!) as { online: string; offline: string };
+    const en = locale === 'en-US';
+    offBtn.addEventListener('click', () => {
+      offline = !offline;
+      offBtn.setAttribute('aria-pressed', String(offline));
+      offBtn.querySelector('[data-off-label]')!.textContent = offline ? offBtn.dataset.off! : offBtn.dataset.on!;
+      offDemo.classList.toggle('off', offline);
+      offDemo.querySelector('[data-off-state]')!.textContent = offline ? d.offline : d.online;
+      const log = offDemo.querySelector('[data-off-log]')!;
+      const items = offline
+        ? [en ? '✓ Sale $12,900 saved' : '✓ Venta $12.900 guardada', en ? '✓ Stock updated' : '✓ Inventario actualizado', en ? '… Cloud copy waiting for signal' : '… Copia en la nube esperando señal']
+        : [en ? '✓ Sale $12,900 saved' : '✓ Venta $12.900 guardada', en ? '✓ Stock updated' : '✓ Inventario actualizado', en ? '✓ Cloud copy up to date' : '✓ Copia en la nube al día'];
+      log.innerHTML = items.map((t, k) => `<li style="--i:${k}">${t}</li>`).join('');
+      (window as any).__atNet?.();
+    });
+  }
+</script>
+
+<style>
+  .at{--at-black:#060606;--at-graphite:#4B4B4B;--at-grey:#646464;--at-light:#999999;--at-silver:#B8B8B8;--at-white:#F5F5F5;background:var(--at-black);color:var(--at-white);overflow:hidden}
+  .at h1,.at h2,.at h3{color:var(--at-white)}
+  .at-hero{position:relative;padding:56px 0 40px;isolation:isolate}
+  .at-grid-bg{position:absolute;inset:0;z-index:-1;background-image:linear-gradient(#ffffff0a 1px,transparent 1px),linear-gradient(90deg,#ffffff0a 1px,transparent 1px);background-size:44px 44px;mask-image:radial-gradient(ellipse at 70% 40%,#000 0%,transparent 70%);animation:at-pan 30s linear infinite}
+  .at-hero::after{content:"";position:absolute;z-index:-1;width:620px;height:620px;right:-120px;top:-80px;border-radius:50%;background:radial-gradient(circle,#ffffff14,transparent 65%);animation:at-glow 9s ease-in-out infinite alternate}
+  .at-hero-in{display:grid;grid-template-columns:1.1fr .9fr;gap:48px;align-items:center}
+  .at-logo{width:min(340px,80%);height:auto;margin-bottom:28px;animation:at-in .9s cubic-bezier(.16,1,.3,1) both}
+  .at-eyebrow,.at-kicker{font:600 .72rem/1.6 "SD Mono",monospace;letter-spacing:1.6px;color:var(--at-silver)}
+  .at h1{font-size:clamp(2.3rem,5.4vw,4.4rem);line-height:1.02;letter-spacing:-.03em;margin:14px 0 20px}
+  .at h1 span,.at h2 span{color:var(--at-light)}
+  .at-lead{font-size:clamp(1.02rem,1.5vw,1.2rem);line-height:1.6;color:#cfcfcf;max-width:560px}
+  .at-actions{display:flex;flex-wrap:wrap;gap:12px;margin:28px 0 22px}
+  .at-btn{display:inline-flex;align-items:center;gap:10px;padding:14px 22px;border-radius:14px;font-weight:700;font-size:.95rem;transition:transform .25s cubic-bezier(.34,1.56,.64,1),background .2s,border-color .2s;cursor:pointer}
+  .at-btn :global(.wa-icon){width:20px;height:20px}
+  .at-btn-wa{background:#0b6e38;border:1px solid #25d366;color:#fff;box-shadow:0 10px 30px #25d36622}
+  .at-btn-wa:hover{background:#085c2e;transform:translateY(-3px)}
+  .at-btn-ghost{background:transparent;border:1px solid #3a3a3a;color:var(--at-white)}
+  .at-btn-ghost:hover{border-color:var(--at-silver);transform:translateY(-3px)}
+  .at-badges{list-style:none;padding:0;margin:0;display:flex;flex-wrap:wrap;gap:8px}
+  .at-badges li{font-size:.78rem;padding:6px 12px;border-radius:30px;border:1px solid #2b2b2b;background:#111;color:var(--at-silver)}
+  .at-badges li::before{content:"● ";color:#7ee2a8;font-size:.6rem;vertical-align:2px}
+  .at-rise{animation:at-in .9s calc(var(--d,0)*.12s) cubic-bezier(.16,1,.3,1) both}
+
+  .at-hero-phone{position:relative;display:flex;justify-content:center}
+  .at-phone{--tema:#A4526A;position:relative;width:290px;height:580px;border-radius:44px;padding:12px;background:linear-gradient(145deg,#2a2a2a,#0d0d0d);border:1px solid #333;box-shadow:0 40px 80px #000c,0 0 0 1px #000,inset 0 0 0 2px #1a1a1a;animation:at-float 6s ease-in-out infinite}
+  .at-notch{position:absolute;top:20px;left:50%;width:90px;height:22px;border-radius:20px;background:#000;transform:translateX(-50%);z-index:2}
+  .at-screen{height:100%;border-radius:34px;background:#f7f5f3;color:#1b1b1b;padding:50px 16px 16px;display:flex;flex-direction:column;gap:10px;overflow:hidden;position:relative;font-size:.85rem}
+  .at-screen::before{content:"";position:absolute;inset:0 0 auto;height:120px;background:var(--tema);transition:background .8s ease;z-index:0}
+  .at-screen>*{position:relative;z-index:1}
+  .at-app-bar{display:flex;align-items:center;gap:10px;color:#fff}
+  .at-app-logo{width:34px;height:34px;border-radius:10px;background:#ffffff2e;border:1px solid #ffffff55;display:grid;place-items:center;font-weight:800;font-size:.8rem;color:#fff}
+  .at-app-bar b{font-size:1rem}
+  .at-net{display:flex;align-items:center;gap:6px;color:#ffffffd9;font-size:.7rem}
+  .at-net i{width:7px;height:7px;border-radius:50%;background:#7ee2a8;box-shadow:0 0 0 3px #7ee2a833}
+  .at-net.off i{background:#ffb347;box-shadow:0 0 0 3px #ffb34733}
+  .at-app-label{margin-top:16px;font-weight:700;color:#555;font-size:.72rem;letter-spacing:1px;text-transform:uppercase}
+  .at-cart{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px;min-height:118px}
+  .at-cart :global(li){display:flex;justify-content:space-between;gap:8px;background:#fff;border-radius:12px;padding:9px 12px;box-shadow:0 2px 8px #0000000f;opacity:0;transform:translateX(24px);transition:opacity .4s,transform .5s cubic-bezier(.16,1,.3,1)}
+  .at-cart :global(li.on){opacity:1;transform:none}
+  .at-cart :global(li span){white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .at-total{display:flex;justify-content:space-between;align-items:baseline;border-top:1px dashed #ccc;padding-top:10px;font-weight:600}
+  .at-total b{font-size:1.4rem;font-variant-numeric:tabular-nums}
+  .at-pay{display:block;text-align:center;background:var(--tema);color:#fff;font-weight:800;border-radius:14px;padding:12px;transition:background .8s,transform .15s;box-shadow:0 8px 20px #0002}
+  .at-pay.press{transform:scale(.95)}
+  .at-toast{background:#1b1b1b;color:#fff;border-radius:12px;padding:9px 12px;font-size:.72rem;opacity:0;transform:translateY(10px);transition:opacity .35s,transform .45s cubic-bezier(.16,1,.3,1)}
+  .at-toast.on{opacity:1;transform:none}
+  .at-stock{margin-top:auto;display:grid;grid-template-columns:1fr auto;gap:4px 10px;font-size:.72rem;color:#555}
+  .at-bar{grid-column:1/-1;height:7px;border-radius:9px;background:#e4e0dc;overflow:hidden}
+  .at-bar i{display:block;height:100%;width:50%;background:var(--tema);border-radius:inherit;transition:width .9s cubic-bezier(.16,1,.3,1),background .8s}
+  .at-float-icon{position:absolute;width:86px;height:86px;right:4%;bottom:6%;border-radius:22px;box-shadow:0 20px 40px #000a;animation:at-float 7s 1s ease-in-out infinite reverse}
+
+  .at-stats{display:grid;grid-template-columns:repeat(4,1fr);gap:1px;margin-top:56px;background:#1d1d1d;border:1px solid #1d1d1d;border-radius:18px;overflow:hidden}
+  .at-stat{background:#0b0b0b;padding:22px 20px;display:flex;flex-direction:column;gap:4px}
+  .at-stat b{font-size:clamp(1.4rem,2.6vw,2rem);letter-spacing:-.02em}
+  .at-stat span{font-size:.82rem;color:var(--at-light)}
+
+  .at-sec{padding-top:88px;padding-bottom:88px}
+  .at-band{background:#0d0d0d;border-top:1px solid #1a1a1a;border-bottom:1px solid #1a1a1a}
+  .at-head{max-width:620px;margin-bottom:40px}
+  .at-head h2{font-size:clamp(1.9rem,4vw,3.1rem);line-height:1.05;letter-spacing:-.025em;margin:10px 0 16px}
+  .at-head>p:not(.at-kicker){color:#c4c4c4;line-height:1.65;font-size:1.02rem}
+  .at-split{display:grid;grid-template-columns:1fr 1fr;gap:56px;align-items:center}
+  .at-split .at-head{margin-bottom:0}
+
+  .at-blocks{display:grid;grid-template-columns:repeat(4,1fr);gap:16px}
+  .at-block{background:#0e0e0e;border:1px solid #1f1f1f;border-radius:20px;padding:24px;transition:border-color .3s,transform .4s cubic-bezier(.16,1,.3,1)}
+  .at-block:hover{border-color:#3a3a3a;transform:translateY(-6px)}
+  .at-mini{display:grid;grid-template-columns:repeat(2,18px);gap:5px;margin-bottom:22px}
+  .at-mini i{height:18px;border-radius:6px;background:#2a2a2a;transition:background .4s}
+  .at-mini i.lit{background:var(--at-white);box-shadow:0 0 18px #ffffff40}
+  .at-block:hover .at-mini i:not(.lit){background:var(--at-graphite)}
+  .at-num{font:600 .7rem "SD Mono",monospace;color:var(--at-grey);letter-spacing:1px}
+  .at-block h3{font-size:1.25rem;margin:6px 0 10px}
+  .at-block p:last-child{color:#bdbdbd;line-height:1.6;font-size:.93rem}
+  .at-modules{margin-top:36px;padding:24px;border:1px dashed #2e2e2e;border-radius:20px}
+  .at-modules>p{color:var(--at-silver);margin-bottom:14px;font-weight:600}
+  .at-modules ul{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:8px}
+  .at-modules li{padding:8px 14px;border-radius:30px;background:#151515;border:1px solid #262626;font-size:.86rem;color:#ddd}
+
+  .at-swatches{display:flex;flex-wrap:wrap;gap:8px;margin-top:24px}
+  .at-swatches button{display:inline-flex;align-items:center;gap:8px;padding:8px 14px 8px 8px;border-radius:30px;border:1px solid #2c2c2c;background:#121212;color:#ddd;font-size:.82rem;transition:border-color .2s,transform .2s}
+  .at-swatches button i{width:22px;height:22px;border-radius:50%;background:var(--sw);border:2px solid #ffffff30}
+  .at-swatches button[aria-pressed="true"]{border-color:var(--at-white);color:#fff}
+  .at-swatches button:hover{transform:translateY(-2px)}
+  .at-brand-card{--tema:#A4526A;background:#f7f5f3;color:#1b1b1b;border-radius:28px;padding:22px;box-shadow:0 30px 70px #000b;position:relative;overflow:hidden;max-width:420px;justify-self:center;width:100%}
+  .at-brand-card::before{content:"";position:absolute;inset:0 0 auto;height:86px;background:var(--tema);transition:background .7s}
+  .at-brand-card>*{position:relative}
+  .at-brand-card.swap{animation:at-pop .6s cubic-bezier(.34,1.56,.64,1)}
+  .at-bc-top{display:flex;align-items:center;gap:10px;color:#fff;margin-bottom:34px}
+  .at-bc-top b{font-size:1.05rem}
+  .at-bc-row{display:flex;justify-content:space-between;padding:12px 0;border-bottom:1px solid #e6e1dc;font-size:.92rem}
+  .at-bc-row span{color:#666}
+  .at-bc-chart{display:flex;align-items:flex-end;gap:8px;height:110px;padding:14px 0}
+  .at-bc-chart i{flex:1;height:var(--h);border-radius:8px 8px 4px 4px;background:var(--tema);opacity:.85;transition:background .7s;transform-origin:bottom}
+  .at-brand-card .at-pay{margin-top:14px}
+  :global(.at-js) .at-brand-card:not(.in) .at-bc-chart i{transform:scaleY(0)}
+  .at-brand-card.in .at-bc-chart i{animation:at-grow .8s calc(var(--i)*.08s + .2s) cubic-bezier(.16,1,.3,1) both}
+
+  .at-off-btn{margin-top:24px}
+  .at-wifi{width:12px;height:12px;border-radius:50%;background:#7ee2a8;box-shadow:0 0 0 4px #7ee2a82a;transition:background .3s}
+  .at-off-btn[aria-pressed="true"] .at-wifi{background:#ffb347;box-shadow:0 0 0 4px #ffb3472a}
+  .at-off-demo{background:#0e0e0e;border:1px solid #222;border-radius:24px;padding:26px;font-family:"SD Mono",monospace;transition:border-color .4s}
+  .at-off-demo.off{border-color:#5a4220}
+  .at-off-row{display:flex;align-items:center;gap:10px;margin-bottom:18px;font-size:.9rem}
+  .at-off-dot{width:10px;height:10px;border-radius:50%;background:#7ee2a8;animation:at-pulse 2s infinite}
+  .at-off-demo.off .at-off-dot{background:#ffb347}
+  .at-off-log{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:10px;font-size:.86rem;color:#cfcfcf}
+  .at-off-log :global(li){padding:12px 14px;border-radius:12px;background:#151515;border:1px solid #232323;animation:at-in .5s calc(var(--i,0)*.15s) both}
+
+  .at-steps-wrap{position:relative}
+  .at-steps{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(4,1fr);gap:20px;position:relative}
+  .at-line{position:absolute;left:24px;right:24px;top:23px;height:2px;background:#222;border-radius:2px;overflow:hidden}
+  .at-line i{position:absolute;inset:0;background:linear-gradient(90deg,var(--at-silver),var(--at-white));transform-origin:left;transform:scaleX(1)}
+  .at-step{position:relative}
+  .at-step-n{width:48px;height:48px;border-radius:14px;display:grid;place-items:center;background:var(--at-white);color:var(--at-black);font-weight:800;font-size:1.1rem;margin-bottom:18px;box-shadow:0 0 0 6px #0d0d0d}
+  .at-step h3{font-size:1.15rem;margin-bottom:8px}
+  .at-step p{color:#bdbdbd;line-height:1.6;font-size:.93rem}
+
+  .at-plans{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;align-items:start}
+  .at-plan{background:#0e0e0e;border:1px solid #222;border-radius:24px;padding:28px;transition:transform .4s cubic-bezier(.16,1,.3,1),border-color .3s}
+  .at-plan:hover{transform:translateY(-6px);border-color:#3c3c3c}
+  .at-plan.star{background:linear-gradient(160deg,#1c1c1c,#0b0b0b);border-color:#4b4b4b;box-shadow:0 30px 60px #0008,inset 0 1px 0 #ffffff1a}
+  .at-plan-tag{display:inline-block;font:600 .68rem "SD Mono",monospace;letter-spacing:1.2px;text-transform:uppercase;padding:5px 10px;border-radius:20px;background:#1a1a1a;color:var(--at-silver)}
+  .at-plan.star .at-plan-tag{background:var(--at-white);color:var(--at-black)}
+  .at-plan h3{font-size:1.3rem;margin:14px 0 8px}
+  .at-price{display:flex;flex-direction:column;margin-bottom:18px}
+  .at-price b{font-size:clamp(2rem,3.4vw,2.6rem);letter-spacing:-.03em;font-variant-numeric:tabular-nums}
+  .at-price span{color:var(--at-light);font-size:.86rem}
+  .at-plan ul{list-style:none;margin:0;padding:18px 0 0;border-top:1px solid #222;display:flex;flex-direction:column;gap:10px}
+  .at-plan li{padding-left:24px;position:relative;color:#d4d4d4;font-size:.92rem;line-height:1.45}
+  .at-plan li::before{content:"";position:absolute;left:0;top:.3em;width:14px;height:14px;border-radius:5px;background:#2a2a2a;box-shadow:inset 0 0 0 4px #0e0e0e}
+  .at-plan.star li::before{background:var(--at-white);box-shadow:inset 0 0 0 4px #161616}
+  .at-free{display:flex;gap:16px;align-items:center;margin-top:16px;padding:18px 22px;border-radius:18px;background:#0f1a13;border:1px solid #1f3a28}
+  .at-free b{font-size:1.1rem;color:#7ee2a8;flex:none}
+  .at-free p{color:#cfe9d8;line-height:1.5}
+  .at-example{margin-top:16px;color:#c4c4c4;line-height:1.6;padding:18px 22px;border-left:3px solid var(--at-silver);background:#0d0d0d;border-radius:0 14px 14px 0}
+  .at-note{margin-top:14px;color:var(--at-grey);font-size:.8rem}
+
+  .at-faq-wrap{align-items:start}
+  .at-faq{display:flex;flex-direction:column;gap:10px}
+  .at-faq details{background:#121212;border:1px solid #222;border-radius:16px;padding:0 20px;transition:border-color .3s}
+  .at-faq details[open]{border-color:#3a3a3a}
+  .at-faq summary{cursor:pointer;list-style:none;padding:18px 0;font-weight:700;display:flex;justify-content:space-between;gap:12px}
+  .at-faq summary::-webkit-details-marker{display:none}
+  .at-faq summary::after{content:"+";font-weight:400;font-size:1.3rem;line-height:1;transition:transform .3s;color:var(--at-silver)}
+  .at-faq details[open] summary::after{transform:rotate(45deg)}
+  .at-faq details p{color:#c4c4c4;line-height:1.6;padding-bottom:18px}
+
+  .at-end{padding:100px 0 120px;text-align:center;background:radial-gradient(ellipse at 50% 0%,#1c1c1c,var(--at-black) 70%)}
+  .at-end-in{display:flex;flex-direction:column;align-items:center;gap:18px}
+  .at-end img{width:96px;height:96px;border-radius:24px;box-shadow:0 20px 50px #000c,0 0 0 1px #2a2a2a;animation:at-float 6s ease-in-out infinite}
+  .at-end h2{font-size:clamp(2rem,4.6vw,3.4rem);letter-spacing:-.03em;line-height:1.05}
+  .at-end p{color:#c4c4c4;max-width:520px;line-height:1.6}
+  .at-btn-big{padding:18px 28px;font-size:1.05rem;border-radius:16px;margin-top:6px}
+  .at-pdfs{display:flex;flex-wrap:wrap;justify-content:center;gap:10px 22px;margin-top:4px}
+  .at-pdfs a{color:var(--at-silver);font-size:.88rem;border-bottom:1px solid #3a3a3a;padding-bottom:2px}
+  .at-pdfs a:hover{color:#fff;border-color:#fff}
+  .at-by{font:600 .7rem "SD Mono",monospace;letter-spacing:1.4px;text-transform:uppercase;color:var(--at-grey)!important}
+
+  :global(.at-js) .at-reveal{opacity:0;transform:translateY(28px)}
+  :global(.at-js) .at-reveal.in{opacity:1;transform:none;transition:opacity .7s calc(var(--i,0)*.09s) ease-out,transform .8s calc(var(--i,0)*.09s) cubic-bezier(.16,1,.3,1)}
+  :global(.at-js) .at-modules.in li{animation:at-in .5s calc(var(--i)*.06s + .2s) both}
+
+  @keyframes at-in{from{opacity:0;transform:translateY(22px)}to{opacity:1;transform:none}}
+  @keyframes at-float{0%,100%{transform:translateY(0)}50%{transform:translateY(-12px)}}
+  @keyframes at-glow{from{opacity:.6;transform:scale(1)}to{opacity:1;transform:scale(1.15) translate(-30px,20px)}}
+  @keyframes at-pan{to{background-position:44px 44px}}
+  @keyframes at-pulse{0%{box-shadow:0 0 0 0 #7ee2a866}100%{box-shadow:0 0 0 10px #7ee2a800}}
+  @keyframes at-pop{0%{transform:scale(.96)}100%{transform:scale(1)}}
+  @keyframes at-grow{from{transform:scaleY(0)}to{transform:scaleY(1)}}
+
+  @media (max-width:960px){
+    .at-hero-in,.at-split{grid-template-columns:1fr;gap:40px}
+    .at-blocks{grid-template-columns:repeat(2,1fr)}
+    .at-plans{grid-template-columns:1fr;max-width:520px}
+    .at-steps{grid-template-columns:1fr 1fr;row-gap:32px}
+    .at-line{display:none}
+    .at-stats{grid-template-columns:repeat(2,1fr)}
+  }
+  @media (max-width:600px){
+    .at-hero{padding-top:32px}
+    .at-blocks,.at-steps{grid-template-columns:1fr}
+    .at-phone{width:260px;height:530px}
+    .at-float-icon{width:64px;height:64px;right:0}
+    .at-sec{padding-top:64px;padding-bottom:64px}
+    .at-actions .at-btn{flex:1 1 100%;justify-content:center}
+    .at-free{flex-direction:column;align-items:flex-start;gap:6px}
+    .at-btn-big{font-size:.95rem;padding:16px 20px}
+  }
+  @media (prefers-reduced-motion:reduce){.at *,.at *::before,.at *::after{animation:none!important;transition:none!important}}
+  :global(html[data-motion]) .at *,:global(html[data-motion]) .at *::before,:global(html[data-motion]) .at *::after{animation:none!important;transition:none!important}
+</style>

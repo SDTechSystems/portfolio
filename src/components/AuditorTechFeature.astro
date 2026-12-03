@@ -1,0 +1,51 @@
+---
+// "Flagship product" banner on the home page, linking to the AuditorTech page.
+import WhatsAppIcon from './WhatsAppIcon.astro';
+import { waLink, waMessages, type Locale } from '../data/catalog';
+const { locale } = Astro.props as { locale: Locale };
+const es = locale === 'es', base = import.meta.env.BASE_URL;
+const href = `${base}${locale}/auditortech/`;
+---
+<section id="auditortech" class="wrap atf-wrap" aria-labelledby="atf-titulo">
+  <div class="atf">
+    <div class="atf-copy">
+      <p class="atf-tag">★ {es ? 'PRODUCTO ESTRELLA · PARA EMPRENDEDORES' : 'FLAGSHIP PRODUCT · FOR SMALL BUSINESSES'}</p>
+      <img src={`${base}auditortech/logo-claro.png`} alt="AuditorTech" width="760" height="145" loading="lazy" />
+      <h2 id="atf-titulo">{es ? 'La app de tu negocio, con tu marca.' : 'Your business app, with your brand.'}</h2>
+      <p>{es ? 'Ventas, inventario, fiados y ganancias en tu celular. Funciona sin internet. Desde $100.000, pago único, con 3 meses de nube incluidos.' : 'Sales, stock, credit and profit on your phone. Works offline. From COP 100,000, one-time, with 3 months of cloud included.'}</p>
+      <div class="atf-actions">
+        <a class="atf-btn atf-main" href={href}>{es ? 'Ver cómo funciona' : 'See how it works'} →</a>
+        <a class="atf-btn atf-wa" href={waLink(waMessages.auditortech[locale])} target="_blank" rel="noopener noreferrer"><WhatsAppIcon />WhatsApp</a>
+      </div>
+    </div>
+    <a class="atf-art" href={href} tabindex="-1" aria-hidden="true">
+      <span class="atf-blocks">{['#B4532A', '#A4526A', '#2F6B4F', '#1F5FA8'].map((c, i) => <i style={`--c:${c};--i:${i}`}></i>)}</span>
+      <img src={`${base}auditortech/icono.png`} alt="" width="256" height="256" loading="lazy" />
+    </a>
+  </div>
+</section>
+<style>
+  .atf-wrap{padding-top:24px;padding-bottom:24px}
+  .atf{position:relative;display:grid;grid-template-columns:1.4fr 1fr;gap:32px;align-items:center;padding:40px;border-radius:28px;background:radial-gradient(ellipse at 85% 30%,#262626,#060606 65%);border:1px solid #2a2a2a;overflow:hidden;color:#F5F5F5}
+  .atf::before{content:"";position:absolute;inset:0;background-image:linear-gradient(#ffffff08 1px,transparent 1px),linear-gradient(90deg,#ffffff08 1px,transparent 1px);background-size:36px 36px;pointer-events:none}
+  .atf-copy{position:relative;display:flex;flex-direction:column;gap:14px}
+  .atf-tag{font:600 .7rem/1.6 "SD Mono",monospace;letter-spacing:1.5px;color:#B8B8B8}
+  .atf-copy img{width:min(300px,80%);height:auto}
+  .atf h2{font-size:clamp(1.6rem,3.2vw,2.5rem);line-height:1.08;letter-spacing:-.02em;color:#F5F5F5}
+  .atf-copy>p:not(.atf-tag){color:#c9c9c9;line-height:1.6;max-width:560px}
+  .atf-actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:6px}
+  .atf-btn{display:inline-flex;align-items:center;gap:8px;padding:12px 18px;border-radius:12px;font-weight:700;font-size:.9rem;transition:transform .25s cubic-bezier(.34,1.56,.64,1)}
+  .atf-btn:hover{transform:translateY(-3px)}
+  .atf-btn :global(.wa-icon){width:18px;height:18px}
+  .atf-main{background:#F5F5F5;color:#060606}
+  .atf-wa{background:#0b6e38;border:1px solid #25d366;color:#fff}
+  .atf-art{position:relative;display:grid;place-items:center;min-height:220px}
+  .atf-art img{position:relative;width:160px;height:160px;border-radius:38px;box-shadow:0 30px 60px #000c;animation:atf-float 6s ease-in-out infinite}
+  .atf-blocks{position:absolute;display:grid;grid-template-columns:repeat(2,70px);gap:14px;transform:rotate(-8deg)}
+  .atf-blocks i{height:70px;border-radius:20px;background:var(--c);opacity:.55;filter:blur(1px);animation:atf-orbit 8s calc(var(--i)*-2s) ease-in-out infinite}
+  @keyframes atf-float{0%,100%{transform:translateY(0)}50%{transform:translateY(-10px)}}
+  @keyframes atf-orbit{0%,100%{transform:translate(0,0)}25%{transform:translate(-40px,-10px)}50%{transform:translate(10px,30px)}75%{transform:translate(40px,-20px)}}
+  @media(max-width:760px){.atf{grid-template-columns:1fr;padding:28px 22px}.atf-art{order:-1;min-height:170px}.atf-art img{width:120px;height:120px;border-radius:28px}.atf-blocks{grid-template-columns:repeat(2,52px)}.atf-blocks i{height:52px}}
+  @media(prefers-reduced-motion:reduce){.atf *{animation:none!important}}
+  :global(html[data-motion]) .atf *{animation:none!important}
+</style>
