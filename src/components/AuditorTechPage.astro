@@ -65,7 +65,7 @@ const c = es ? {
     ['¿Estos precios pagan IVA?', 'No. Somos persona natural no responsable de IVA: el precio que ves es el que pagas.'],
   ],
   endH: '¿Hablamos de tu negocio?', endP: 'Cuéntame qué vendes y te digo qué módulos te sirven. Sin compromiso.',
-  endBtn: 'Escribir por WhatsApp', pdf: 'Folleto para celular (PDF)', pdfLetter: 'Folleto tamaño carta (PDF)', fab: 'Quiero AuditorTech',
+  endBtn: 'Escribir por WhatsApp', pdf: 'Folleto para celular (PDF)', pdfLetter: 'Folleto tamaño carta (PDF)', privacy: 'Política de privacidad', fab: 'Quiero AuditorTech',
   by: 'Un producto de SD Tech Systems',
   demo: {
     sale: 'Venta nueva', total: 'Total', pay: 'Cobrar', saved: 'Venta guardada · inventario al día', left: 'quedan', online: 'En línea', offline: 'Sin internet · guardando en el celular',
@@ -130,7 +130,7 @@ const c = es ? {
     ['Do these prices include VAT?', 'No VAT applies: the price you see is the price you pay.'],
   ],
   endH: 'Shall we talk about your business?', endP: 'Tell me what you sell and I’ll tell you which modules fit. No commitment.',
-  endBtn: 'Message on WhatsApp', pdf: 'Phone brochure (PDF, Spanish)', pdfLetter: 'Letter brochure (PDF, Spanish)', fab: 'I want AuditorTech',
+  endBtn: 'Message on WhatsApp', pdf: 'Phone brochure (PDF, Spanish)', pdfLetter: 'Letter brochure (PDF, Spanish)', privacy: 'Privacy policy', fab: 'I want AuditorTech',
   by: 'A product by SD Tech Systems',
   demo: {
     sale: 'New sale', total: 'Total', pay: 'Charge', saved: 'Sale saved · stock updated', left: 'left', online: 'Online', offline: 'Offline · saving on the phone',
@@ -267,7 +267,7 @@ const swatches = [['#060606', 'AuditorTech'], ...c.demo.biz.map(b => [b.color, b
         <h2 id="at-fin">{c.endH}</h2>
         <p>{c.endP}</p>
         <a class="at-btn at-btn-wa at-btn-big" href={wa} target="_blank" rel="noopener noreferrer"><WhatsAppIcon />{c.endBtn} · 305 814 7293</a>
-        <div class="at-pdfs"><a href={img('AuditorTech-folleto-celular.pdf')} download>↓ {c.pdf}</a><a href={img('AuditorTech-folleto-carta.pdf')} download>↓ {c.pdfLetter}</a></div>
+        <div class="at-pdfs"><a href={img('AuditorTech-folleto-celular.pdf')} download>↓ {c.pdf}</a><a href={img('AuditorTech-folleto-carta.pdf')} download>↓ {c.pdfLetter}</a><a href={`${base}auditortech/privacidad${es ? '' : '#english'}`}>{c.privacy}</a></div>
         <p class="at-by">{c.by}</p>
       </div>
     </section>
