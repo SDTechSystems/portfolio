@@ -52,6 +52,8 @@ Los proyectos se editan en `src/data/projects.ts` y `src/data/projects-en.ts` (`
 
 Los formularios de cotización (`/es/formularios/diseno-de-marca/`, `/pagina-web/` y `/software-a-medida/`) envían las respuestas al Google Form correspondiente y de ahí a su hoja. Sus preguntas están en `src/data/forms.ts`: si cambias una pregunta u opción en Google Forms, copia el mismo texto allí, porque Google descarta opciones que no coinciden exactamente.
 
+Las capturas de AuditorTech (`public/auditortech/capturas/`) son pantallas reales de la app en modo oscuro, con los datos de ejemplo de "Tienda La Esquina". Las del celular van a 540 × 1080 en WebP; para cambiar una, guarda la nueva con el mismo nombre y tamaño. El carrusel del inicio está en `src/components/AuditorTechFeature.astro` y la galería de la página en `src/components/AuditorTechPage.astro`.
+
 El catálogo Nintendo Switch se retiró en noviembre de 2026; su código completo quedó en la etiqueta `archivo/catalogo-nintendo-2026-11`.
 
 - [Guía de configuración](docs/CONFIGURACION.md).
