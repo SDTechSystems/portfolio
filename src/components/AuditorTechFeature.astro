@@ -1,5 +1,5 @@
 ---
-// "Flagship product" box on the home page: a frosted-glass panel with a carousel of AuditorTech's features.
+// "Flagship product" box on the home page: a frosted-glass panel with a carousel of real AuditorTech screenshots.
 // The carousel is a scroll-snap track (swipe works without JavaScript); the script adds autoplay, arrows and dots.
 import WhatsAppIcon from './WhatsAppIcon.astro';
 import { waLink, waMessages, type Locale } from '../data/catalog';
@@ -7,47 +7,34 @@ const { locale } = Astro.props as { locale: Locale };
 const es = locale === 'es', base = import.meta.env.BASE_URL;
 const href = `${base}${locale}/auditortech/`;
 
-// Simple line icons (24×24, stroke).
-const icons: Record<string, string> = {
-  venta: 'M3 4h2l2.4 11h10.2L20 7H6.3M9 20a1 1 0 1 0 0-.01M17 20a1 1 0 1 0 0-.01',
-  inventario: 'M12 3 3 7.5 12 12l9-4.5L12 3ZM3 12l9 4.5 9-4.5M3 16.5 12 21l9-4.5',
-  fiados: 'M16 20v-1.5A3.5 3.5 0 0 0 12.5 15h-5A3.5 3.5 0 0 0 4 18.5V20M10 11a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7ZM17 8v6M14 11h6',
-  ganancia: 'M4 20V10M10 20V4M16 20v-7M22 20H2',
-  recibo: 'M6 3h12v18l-3-2-3 2-3-2-3 2V3ZM9 8h6M9 12h6M9 16h3',
-  offline: 'M2 8.5a15 15 0 0 1 20 0M5.5 12a10 10 0 0 1 13 0M9 15.5a5 5 0 0 1 6 0M12 19h.01M3 3l18 18',
-  marca: 'M12 3a9 9 0 1 0 0 18c1 0 1.5-.8 1.5-1.6 0-.5-.2-.8-.4-1.1-.2-.3-.4-.6-.4-1.1 0-.9.7-1.6 1.6-1.6H16a5 5 0 0 0 5-5c0-4.1-4-7.6-9-7.6ZM7.5 11h.01M10 7h.01M15 7.5h.01',
-  pin: 'M6 11h12v10H6V11ZM8.5 11V7.5a3.5 3.5 0 0 1 7 0V11M12 15v2',
-  pedidos: 'M7 3v3M17 3v3M4 8h16M5 5h14v16H5V5ZM9 14l2 2 4-4',
-  recetas: 'M9 3h6M10 3v6l-5 9.5A1.7 1.7 0 0 0 6.5 21h11a1.7 1.7 0 0 0 1.5-2.5L14 9V3M7.5 15h9',
-  qr: 'M4 4h6v6H4V4ZM14 4h6v6h-6V4ZM4 14h6v6H4v-6ZM14 14h2v2h-2zM18 18h2v2h-2zM14 18h2M18 14h2',
-  nube: 'M7 18a4.5 4.5 0 0 1-.7-8.95A6 6 0 0 1 17.7 8.6 4.5 4.5 0 0 1 17 18H7ZM12 11v5M9.5 13.5 12 11l2.5 2.5',
-};
+// Each slide is a real screenshot of the app (public/auditortech/capturas, taken from the dark theme).
+const shot = (f: string) => `${base}auditortech/capturas/${f}.webp`;
 const slides = es ? [
-  ['venta', 'Vender rápido', 'Caja sencilla, descuentos y varios medios de pago.', 'Incluido'],
-  ['inventario', 'Inventario al día', 'Cada venta descuenta del inventario y te avisa cuando algo se acaba.', 'Incluido'],
-  ['fiados', 'Clientes y fiados', 'Quién te debe, cuánto y desde cuándo. Abonos y estado de cuenta.', 'Incluido'],
-  ['ganancia', 'Cuánto ganas', 'Ventas, gastos y ganancia por día o por mes, con reportes en Excel.', 'Incluido'],
-  ['recibo', 'Recibos con tu marca', 'Por WhatsApp o impresora Bluetooth, con tu logo y tus datos.', 'Incluido'],
-  ['offline', 'Funciona sin internet', 'Se va la señal y sigues vendiendo: todo queda guardado en tu celular.', 'Incluido'],
-  ['marca', 'Tu logo y tus colores', 'La app llega con el nombre y la identidad de tu negocio.', 'Incluido'],
-  ['pin', 'Tu equipo, con PIN', 'Cada persona entra con su propio PIN.', 'Incluido'],
-  ['pedidos', 'Pedidos y entregas', 'Pedidos con abonos, fecha de entrega y la lista de lo de hoy.', 'Módulo'],
-  ['recetas', 'Materia prima y recetas', 'Costo real de cada producto y producción por tandas.', 'Módulo'],
-  ['qr', 'Recibo QR y seguimiento', 'Tu cliente abre su recibo y sigue su pedido desde el celular.', 'Con nube'],
-  ['nube', 'Copia en la nube', 'Si cambias o pierdes el celular, recuperas todo.', 'Con nube'],
+  ['inicio', 'Tu día de un vistazo', 'Ventas, utilidad y gastos de hoy, accesos rápidos y las últimas ventas.', 'Incluido'],
+  ['caja', 'Vender rápido', 'Busca por nombre, SKU, código de barras o QR, con las fotos de tus productos.', 'Incluido'],
+  ['carrito', 'Cobra en segundos', 'Descuentos, notas por producto, apartar la venta y varios medios de pago.', 'Incluido'],
+  ['productos', 'Inventario al día', 'Precio, costo y existencias de cada producto. Avisos cuando algo se acaba.', 'Incluido'],
+  ['reportes', 'Cuánto ganas', 'Ventas, utilidad y cierre de caja por día, 7 o 30 días. Exporta a Excel.', 'Incluido'],
+  ['analisis', 'Análisis detallado', 'Ventas por cliente, producto y horario, y compras por proveedor.', 'Incluido'],
+  ['ofertas', 'Ofertas y combos', 'Combos, lleva 3 paga 2, porcentajes, precios especiales y por cantidad.', 'Incluido'],
+  ['puntos-venta', 'Varios puntos de venta', 'Tienda, feria o bodega, cada uno con su inventario y traslados.', 'Incluido'],
+  ['citas', 'Agenda de citas', 'Agenda servicios y recibe el recordatorio en el celular.', 'Incluido'],
+  ['tema', 'Tus colores', 'Modo claro u oscuro y el color de tu marca en toda la app.', 'Incluido'],
+  ['pedidos', 'Pedidos y entregas', 'Encargos con abonos, fecha de entrega, envío y fotos de referencia.', 'Módulo'],
+  ['recetas', 'Recetas y costo real', 'Lo que lleva cada producto, cuánto te cuesta y producción por tandas.', 'Módulo'],
 ] : [
-  ['venta', 'Sell fast', 'A simple till, discounts and several payment methods.', 'Included'],
-  ['inventario', 'Stock up to date', 'Every sale updates stock and warns you when something runs low.', 'Included'],
-  ['fiados', 'Customers and credit', 'Who owes you, how much and since when. Payments and statements.', 'Included'],
-  ['ganancia', 'What you earn', 'Sales, expenses and profit by day or month, with Excel reports.', 'Included'],
-  ['recibo', 'Branded receipts', 'By WhatsApp or Bluetooth printer, with your logo and details.', 'Included'],
-  ['offline', 'Works offline', 'The signal drops and you keep selling: everything stays on your phone.', 'Included'],
-  ['marca', 'Your logo and colours', 'The app comes with your business’s name and identity.', 'Included'],
-  ['pin', 'Your team, with PIN', 'Everyone signs in with their own PIN.', 'Included'],
-  ['pedidos', 'Orders and deliveries', 'Orders with deposits, delivery dates and today’s list.', 'Module'],
-  ['recetas', 'Materials and recipes', 'Real cost of each product and batch production.', 'Module'],
-  ['qr', 'QR receipt and tracking', 'Your customer opens the receipt and tracks the order on their phone.', 'With cloud'],
-  ['nube', 'Cloud backup', 'If you change or lose your phone, you get everything back.', 'With cloud'],
+  ['inicio', 'Your day at a glance', 'Today’s sales, profit and expenses, shortcuts and the latest sales.', 'Included'],
+  ['caja', 'Sell fast', 'Search by name, SKU, barcode or QR, with photos of your products.', 'Included'],
+  ['carrito', 'Charge in seconds', 'Discounts, notes per item, put a sale on hold and several payment methods.', 'Included'],
+  ['productos', 'Stock up to date', 'Price, cost and stock for every product. Alerts when something runs low.', 'Included'],
+  ['reportes', 'What you earn', 'Sales, profit and till close by day, 7 or 30 days. Export to Excel.', 'Included'],
+  ['analisis', 'Detailed analysis', 'Sales by customer, product and time of day, and purchases by supplier.', 'Included'],
+  ['ofertas', 'Deals and bundles', 'Bundles, buy 3 pay 2, percentages, special and quantity prices.', 'Included'],
+  ['puntos-venta', 'Several points of sale', 'Shop, fair or warehouse, each with its own stock and transfers.', 'Included'],
+  ['citas', 'Appointments', 'Book services and get the reminder on your phone.', 'Included'],
+  ['tema', 'Your colours', 'Light or dark mode and your brand colour across the app.', 'Included'],
+  ['pedidos', 'Orders and deliveries', 'Orders with deposits, delivery date, shipping and reference photos.', 'Module'],
+  ['recetas', 'Recipes and real cost', 'What goes into each product, what it costs you and batch production.', 'Module'],
 ];
 ---
 <section id="auditortech" class="wrap atf-wrap" aria-labelledby="atf-titulo">
@@ -57,21 +44,23 @@ const slides = es ? [
       <p class="atf-tag"><span aria-hidden="true">★</span> {es ? 'PRODUCTO ESTRELLA · PARA EMPRENDEDORES' : 'FLAGSHIP PRODUCT · FOR SMALL BUSINESSES'}</p>
       <img class="atf-logo" src={`${base}auditortech/logo-claro.png`} alt="AuditorTech" width="760" height="145" loading="lazy" />
       <h2 id="atf-titulo">{es ? 'La app de tu negocio, con tu marca.' : 'Your business app, with your brand.'}</h2>
-      <p>{es ? 'Ventas, inventario, fiados y ganancias en tu celular. Funciona sin internet.' : 'Sales, stock, credit and profit on your phone. Works offline.'}</p>
+      <p>{es ? 'Ventas, inventario, fiados y ganancias en el celular, la tablet o el computador. Funciona sin internet y, si tu negocio necesita algo más, lo hacemos a tu medida.' : 'Sales, stock, credit and profit on your phone, tablet or computer. Works offline and, if your business needs something else, we build it for you.'}</p>
       <p class="atf-price"><b>$100.000</b><span>{es ? 'pago único · 3 meses de nube incluidos' : 'COP, one-time · 3 months of cloud included'}</span></p>
       <div class="atf-actions">
         <a class="atf-btn atf-main" href={href}>{es ? 'Ver cómo funciona' : 'See how it works'} →</a>
         <a class="atf-btn atf-wa" href={waLink(waMessages.auditortech[locale])} target="_blank" rel="noopener noreferrer"><WhatsAppIcon />WhatsApp</a>
       </div>
     </div>
-    <div class="atf-carousel" data-atf-carousel role="region" aria-roledescription={es ? 'carrusel' : 'carousel'} aria-label={es ? 'Lo que trae AuditorTech' : 'What AuditorTech includes'}>
+    <div class="atf-carousel" data-atf-carousel role="region" aria-roledescription={es ? 'carrusel' : 'carousel'} aria-label={es ? 'Pantallas reales de AuditorTech' : 'Real AuditorTech screens'}>
       <ul class="atf-track" data-track tabindex="0">
         {slides.map(([ic, t, d, k], i) => (
           <li class="atf-slide" role="group" aria-roledescription={es ? 'diapositiva' : 'slide'} aria-label={`${i + 1} / ${slides.length}`}>
-            <span class="atf-ic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d={icons[ic]} /></svg></span>
-            <span class={`atf-kind${k === 'Incluido' || k === 'Included' ? ' inc' : ''}`}>{k}</span>
-            <h3>{t}</h3>
-            <p>{d}</p>
+            <span class="atf-shot"><img src={shot(ic)} alt={es ? `Pantalla de AuditorTech: ${t}` : `AuditorTech screen: ${t}`} width="540" height="1080" loading="lazy" decoding="async" /></span>
+            <span class="atf-text">
+              <span class={`atf-kind${k === 'Incluido' || k === 'Included' ? ' inc' : ''}`}>{k}</span>
+              <h3>{t}</h3>
+              <p>{d}</p>
+            </span>
           </li>
         ))}
       </ul>
@@ -151,16 +140,18 @@ const slides = es ? [
   .atf-wa{background:#0b6e38;border:1px solid #25d366;color:#fff}
 
   .atf-carousel{min-width:0}
-  .atf-track{--w:62%;position:relative;list-style:none;margin:0;padding:10px calc((100% - var(--w))/2) 26px;display:flex;gap:14px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;overscroll-behavior-x:contain;border-radius:20px;
-    -webkit-mask-image:linear-gradient(90deg,transparent,#000 12%,#000 88%,transparent);mask-image:linear-gradient(90deg,transparent,#000 12%,#000 88%,transparent)}
+  .atf-track{--w:74%;position:relative;list-style:none;margin:0;padding:10px calc((100% - var(--w))/2) 26px;display:flex;gap:14px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;overscroll-behavior-x:contain;border-radius:20px;
+    -webkit-mask-image:linear-gradient(90deg,transparent,#000 10%,#000 90%,transparent);mask-image:linear-gradient(90deg,transparent,#000 10%,#000 90%,transparent)}
   .atf-track::-webkit-scrollbar{display:none}
   .atf-track:focus-visible{outline:3px solid #2563EB;outline-offset:4px}
-  .atf-slide{flex:0 0 100%;scroll-snap-align:center;cursor:pointer;opacity:.5;transform:scale(.9);min-height:220px;display:flex;flex-direction:column;gap:8px;padding:22px;border-radius:20px;
+  .atf-slide{flex:0 0 100%;scroll-snap-align:center;cursor:pointer;opacity:.5;transform:scale(.9);display:grid;grid-template-columns:minmax(0,42%) minmax(0,1fr);gap:18px;align-items:center;padding:16px;border-radius:22px;
     background:linear-gradient(160deg,rgba(6,6,6,.55),rgba(6,6,6,.3));border:1px solid rgba(255,255,255,.12);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);transition:border-color .3s,opacity .4s,transform .5s cubic-bezier(.16,1,.3,1)}
   .atf-slide.active{opacity:1;transform:none;cursor:default;border-color:rgba(255,255,255,.3);box-shadow:0 10px 26px rgba(0,0,0,.3)}
   .atf-slide:not(.active):hover{opacity:.75}
-  .atf-ic{width:46px;height:46px;border-radius:14px;display:grid;place-items:center;background:#F5F5F5;margin-bottom:6px}
-  .atf-ic svg{width:24px;height:24px;fill:none;stroke:#060606;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+  /* The screenshot sits in a thin phone frame. */
+  .atf-shot{display:block;padding:5px;border-radius:24px;background:linear-gradient(145deg,#2c2c2c,#0b0b0b);border:1px solid #333;box-shadow:0 18px 40px rgba(0,0,0,.5)}
+  .atf-shot img{display:block;width:100%;height:auto;aspect-ratio:1/2;object-fit:cover;object-position:top;border-radius:19px;background:#0a0a0a}
+  .atf-text{display:flex;flex-direction:column;gap:8px;min-width:0}
   .atf-kind{align-self:flex-start;font:600 .62rem "SD Mono",monospace;letter-spacing:1.2px;text-transform:uppercase;padding:3px 8px;border-radius:20px;border:1px solid rgba(255,255,255,.25);color:#cfd6df}
   .atf-kind.inc{border-color:rgba(126,226,168,.5);color:#9ff0c2}
   .atf-slide h3{font-size:1.12rem;color:#fff}
@@ -174,21 +165,22 @@ const slides = es ? [
   .atf-dots button[hidden]{display:none}
 
   @keyframes atf-drift{from{transform:translate(0,0) scale(1)}to{transform:translate(40px,-24px) scale(1.15)}}
-  /* Tablet: one column, two cards per view. */
+  /* Tablet: one column, the active card with its neighbours peeking. */
   @media(max-width:960px){
     .atf{grid-template-columns:1fr}
-    .atf-track{--w:48%}
+    .atf-track{--w:56%}
     .atf-logo{width:min(260px,70%)}
   }
-  /* Phone: one card with a peek at the next one. */
+  /* Phone: one card with a peek at the next one; the screenshot shows its top part. */
   @media(max-width:600px){
     .atf{border-radius:22px}
     .atf-tag{font-size:.6rem;letter-spacing:1px}
     .atf-carousel{margin-inline:-22px}
     .atf-nav{padding-inline:22px}
-    .atf-track{--w:66%;border-radius:0;-webkit-mask-image:linear-gradient(90deg,transparent,#000 5%,#000 95%,transparent);mask-image:linear-gradient(90deg,transparent,#000 5%,#000 95%,transparent)}
+    .atf-track{--w:72%;border-radius:0;-webkit-mask-image:linear-gradient(90deg,transparent,#000 5%,#000 95%,transparent);mask-image:linear-gradient(90deg,transparent,#000 5%,#000 95%,transparent)}
     .atf-slide:not(.active){opacity:.6}
-    .atf-slide{min-height:200px;padding:20px}
+    .atf-slide{grid-template-columns:1fr;padding:12px 12px 16px;gap:12px}
+    .atf-shot img{aspect-ratio:4/5}
     .atf-actions .atf-btn{flex:1 1 auto}
     .atf-nav>button{width:38px;height:38px}
   }
