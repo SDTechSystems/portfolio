@@ -369,6 +369,7 @@ async function run() {
     args: ["--no-sandbox"],
     headless: true,
   });
+  if (process.env.DEMO_TEST_ONLY === "roadmap") return testRoadmap();
   for (const lang of (process.env.DEMO_TEST_LANGS || "es,en").split(","))
     for (const id of ids) {
       const context = await browser.newContext({
@@ -542,6 +543,57 @@ async function run() {
   await testIntakeForms();
   await testBrandShowcase();
   await testSampleSites();
+  await testRoadmap();
+}
+
+// AuditorTech roadmap: links, dates, filters, accessibility, reflow and no-JavaScript. Content is free to change.
+async function testRoadmap() {
+  const ids = {};
+  for (const lang of ["es", "en"]) {
+    const context = await browser.newContext({ reducedMotion: "reduce" });
+    const page = await context.newPage();
+    const errors = [];
+    page.on("pageerror", (e) => errors.push(e.message));
+    await page.goto(`${base}${lang}/auditortech/`);
+    assert.equal(await page.locator("[data-news] li").count(), 3, `${lang}: AuditorTech page shows the latest three updates`);
+    assert.equal(await page.locator(`[data-news] a[href$="/${lang}/auditortech/roadmap/"]`).count(), 1, `${lang}: AuditorTech page links to the roadmap`);
+    await page.locator('.main-navigation a[href$="/auditortech/roadmap/"]').click();
+    await page.waitForURL(`**/${lang}/auditortech/roadmap/`);
+    assert.equal(await page.locator('.main-navigation a[aria-current="page"]').count(), 1, `${lang}: one current menu link`);
+    ids[lang] = await page.locator("[data-item]").evaluateAll((els) => els.map((e) => e.dataset.item));
+    const dates = await page.locator("[data-group=publicado] time").evaluateAll((els) => els.map((e) => e.dateTime));
+    assert.ok(dates.length > 0 && dates.every((d) => /^\d{4}-\d{2}-\d{2}$/.test(d)), `${lang}: released updates have dates`);
+    assert.deepEqual(dates, [...dates].sort().reverse(), `${lang}: newest first`);
+    for (const status of ["proceso", "revision", "idea", "publicado"]) {
+      await page.locator(`[data-roadmap-filter="${status}"]`).click();
+      assert.deepEqual(await page.locator("[data-group]:visible").evaluateAll((els) => els.map((e) => e.dataset.group)), [status], `${lang}: filter ${status}`);
+    }
+    await page.locator('[data-roadmap-filter="all"]').click();
+    assert.equal(await page.locator("[data-group]:visible").count(), 4, `${lang}: all groups`);
+    const axe = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa"]).analyze();
+    assert.deepEqual(axe.violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.target).join(" ")}`), [], `${lang}/roadmap: accessibility`);
+    for (const width of [320, 375, 768, 1024, 1041, 1100, 1200, 1201, 1280, 1360, 1361, 1440]) {
+      await page.setViewportSize({ width, height: 900 });
+      assert.ok(!(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth)), `${lang}/roadmap: no horizontal scroll at ${width}px`);
+      if (width > 1040) {
+        const fits = await page.evaluate(() => {
+          const boxes = [...document.querySelectorAll(".site-header > *, .main-navigation > *")].filter((e) => e.getClientRects().length && !e.matches(".main-navigation")).map((e) => e.getBoundingClientRect()).sort((a, b) => a.left - b.left);
+          return boxes.every((b, i) => b.right <= innerWidth && (!i || b.left >= boxes[i - 1].right - 1));
+        });
+        assert.ok(fits, `${lang}: menu items do not overlap at ${width}px`);
+      }
+    }
+    assert.deepEqual(errors, [], `${lang}/roadmap: browser errors`);
+    await context.close();
+    const plain = await browser.newContext({ javaScriptEnabled: false });
+    const still = await plain.newPage();
+    await still.goto(`${base}${lang}/auditortech/roadmap/`);
+    assert.equal(await still.locator("[data-item]:visible").count(), ids[lang].length, `${lang}: everything visible without JavaScript`);
+    assert.ok(!(await still.locator("[data-roadmap-filters]").isVisible()), `${lang}: no dead filters without JavaScript`);
+    await plain.close();
+    console.log(`PASS ${lang}/auditortech/roadmap: links, dates, filters, accessibility, reflow and no-JavaScript`);
+  }
+  assert.deepEqual(ids.en, ids.es, "both languages list the same updates");
 }
 
 // Sample websites: /paginas/ gallery, the 8 sample sites, the top bar menu and the store carts.

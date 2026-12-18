@@ -1,0 +1,224 @@
+---
+// AuditorTech roadmap: what is coming and what is already in the app. Content lives in src/data/roadmap.ts.
+import SiteLayout from './SiteLayout.astro';
+import SiteHeader from './SiteHeader.astro';
+import WhatsAppFab from './WhatsAppFab.astro';
+import { waLink, waMessages, type Locale } from '../data/catalog';
+import { byStatus, published, formatDate, paidLabel, roadmapUpdated, type RoadmapStatus } from '../data/roadmap';
+const { locale } = Astro.props as { locale: Locale };
+const es = locale === 'es', base = import.meta.env.BASE_URL;
+const product = `${base}${locale}/auditortech/`;
+
+const c = es ? {
+  title: 'Roadmap de AuditorTech — Novedades y lo que viene',
+  description: 'Qué se ha creado en AuditorTech, con fecha, y qué viene: próximas funciones, lo que está en revisión y nuevas ideas.',
+  h1a: 'Lo que ya llegó', h1b: 'y lo que viene.',
+  lead: 'AuditorTech mejora con lo que nos cuentan las personas que la usan. Aquí ves cada novedad con su fecha y en qué estamos trabajando.',
+  updated: 'Actualizado el', filters: 'Filtrar el roadmap', all: 'Todo', back: 'Conocer AuditorTech',
+  soonH: 'En camino', doneH: 'Ya disponible', doneP: 'Las novedades más recientes van primero.',
+  empty: 'Por ahora no hay nada aquí. Vuelve pronto.',
+  note: 'Los planes pueden cambiar según lo que más les sirva a los negocios. Lo opcional siempre lo eliges tú.',
+  fab: 'Quiero AuditorTech',
+} : {
+  title: 'AuditorTech roadmap — Updates and what’s next',
+  description: 'What has been built in AuditorTech, with dates, and what is next: upcoming features, work in review and new ideas.',
+  h1a: 'What’s here', h1b: 'and what’s next.',
+  lead: 'AuditorTech gets better with what the people using it tell us. Here you can see each update with its date and what we are working on.',
+  updated: 'Updated', filters: 'Filter the roadmap', all: 'All', back: 'Discover AuditorTech',
+  soonH: 'On the way', doneH: 'Available now', doneP: 'The latest updates come first.',
+  empty: 'Nothing here for now. Check back soon.',
+  note: 'Plans may change depending on what helps businesses most. Optional features are always your choice.',
+  fab: 'I want AuditorTech',
+};
+// tag: shown on each card when there is no expected time.
+const pending: { status: RoadmapStatus; name: string; hint: string; tag: string }[] = es ? [
+  { status: 'proceso', name: 'Próximamente', hint: 'Lo siguiente que llega a la app.', tag: 'Próximamente' },
+  { status: 'revision', name: 'En revisión', hint: 'Ya funciona y lo estamos probando.', tag: 'En pruebas' },
+  { status: 'idea', name: 'Nuevas ideas', hint: 'Lo que estamos evaluando.', tag: 'En evaluación' },
+] : [
+  { status: 'proceso', name: 'Coming soon', hint: 'Next to arrive in the app.', tag: 'Coming soon' },
+  { status: 'revision', name: 'In review', hint: 'It works and we are testing it.', tag: 'In testing' },
+  { status: 'idea', name: 'New ideas', hint: 'What we are considering.', tag: 'Under consideration' },
+];
+const filters = [...pending.map(p => ({ id: p.status, name: p.name, n: byStatus(p.status).length })), { id: 'publicado' as const, name: c.doneH, n: published.length }];
+const days = [...new Set(published.map(i => i.date!))].map(date => ({ date, items: published.filter(i => i.date === date) }));
+---
+<SiteLayout locale={locale} title={c.title} description={c.description} path="auditortech/roadmap/">
+  <SiteHeader locale={locale} section="proyecto" path="auditortech/roadmap/" />
+  <main id="contenido" class="rm">
+    <div class="rm-hero">
+      <div class="rm-grid-bg" aria-hidden="true"></div>
+      <div class="wrap">
+        <a class="rm-logo" href={product}><img src={`${base}auditortech/logo-claro.png`} alt="AuditorTech" width="760" height="145" /></a>
+        <p class="rm-kicker">ROADMAP</p>
+        <h1>{c.h1a}<br /><span>{c.h1b}</span></h1>
+        <p class="rm-lead">{c.lead}</p>
+        <p class="rm-updated"><i aria-hidden="true"></i>{c.updated} {formatDate(roadmapUpdated, locale)}</p>
+      </div>
+    </div>
+
+    <div class="wrap rm-body" data-roadmap>
+      <div class="rm-filters" role="group" aria-label={c.filters} data-roadmap-filters hidden>
+        <button type="button" data-roadmap-filter="all" aria-pressed="true">{c.all}</button>
+        {filters.map(f => <button type="button" data-roadmap-filter={f.id} aria-pressed="false">{f.name} <span>{f.n}</span></button>)}
+      </div>
+
+      <section class="rm-soon" aria-labelledby="rm-soon" data-soon>
+        <h2 id="rm-soon">{c.soonH}</h2>
+        <div class="rm-board">
+          {pending.map((p, i) => (
+            <section class={`rm-col rm-${p.status} rm-reveal`} style={`--i:${i}`} aria-labelledby={`rm-${p.status}`} data-group={p.status}>
+              <div class="rm-col-head"><h3 id={`rm-${p.status}`}><i aria-hidden="true"></i>{p.name}</h3><p>{p.hint}</p></div>
+              {byStatus(p.status).length === 0 ? <p class="rm-empty">{c.empty}</p> : (
+                <ul>
+                  {byStatus(p.status).map(item => (
+                    <li class="rm-card" data-item={item.id}>
+                      <span class="rm-tag">{item.eta?.[locale] ?? p.tag}</span>
+                      <h4>{item.title[locale]}</h4>
+                      <p>{item.text[locale]}</p>
+                      {item.paid && <span class="rm-paid">{paidLabel[locale]}</span>}
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </section>
+          ))}
+        </div>
+      </section>
+
+      <section class="rm-done" aria-labelledby="rm-publicado" data-group="publicado">
+        <div class="rm-done-head"><h2 id="rm-publicado">{c.doneH}</h2><p>{c.doneP}</p></div>
+        {days.length === 0 && <p class="rm-empty">{c.empty}</p>}
+        <ol class="rm-line">
+          {days.map(day => (
+            <li class="rm-day rm-reveal">
+              <time datetime={day.date}>{formatDate(day.date, locale)}</time>
+              <ul>
+                {day.items.map(item => (
+                  <li data-item={item.id}>
+                    <h3>{item.title[locale]}</h3>
+                    <p>{item.text[locale]}</p>
+                    {item.paid && <span class="rm-paid">{paidLabel[locale]}</span>}
+                  </li>
+                ))}
+              </ul>
+            </li>
+          ))}
+        </ol>
+      </section>
+
+      <div class="rm-foot"><p>{c.note}</p><a href={product}>{c.back} →</a></div>
+    </div>
+    <WhatsAppFab href={waLink(waMessages.auditortech[locale])} label={c.fab} />
+  </main>
+</SiteLayout>
+
+<script>
+  const root = document.querySelector<HTMLElement>('[data-roadmap]');
+  const bar = root?.querySelector<HTMLElement>('[data-roadmap-filters]');
+  if (root && bar) {
+    const buttons = [...bar.querySelectorAll<HTMLButtonElement>('[data-roadmap-filter]')];
+    const groups = [...root.querySelectorAll<HTMLElement>('[data-group]')];
+    const soon = root.querySelector<HTMLElement>('[data-soon]')!;
+    bar.hidden = false;
+    bar.addEventListener('click', e => {
+      const button = (e.target as Element).closest<HTMLButtonElement>('[data-roadmap-filter]');
+      if (!button) return;
+      const pick = button.dataset.roadmapFilter!;
+      buttons.forEach(b => b.setAttribute('aria-pressed', String(b === button)));
+      groups.forEach(g => { g.hidden = pick !== 'all' && g.dataset.group !== pick; });
+      soon.hidden = pick === 'publicado';
+      soon.toggleAttribute('data-single', pick !== 'all');
+    });
+    // Content stays visible without JavaScript or with reduced motion.
+    const calm = matchMedia('(prefers-reduced-motion: reduce)').matches || document.documentElement.hasAttribute('data-motion');
+    if ('IntersectionObserver' in window && !calm) {
+      document.documentElement.classList.add('rm-js');
+      const io = new IntersectionObserver(entries => entries.forEach(e => {
+        if (!e.isIntersecting) return;
+        io.unobserve(e.target);
+        e.target.classList.add('in');
+      }), { threshold: 0.08 });
+      root.querySelectorAll('.rm-reveal').forEach(el => io.observe(el));
+    }
+  }
+</script>
+
+<style>
+  .rm{--rm-silver:#B8B8B8;background:#060606;color:#F5F5F5;overflow:hidden}
+  .rm [hidden]{display:none!important}
+  .rm h1,.rm h2,.rm h3,.rm h4{color:#F5F5F5}
+  .rm ul,.rm ol{list-style:none;margin:0;padding:0}
+  .rm-hero{position:relative;isolation:isolate;padding:56px 0 52px}
+  .rm-grid-bg{position:absolute;inset:0;z-index:-1;background-image:linear-gradient(#ffffff0a 1px,transparent 1px),linear-gradient(90deg,#ffffff0a 1px,transparent 1px);background-size:44px 44px;mask-image:radial-gradient(ellipse at 75% 30%,#000 0%,transparent 70%)}
+  .rm-logo{display:inline-block;margin-bottom:30px}
+  .rm-logo img{display:block;width:min(250px,64vw);height:auto}
+  .rm-kicker{font:600 .75rem/1.6 "SD Mono",monospace;letter-spacing:2.4px;color:var(--rm-silver)}
+  .rm h1{font-size:clamp(2.2rem,5vw,4rem);line-height:1.04;letter-spacing:-.03em;margin:12px 0 20px}
+  .rm h1 span{color:#999}
+  .rm-lead{max-width:600px;font-size:clamp(1rem,1.4vw,1.15rem);line-height:1.65;color:#cfcfcf}
+  .rm-updated{display:inline-flex;align-items:center;gap:10px;margin-top:26px;padding:8px 16px;border:1px solid #2b2b2b;border-radius:30px;background:#0f0f0f;font-size:.85rem;color:var(--rm-silver)}
+  .rm-updated i{width:8px;height:8px;border-radius:50%;background:#7ee2a8}
+  .rm-body{padding-bottom:110px}
+
+  .rm-filters{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:52px}
+  .rm-filters button{min-height:44px;padding:8px 17px;border:1px solid #2c2c2c;border-radius:30px;background:#121212;color:#ddd;font-size:.88rem;font-weight:700;cursor:pointer;transition:border-color .2s,background .2s,color .2s}
+  .rm-filters button span{margin-left:5px;font-weight:400}
+  .rm-filters button:hover{border-color:var(--rm-silver)}
+  .rm-filters button[aria-pressed=true]{background:#F5F5F5;border-color:#F5F5F5;color:#060606}
+  .rm-filters button:focus-visible,.rm a:focus-visible{outline:3px solid #5b8cff;outline-offset:3px}
+
+  .rm h2{font-size:clamp(1.6rem,3vw,2.3rem);letter-spacing:-.025em;line-height:1.1}
+  .rm-soon{margin-bottom:88px}
+  .rm-soon h2{margin-bottom:26px}
+  .rm-board{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;align-items:start}
+  .rm-col{padding:22px;border:1px solid #1f1f1f;border-radius:24px;background:#0c0c0c}
+  .rm-proceso{--dot:#8cc8ff}.rm-revision{--dot:#f3c969}.rm-idea{--dot:#cbb2ff}
+  .rm-col-head{margin-bottom:18px}
+  .rm-col h3{display:flex;align-items:center;gap:10px;font-size:1.1rem}
+  .rm-col h3 i{width:9px;height:9px;border-radius:50%;background:var(--dot);box-shadow:0 0 14px var(--dot)}
+  .rm-col-head p{margin-top:6px;font-size:.88rem;color:#a3a3a3}
+  .rm-col ul{display:grid;gap:12px}
+  .rm-card{padding:20px;border:1px solid #242424;border-radius:18px;background:#131313;transition:border-color .3s,transform .4s cubic-bezier(.16,1,.3,1)}
+  .rm-card:hover{border-color:#444;transform:translateY(-3px)}
+  .rm-tag{font:600 .7rem/1.5 "SD Mono",monospace;letter-spacing:.6px;color:var(--dot)}
+  .rm-card h4{margin:8px 0;font-size:1.08rem;line-height:1.3}
+  .rm-card p,.rm-line p{font-size:.94rem;line-height:1.6;color:#c0c0c0}
+  .rm-paid{display:inline-block;margin-top:14px;padding:5px 12px;border:1px solid #333;border-radius:30px;font-size:.78rem;color:#cfcfcf}
+  .rm-empty{font-size:.92rem;color:#a3a3a3}
+  .rm-soon[data-single] .rm-board{grid-template-columns:1fr}
+  .rm-soon[data-single] .rm-col ul{grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr))}
+
+  .rm-done-head{margin-bottom:34px}
+  .rm-done-head p{margin-top:10px;color:#a3a3a3}
+  .rm-day{position:relative;display:grid;grid-template-columns:230px minmax(0,1fr);gap:56px;padding-bottom:44px}
+  .rm-day::before{content:"";position:absolute;left:257px;top:8px;bottom:-8px;width:1px;background:#2b2b2b}
+  .rm-day:last-child{padding-bottom:0}
+  .rm-day:last-child::before{bottom:0;background:linear-gradient(#2b2b2b,transparent)}
+  .rm-day::after{content:"";position:absolute;left:252px;top:7px;width:11px;height:11px;border-radius:50%;background:#7ee2a8;box-shadow:0 0 0 5px #060606}
+  .rm-day time{font-weight:700;color:#e6e6e6;text-align:right;white-space:nowrap}
+  .rm-day>ul{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,290px),1fr));gap:26px 36px}
+  .rm-day h3{margin-bottom:6px;font-size:1.08rem;line-height:1.35}
+
+  .rm-foot{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:20px;margin-top:80px;padding-top:30px;border-top:1px solid #222}
+  .rm-foot p{max-width:560px;font-size:.92rem;line-height:1.6;color:#a3a3a3}
+  .rm-foot a{display:inline-flex;align-items:center;min-height:46px;padding:10px 22px;border:1px solid #3a3a3a;border-radius:14px;font-weight:700;color:#F5F5F5;transition:border-color .2s}
+  .rm-foot a:hover{border-color:var(--rm-silver)}
+
+  :global(.rm-js) .rm-reveal{opacity:0;transform:translateY(22px)}
+  :global(.rm-js) .rm-reveal.in{opacity:1;transform:none;transition:opacity .7s calc(var(--i,0)*.1s) ease-out,transform .8s calc(var(--i,0)*.1s) cubic-bezier(.16,1,.3,1)}
+
+  @media(max-width:960px){.rm-board{grid-template-columns:1fr}}
+  @media(max-width:760px){
+    .rm-hero{padding:36px 0 40px}
+    .rm-filters{margin-bottom:40px}
+    .rm-soon{margin-bottom:64px}
+    .rm-col{padding:18px}
+    .rm-day{grid-template-columns:1fr;gap:16px;padding:0 0 38px 28px}
+    .rm-day::before{left:5px}
+    .rm-day::after{left:0}
+    .rm-day time{text-align:left}
+  }
+  @media(prefers-reduced-motion:reduce){.rm *{animation:none!important;transition:none!important}}
+  :global(html[data-motion]) .rm *{animation:none!important;transition:none!important}
+</style>
