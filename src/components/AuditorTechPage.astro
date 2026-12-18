@@ -6,6 +6,7 @@ import SiteHeader from './SiteHeader.astro';
 import WhatsAppIcon from './WhatsAppIcon.astro';
 import WhatsAppFab from './WhatsAppFab.astro';
 import { waLink, waMessages, type Locale } from '../data/catalog';
+import { published, formatDate } from '../data/roadmap';
 const { locale } = Astro.props as { locale: Locale };
 const es = locale === 'es', base = import.meta.env.BASE_URL;
 const wa = waLink(waMessages.auditortech[locale]);
@@ -106,6 +107,8 @@ const c = es ? {
     ['¿Y si mi negocio cambia?', 'Agregamos o ajustamos módulos y funciones cuando lo necesites, en todos tus dispositivos. Te damos el valor antes.'],
     ['¿Estos precios pagan IVA?', 'No. Somos persona natural no responsable de IVA: el precio que ves es el que pagas.'],
   ],
+  newsK: '09 / ROADMAP', newsH: 'Siempre', newsH2: 'mejorando.',
+  newsP: 'Estas son las últimas novedades. En el roadmap ves todas, con su fecha, y lo que viene.', newsBtn: 'Ver el roadmap',
   endH: '¿Hablamos de tu negocio?', endP: 'Cuéntame qué vendes y te digo qué módulos te sirven. Sin compromiso.',
   endBtn: 'Escribir por WhatsApp', pdf: 'Folleto para celular (PDF)', pdfLetter: 'Folleto tamaño carta (PDF)', privacy: 'Política de privacidad', fab: 'Quiero AuditorTech',
   by: 'Un producto de SD Tech Systems',
@@ -212,6 +215,8 @@ const c = es ? {
     ['What if my business changes?', 'We add or adjust modules and features whenever you need, on all your devices. You get the price first.'],
     ['Do these prices include VAT?', 'No VAT applies: the price you see is the price you pay.'],
   ],
+  newsK: '09 / ROADMAP', newsH: 'Always', newsH2: 'improving.',
+  newsP: 'These are the latest updates. The roadmap shows them all, with dates, and what’s next.', newsBtn: 'See the roadmap',
   endH: 'Shall we talk about your business?', endP: 'Tell me what you sell and I’ll tell you which modules fit. No commitment.',
   endBtn: 'Message on WhatsApp', pdf: 'Phone brochure (PDF, Spanish)', pdfLetter: 'Letter brochure (PDF, Spanish)', privacy: 'Privacy policy', fab: 'I want AuditorTech',
   by: 'A product by SD Tech Systems',
@@ -377,6 +382,14 @@ const swatches = [['#060606', 'AuditorTech'], ...c.demo.biz.map(b => [b.color, b
       <div class="wrap at-sec at-split at-faq-wrap">
         <div class="at-head at-reveal"><p class="at-kicker">{c.faqK}</p><h2 id="at-faq">{c.faqH}<br /><span>{c.faqH2}</span></h2></div>
         <div class="at-faq">{c.faq.map(([q, a], i) => <details class="at-reveal" style={`--i:${i}`} open={i === 0}><summary>{q}</summary><p>{a}</p></details>)}</div>
+      </div>
+    </section>
+
+    <section class="wrap at-sec at-split at-news-wrap" aria-labelledby="at-news">
+      <div class="at-head at-reveal"><p class="at-kicker">{c.newsK}</p><h2 id="at-news">{c.newsH}<br /><span>{c.newsH2}</span></h2><p>{c.newsP}</p></div>
+      <div class="at-reveal" data-news>
+        <ol class="at-news">{published.slice(0, 3).map(n => <li><time datetime={n.date}>{formatDate(n.date!, locale)}</time><h3>{n.title[locale]}</h3><p>{n.text[locale]}</p></li>)}</ol>
+        <a class="at-btn at-btn-ghost" href={`${base}${locale}/auditortech/roadmap/`}>{c.newsBtn} →</a>
       </div>
     </section>
 
@@ -662,6 +675,14 @@ const swatches = [['#060606', 'AuditorTech'], ...c.demo.biz.map(b => [b.color, b
   .at-faq summary::after{content:"+";font-weight:400;font-size:1.3rem;line-height:1;transition:transform .3s;color:var(--at-silver)}
   .at-faq details[open] summary::after{transform:rotate(45deg)}
   .at-faq details p{color:#c4c4c4;line-height:1.6;padding-bottom:18px}
+
+  .at-news-wrap{align-items:start}
+  .at-news{list-style:none;margin:0 0 28px;padding:0}
+  .at-news li{padding:20px 0;border-bottom:1px solid #222}
+  .at-news li:first-child{padding-top:0}
+  .at-news time{font:600 .75rem/1.6 "SD Mono",monospace;color:#7ee2a8}
+  .at-news h3{margin:6px 0;font-size:1.15rem}
+  .at-news p{color:#c4c4c4;line-height:1.6;font-size:.95rem}
 
   .at-end{padding:100px 0 120px;text-align:center;background:radial-gradient(ellipse at 50% 0%,#1c1c1c,var(--at-black) 70%)}
   .at-end-in{display:flex;flex-direction:column;align-items:center;gap:18px}

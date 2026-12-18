@@ -1411,9 +1411,9 @@ html{scroll-padding-top:104px}
 .menu-toggle[aria-expanded=true] .menu-icon i:nth-child(3){top:5px;transform:rotate(-45deg)}
 .page-crumb{padding-top:22px;font:.75rem "SD Mono",monospace;color:var(--muted)}
 .page-crumb a:hover{color:var(--sd-cyan)}
-@media(max-width:1100px){.site-header .main-navigation{gap:20px}.site-header .brand-lockup img{width:170px}}
-@media(max-width:1080px) and (min-width:961px){.site-header .main-navigation{gap:12px;font-size:.84rem}.site-header .brand-lockup img{width:132px}.site-header .main-navigation>a>span{display:none}}
-@media(max-width:960px){
+@media(max-width:1360px){.site-header .main-navigation{gap:20px}.site-header .brand-lockup img{width:170px}}
+@media(max-width:1200px) and (min-width:1041px){.site-header .main-navigation{gap:12px;font-size:.84rem}.site-header .brand-lockup img{width:132px}.site-header .main-navigation>a>span{display:none}}
+@media(max-width:1040px){
   html{scroll-padding-top:84px}
   .site-header{height:72px;gap:10px}
   .site-header .language-switch{margin-left:auto}
@@ -1446,4 +1446,4 @@ html:has([data-a11y-slot]) .accessibility-launcher:not(.in-header){display:none}
 .accessibility-launcher.in-header svg{width:21px;height:21px}
 .accessibility-launcher.in-header span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 .accessibility-panel.from-header{inset:100px 22px auto auto}
-@media(max-width:960px){.accessibility-panel.from-header{inset:82px 16px auto auto}.site-header .language-switch a{min-width:36px}}
+@media(max-width:1040px){.accessibility-panel.from-header{inset:82px 16px auto auto}.site-header .language-switch a{min-width:36px}}

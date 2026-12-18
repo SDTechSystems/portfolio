@@ -1,5 +1,5 @@
 ---
-// Sticky top bar shared by the portfolio pages. On screens up to 960px the links fold into a menu button.
+// Sticky top bar shared by the portfolio pages. On screens up to 1040px the links fold into a menu button.
 import Brand from './Brand.astro';
 import LanguageSwitch from './LanguageSwitch.astro';
 import WhatsAppIcon from './WhatsAppIcon.astro';
@@ -22,6 +22,7 @@ const pad = (n: number) => String(n).padStart(2, '0');
     <Brand href={home} />
     <nav class="main-navigation" id="main-menu" aria-label={es ? 'Navegación principal' : 'Main navigation'}>
       <a class="nav-star" href={`${home}auditortech/`} aria-current={path === 'auditortech/' ? 'page' : undefined}>AuditorTech <span>★</span></a>
+      <a href={`${home}auditortech/roadmap/`} aria-current={path === 'auditortech/roadmap/' ? 'page' : undefined}>Roadmap</a>
       <a href={anchor('software')}>Software <span>{pad(softwareProjectIds.length)}</span></a>
       <a href={`${home}paginas/`} aria-current={section === 'paginas' ? 'page' : undefined}>{es ? 'Páginas web' : 'Websites'} <span>{pad(sites.length)}</span></a>
       <a href={`${home}marcas/`} aria-current={section === 'marcas' ? 'page' : undefined}>{es ? 'Marcas' : 'Brands'} <span>{brands.length}</span></a>
@@ -55,7 +56,7 @@ const pad = (n: number) => String(n).padStart(2, '0');
       if (quotes?.open) { quotes.open = false; quotes.querySelector('summary')?.focus(); return; }
       if (bar.hasAttribute('data-open')) { setOpen(false); toggle.focus(); }
     });
-    matchMedia('(min-width: 961px)').addEventListener('change', e => { if (e.matches) setOpen(false); });
+    matchMedia('(min-width: 1041px)').addEventListener('change', e => { if (e.matches) setOpen(false); });
     const onScroll = () => bar.classList.toggle('is-scrolled', scrollY > 8);
     addEventListener('scroll', onScroll, { passive: true });
     onScroll();
