@@ -4,10 +4,12 @@
 import { sites, kindLabel } from '../../data/sites';
 import { waLink, waMessages } from '../../data/catalog';
 type Font = { family: string; file: string; weight: number; style?: 'normal' | 'italic' };
-const { slug, title, description, fonts, theme = '#111' } = Astro.props as { slug: string; title: string; description: string; fonts: Font[]; theme?: string };
+const { slug, title, description, fonts, theme = '#111', frames = false } = Astro.props as { /** Lets the page show other pages of this site inside it. */ frames?: boolean; slug: string; title: string; description: string; fonts: Font[]; theme?: string };
 const base = import.meta.env.BASE_URL;
 const site = sites.find(s => s.slug === slug)!;
-const url = new URL(`${base}muestras/${slug}/`, Astro.site).href;
+/** A panel shares the brand of its store. */
+const brand = sites.find(s => s.slug === site.brand)?.name ?? site.name;
+const url = new URL(`${base}${site.href}`, Astro.site).href;
 const wa = waLink(waMessages.site(site.name, kindLabel(site.kind, 'es'), url, 'es'));
 const fontFaces = fonts.map(f => `@font-face{font-family:"${f.family}";src:url("${base}muestras/_fonts/${f.file}") format("woff2");font-weight:${f.weight};font-style:${f.style ?? 'normal'};font-display:swap}`).join('');
 const preload = fonts.slice(0, 2);
@@ -17,7 +19,7 @@ const preload = fonts.slice(0, 2);
 <head>
   <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>{title}</title><meta name="description" content={description} /><meta name="theme-color" content={theme} />
-  <meta http-equiv="Content-Security-Policy" content="form-action 'none'; frame-src 'none'; connect-src 'self'; object-src 'none'; base-uri 'self'" />
+  <meta http-equiv="Content-Security-Policy" content={`form-action 'none'; frame-src ${frames ? "'self'" : "'none'"}; connect-src 'self'; object-src 'none'; base-uri 'self'`} />
   <link rel="canonical" href={url} />
   <meta property="og:type" content="website" /><meta property="og:title" content={title} /><meta property="og:description" content={description} /><meta property="og:url" content={url} />
   <link rel="icon" href={`${base}marcas/${site.brand}/logo-simbolo.svg`} type="image/svg+xml" />
@@ -39,7 +41,7 @@ const preload = fonts.slice(0, 2);
     <p class="sd-order-note">En una página real este botón abre el WhatsApp del negocio con el mensaje listo para enviar. Esta es una muestra: no se envía nada.</p>
     <div class="sd-order-actions"><button type="button" data-sd-close>Seguir viendo</button><a href={wa} target="_blank" rel="noopener noreferrer">Quiero una página así ↗</a></div>
   </dialog>
-  <footer class="sd-foot"><span>Página de ejemplo diseñada y desarrollada por <a href={`${base}es/`}>SD Tech Systems</a>.</span><span>{site.name} es una marca ficticia de la sección <a href={`${base}es/marcas/${site.brand}/`}>Marcas</a>.</span></footer>
+  <footer class="sd-foot"><span>Página de ejemplo diseñada y desarrollada por <a href={`${base}es/`}>SD Tech Systems</a>.</span><span>{brand} es una marca ficticia de la sección <a href={`${base}es/marcas/${site.brand}/`}>Marcas</a>.</span></footer>
   <script>
     // Order / booking buttons show the WhatsApp message they would send (window.sdOrder for scripted ones).
     const dialog = document.querySelector<HTMLDialogElement>('#sd-order')!;

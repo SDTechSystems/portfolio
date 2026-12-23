@@ -5,6 +5,11 @@ const HTML = "<img src=x onerror=alert(1)>";
 const go = (page, screen) => page.locator(`[data-nav=${screen}]:visible`).first().click();
 const text = (page, sel) => page.locator(sel).innerText();
 const digits = (s) => Number(s.replace(/\D/g, ""));
+/** Waits for something the preview or another tab is about to draw. */
+async function until(check, why) {
+  for (let i = 0; i < 50; i++) { if (await check()) return; await new Promise((r) => setTimeout(r, 100)); }
+  assert.fail(why);
+}
 const isOpen = (page, sel) => page.locator(sel).evaluate((d) => d.open);
 /** The form stays open with a visible reason. */
 async function refused(page, form, why) {
@@ -193,13 +198,195 @@ const sites = {
     await page.locator("#pp-form [type=submit]").click();
     assert.ok(await page.locator("#pp-done").isVisible());
     await page.locator("#pp-done a").click();
-    assert.equal(await page.locator("#pp-orders li").count(), 3);
-    await noTags(page, "#pp-orders");
+    await page.waitForURL("**/pompon/panel/#pedidos");
+    assert.equal(await page.locator("#pn-main .pn-rows li").count(), 3, "the purchase reaches the panel");
+    await noTags(page, "#pn-main");
     assert.equal((await rows(page, "pompon:inventario")).find((r) => r.id === "gorro-pompon").units["Única"], 8);
     await page.reload();
-    assert.equal(await page.locator("#pp-orders li").count(), 3, "orders survive a reload");
-    await page.locator("[data-reset-data]").click();
-    assert.equal(await page.locator("#pp-orders li").count(), 2);
+    assert.equal(await page.locator("#pn-main .pn-rows li").count(), 3, "orders survive a reload");
+    // Pages, banners and the Back button of the store.
+    await page.goto(page.url().split("panel/")[0]);
+    await page.locator('[data-slide="1"]').click();
+    assert.equal(await text(page, "main h1"), "Dulces sueños");
+    await page.locator(".pp-hero .sa-btn").click();
+    assert.equal(await page.locator(".pp-card:visible").count(), 1, "the banner opens its category");
+    await page.locator('#pp-nav [data-page="envios"]').click();
+    assert.ok(page.url().endsWith("?pagina=envios-y-cambios"));
+    await page.locator("summary").first().click();
+    await page.goBack();
+    assert.equal(await page.locator(".pp-card").count(), 8);
+    await page.goto(page.url().split("?")[0] + "?pagina=no-existe");
+    assert.equal(await page.locator(".pp-card").count(), 8, "an unknown page shows the shop");
+  },
+  async "pompon-panel"(page) {
+    const panel = page.url(), store = await page.context().newPage(), errors = [], main = page.locator("#pn-main"), shop = page.frameLocator("#pn-frame");
+    store.on("pageerror", (e) => errors.push(e.message));
+    await store.goto(panel.replace("panel/", ""));
+    // Resolves once the panel has drawn the screen.
+    const open = (hash) => page.evaluate((h) => new Promise((done) => { if (location.hash === "#" + h) return done(); addEventListener("hashchange", () => done(), { once: true }); location.hash = h; }), hash);
+    const field = (name) => main.getByLabel(name, { exact: true });
+    const cardIn = (where, id) => where.locator(`[data-product="${id}"]`);
+    const publish = async () => { await page.locator("#pn-publish").click(); await page.locator("#pn-confirm").click(); };
+    const wrong = async (name, value, why) => { await field(name).fill(value); assert.equal(await field(name).getAttribute("aria-invalid"), "true", why); };
+    const content = () => page.evaluate(() => JSON.parse(localStorage.getItem("sd-muestra:pompon:borrador")).rows[0]);
+
+    // Edit a product: the preview changes, the store waits until it is published.
+    await open("productos/vestido-limon");
+    await wrong("Precio", "-5", "negative price");
+    await wrong("Precio", "74.9", "ambiguous price");
+    await wrong("Precio", "", "empty price");
+    await field("Precio").fill("80.000");
+    await wrong("Precio de oferta", "90000", "a sale above the price");
+    await field("Precio de oferta").fill("$ 65.000");
+    await wrong("Nombre", "", "empty name");
+    await field("Nombre").fill(HTML);
+    let p = (await content()).products[0];
+    assert.deepEqual([p.name, p.price, p.sale], [HTML, 80000, 65000]);
+    await cardIn(shop, "vestido-limon").getByText("$65.000").waitFor();
+    assert.equal(await shop.locator("img[src=x]").count(), 0, "typed HTML must stay text");
+    await noTags(page, "#pn-main");
+    assert.ok((await cardIn(store, "vestido-limon").innerText()).includes("$74.900"), "the store does not change before publishing");
+    // Someone is paying for it while the price changes.
+    await cardIn(store, "vestido-limon").locator('[data-size="2"]').click();
+    await cardIn(store, "vestido-limon").locator("[data-add]").click();
+    await store.locator("[data-cart-open]").click();
+    await store.locator("#pp-go").click();
+    for (const [k, v] of [["name", "Ana"], ["city", "Cali"], ["address", "Calle 1"]]) await store.locator(`#pp-form [name=${k}]`).fill(v);
+    await publish();
+    await cardIn(store, "vestido-limon").getByText("$65.000").waitFor();
+    await refused(store, "#pp-form", "the price changed while paying");
+    assert.equal(digits(await text(store, "#pp-pay-sum .is-total dd")), 77000);
+    await store.locator("#pp-form [type=submit]").click();
+    assert.ok(await store.locator("#pp-done").isVisible());
+    await store.locator("#pp-done button[data-close]").click();
+    // Units are live, and the order keeps its text after the product is gone.
+    assert.equal(await page.evaluate(() => JSON.parse(localStorage.getItem("sd-muestra:pompon:inventario")).rows[0].units["2"]), 3);
+    await cardIn(store, "overol-osito").locator('[data-size="6"]').click();
+    await cardIn(store, "overol-osito").locator("[data-add]").click();
+    await open("productos/overol-osito");
+    await main.getByRole("button", { name: "Quitar talla 6" }).click();
+    await publish();
+    await store.waitForFunction(() => document.querySelector("[data-cart-count]").textContent === "0", null, { timeout: 5000 });
+    await open("productos/vestido-limon");
+    await main.getByRole("button", { name: "Eliminar" }).click();
+    await main.locator(".pn-rows").first().waitFor();
+    assert.equal(await main.locator(".pn-rows li").count(), 7);
+    await page.locator("#pn-undo").click();
+    assert.equal(await main.locator(".pn-rows li").count(), 8, "undo brings the product back");
+    await open("productos/vestido-limon");
+    await main.getByRole("button", { name: "Eliminar" }).click();
+    await main.locator(".pn-rows").first().waitFor();
+    await publish();
+    await store.waitForFunction(() => document.querySelectorAll(".pp-card").length === 7, null, { timeout: 5000 });
+    await open("pedidos");
+    assert.ok((await main.innerText()).includes(HTML), "the order still names the deleted product");
+    await noTags(page, "#pn-main");
+
+    // New product with a photo: it cannot be published without a price.
+    await open("productos");
+    await main.getByRole("button", { name: "+ Nuevo producto" }).click();
+    await page.locator("#pn-publish").click();
+    assert.ok(!(await page.locator("#pn-confirm").isVisible()), "a product without a price is not published");
+    await page.locator("#pn-dialog [data-close]").click();
+    await main.locator("input[type=file]").setInputFiles({ name: "x.png", mimeType: "image/png", buffer: Buffer.from("not an image") });
+    await main.locator(".pn-photofield .pn-err:visible").waitFor();
+    await main.locator("input[type=file]").setInputFiles({ name: "x.svg", mimeType: "image/svg+xml", buffer: Buffer.from("<svg/>") });
+    await main.getByText("Usa una foto JPG, PNG o WebP.").waitFor();
+    const png = Buffer.from(await page.evaluate(() => { const c = document.createElement("canvas"); c.width = 3000; c.height = 1500; const x = c.getContext("2d"); x.fillStyle = "#08f"; x.fillRect(0, 0, 3000, 1500); return c.toDataURL("image/png").split(",")[1]; }), "base64");
+    await main.locator("input[type=file]").setInputFiles({ name: "foto.png", mimeType: "image/png", buffer: png });
+    await main.locator('[aria-label="Foto subida 1"][aria-pressed=true]').waitFor();
+    await field("Nombre").fill("Saco Nube");
+    await field("Categoría").fill("Abrigos");
+    await field("Precio").fill("120000");
+    await main.getByRole("button", { name: "+ Agregar talla" }).click();
+    await main.getByLabel("Talla", { exact: true }).nth(1).fill("única");
+    assert.equal(await main.getByLabel("Talla", { exact: true }).nth(1).getAttribute("aria-invalid"), "true", "repeated size");
+    await main.getByLabel("Talla", { exact: true }).nth(1).fill("4");
+    await main.getByLabel("Unidades", { exact: true }).nth(1).fill("2");
+    p = (await content()).products[0];
+    await cardIn(shop, p.id).locator("img").waitFor();
+    assert.deepEqual(await cardIn(shop, p.id).locator("img").evaluate(async (i) => { await i.decode(); return [i.naturalWidth, i.src.slice(0, 11)]; }), [1200, "data:image/"]);
+
+    // Banner: crossed dates are refused, a finished banner leaves the store.
+    await open("banners/coleccion");
+    await field("Mostrar desde").fill(day(5));
+    await wrong("Hasta", day(2), "crossed dates");
+    await field("Hasta").fill(day(9));
+    await open("banners");
+    assert.ok((await main.locator(".pn-rows li").first().innerText()).includes("Desde el"));
+    await main.getByRole("button", { name: "+ Nuevo banner" }).click();
+    await field("Título").fill("Abrigos nuevos");
+    await main.getByLabel("El botón lleva a", { exact: true }).selectOption("cat:Abrigos");
+    await shop.getByRole("heading", { name: "Abrigos nuevos" }).waitFor();
+
+    // Pages: new page with blocks, and a link to a page that is deleted later.
+    await open("paginas");
+    await main.getByRole("button", { name: "+ Nueva página" }).click();
+    await field("Nombre").fill("Tiendas físicas");
+    await main.getByLabel("Tipo de bloque").selectOption("preguntas");
+    await main.getByRole("button", { name: "+ Agregar bloque" }).click();
+    await main.getByLabel("Pregunta, fila 1").fill("¿Dónde están?");
+    await shop.getByText("¿Dónde están?").waitFor();
+    await publish();
+    await store.reload();
+    assert.equal(await store.locator("main h1").innerText(), "Abrigos nuevos");
+    await store.locator(".pp-hero .sa-btn").click();
+    assert.deepEqual(await store.locator(".pp-card:visible h3").allInnerTexts(), ["Saco Nube"]);
+    await store.locator("#pp-nav a", { hasText: "Tiendas físicas" }).click();
+    assert.ok(store.url().endsWith("?pagina=tiendas-fisicas"));
+    await store.reload();
+    assert.equal(await store.locator("summary").innerText(), "¿Dónde están?");
+    await open("paginas/nosotros");
+    await main.getByRole("button", { name: "Eliminar página" }).click();
+    await main.getByRole("button", { name: "+ Nueva página" }).waitFor();
+    await until(async () => !(await shop.locator("#pp-nav").innerText()).includes("Nosotros"), "a deleted page leaves the menu");
+
+    // Look, discard, earlier versions and a full browser.
+    await open("apariencia");
+    await main.getByLabel("Menta").check();
+    await main.getByLabel("Color de los botones").fill("#ffee00");
+    await until(() => shop.locator(".pp-hero .sa-btn").evaluate((b) => getComputedStyle(b).color === "rgb(20, 10, 46)"), "dark text on a light button");
+    await page.locator("#pn-publish").click();
+    await page.locator("#pn-discard").click();
+    assert.equal(await text(page, "#pn-status"), "Todo está publicado");
+    await open("resumen");
+    assert.equal(await main.getByRole("button", { name: /Recuperar/ }).count(), 4);
+    await main.getByRole("button", { name: /Recuperar/ }).last().click();
+    assert.deepEqual((await content()).products.map((x) => x.name)[0], "Vestido Limón", "the first version comes back to the draft");
+    await page.evaluate(() => { let s = "x".repeat(1 << 20); for (let i = 0; s.length > 100; ) { try { localStorage.setItem(`lleno${i++}`, s); } catch { s = s.slice(0, s.length / 2); } } });
+    await open("banners/suenos");
+    await main.locator("input[type=file]").setInputFiles({ name: "foto.png", mimeType: "image/png", buffer: png });
+    await main.locator(".pn-photofield .pn-err:visible").waitFor();
+    assert.equal((await content()).banners.find((b) => b.id === "suenos").photo, "pijama-estrellas", "the photo stays when there is no space");
+    await page.evaluate(() => Object.keys(localStorage).filter((k) => k.startsWith("lleno")).forEach((k) => localStorage.removeItem(k)));
+    // Phone: the preview opens over the panel and gives the focus back.
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.locator("#pn-peek").click();
+    assert.ok(await page.locator("#pn-frame").isVisible());
+    await page.keyboard.press("Escape");
+    assert.ok(!(await page.locator("#pn-frame").isVisible()));
+    await page.locator("#pn-reset-open").click();
+    await page.locator("#pn-reset-yes").click();
+    assert.equal(await text(page, "#pn-status"), "Todo está publicado");
+    assert.equal((await content()).products.length, 8);
+    assert.deepEqual(errors, [], "store errors");
+    await store.close();
+    // Every screen: accessibility and no horizontal scroll.
+    const { default: AxeBuilder } = require("@axe-core/playwright");
+    for (const hash of ["productos", "productos/pijama-estrellas", "banners", "banners/jardin", "paginas", "paginas/nosotros", "paginas/inicio/b-tallas", "paginas/envios/b-preguntas", "pedidos", "apariencia"]) {
+      await page.setViewportSize({ width: 1440, height: 900 });
+      await open(hash);
+      await page.waitForFunction((h) => document.querySelector("#pn-nav [aria-current]")?.hash === "#" + h.split("/")[0], hash);
+      await page.waitForTimeout(150);
+      assert.equal(await page.evaluate(() => scrollY), 0, `${hash}: the preview does not scroll the panel`);
+      const axe = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa"]).analyze();
+      assert.deepEqual(axe.violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.target).join(" ")}`), [], `${hash}: accessibility`);
+      for (const width of [360, 768, 1100]) {
+        await page.setViewportSize({ width, height: 800 });
+        assert.ok(!(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth)), `${hash}: no horizontal scroll at ${width}px`);
+      }
+    }
+    await open("productos");
   },
   async "villa-serena"(page) {
     const cards = page.locator(".vs-card");
@@ -296,15 +483,16 @@ const sites = {
   },
 };
 // Tables saved by each site, to check that damaged or old data never breaks the page.
-const tables = { pompon: ["pompon:inventario", "pompon:pedidos"], "villa-serena": ["villa-serena:inmuebles", "villa-serena:favoritos"], "hacienda-magnolia": ["hacienda-magnolia:reservas"], castelar: ["castelar:consultas"] };
+const pomponTables = ["pompon:inventario", "pompon:pedidos", "pompon:borrador", "pompon:publicado", "pompon:versiones", "pompon:fotos"];
+const tables = { pompon: pomponTables, "pompon-panel": pomponTables, "villa-serena": ["villa-serena:inmuebles", "villa-serena:favoritos"], "hacienda-magnolia": ["hacienda-magnolia:reservas"], castelar: ["castelar:consultas"] };
 async function damagedData(page, slug) {
   if (!tables[slug]) return;
   await page.evaluate(() => localStorage.clear());
   await page.reload();
-  const count = () => page.locator(".sa-rows li").count();
+  const count = () => page.locator(".sa-rows li, .pp-card, #pn-main .pn-rows li").count();
   const expected = await count();
   assert.ok(expected > 0);
-  for (const bad of ["{oops", "null", '{"version":0,"rows":[]}', '{"version":1,"rows":[null]}', '{"version":1,"rows":[{"id":"x","units":{"2":-4}}]}']) {
+  for (const bad of ["{oops", "null", '{"version":0,"rows":[]}', '{"version":1,"rows":[null]}', '{"version":1,"rows":[{"id":"x","units":{"2":-4}}]}', '{"version":2,"rows":[{"id":"x","units":{"2":-4}}]}', '{"version":1,"rows":[{"id":"sitio","products":[],"banners":[],"pages":[],"look":{"palette":"toString"}}]}']) {
     await page.evaluate(([keys, bad]) => keys.forEach((k) => localStorage.setItem("sd-muestra:" + k, bad)), [tables[slug], bad]);
     await page.reload();
     assert.equal(await count(), expected, `${slug}: starts from the sample data after ${bad}`);

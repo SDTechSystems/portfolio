@@ -25,7 +25,7 @@ const formsEn:Record<string,{name:string;card:string}>={
   'software-a-medida':{name:'Custom software',card:'Inventory, sales, appointments, orders or quotes. We assess your process and propose a system.'},
 };
 const formName=(f:typeof forms[number])=>es?f.name:formsEn[f.slug].name;
-const featuredSites=['pompon','villa-serena','hacienda-magnolia','fosforo','brasa-brava','castelar'].map(slug=>sites.find(s=>s.slug===slug)!);
+const featuredSites=['pompon','pompon-panel','villa-serena','hacienda-magnolia','fosforo','brasa-brava'].map(slug=>sites.find(s=>s.slug===slug)!);
 ---
 <SiteLayout locale={locale} title={`${siteConfig.name} — ${t.tagline} ${t.tagline2}`} description={t.intro}>
   <SiteHeader locale={locale} section="home" />

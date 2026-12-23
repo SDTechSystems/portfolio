@@ -642,8 +642,8 @@ async function testSampleSites() {
     const errors = [];
     page.on("pageerror", (e) => errors.push(e.message));
     await page.goto(`${base}${lang}/paginas/`);
-    assert.equal(await page.locator(".site-card").count(), 14, `${lang}: gallery lists 14 websites`);
-    for (const [kind, n] of [["landing", 6], ["store", 4], ["system", 2], ["custom", 2]]) {
+    assert.equal(await page.locator(".site-card").count(), 15, `${lang}: gallery lists 15 websites`);
+    for (const [kind, n] of [["landing", 6], ["store", 4], ["system", 3], ["custom", 2]]) {
       await page.locator(`[data-site-filter="${kind}"]`).click();
       assert.equal(await page.locator(".site-card:not([hidden])").count(), n, `${lang}: filter ${kind}`);
     }
@@ -670,7 +670,7 @@ async function testSampleSites() {
     page.on("pageerror", (e) => errors.push(e.message));
     page.on("request", (r) => requests.push(r.url()));
     page.on("response", (r) => { if (r.status() >= 400) errors.push(`${r.status()} ${r.url()}`); });
-    const response = await page.goto(`${base}muestras/${slug}/`, { waitUntil: "networkidle" });
+    const response = await page.goto(`${base}muestras/${slug === "pompon-panel" ? "pompon/panel" : slug}/`, { waitUntil: "networkidle" });
     assert.equal(response.status(), 200);
     assert.equal(await page.locator("html").getAttribute("lang"), "es");
     assert.equal(await page.evaluate(() => getComputedStyle(document.body).margin), "0px", `${slug}: page reaches the screen edges`);

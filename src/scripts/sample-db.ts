@@ -4,8 +4,9 @@ export type Row = { id: string };
 export type Table<T extends Row> = {
   /** Every row, read fresh so two open tabs agree. */
   all(): T[];
-  save(row: T): void;
-  remove(id: string): void;
+  /** False when the browser could not store it (storage blocked or full). */
+  save(row: T): boolean;
+  remove(id: string): boolean;
   /** Back to the sample rows. */
   reset(): void;
 };
@@ -18,7 +19,7 @@ export function openTable<T extends Row>(key: string, version: number, seed: () 
   let memory: T[] | undefined;
   const write = (rows: T[]) => {
     memory = rows;
-    try { localStorage.setItem(name, JSON.stringify({ version, rows })); } catch { /* storage blocked or full: memory only */ }
+    try { localStorage.setItem(name, JSON.stringify({ version, rows })); return true; } catch { return false; /* storage blocked or full: memory only */ }
   };
   const read = (): T[] => {
     try {
@@ -34,8 +35,8 @@ export function openTable<T extends Row>(key: string, version: number, seed: () 
   };
   return {
     all: read,
-    save(row) { const rows = read(), i = rows.findIndex(r => r.id === row.id); if (i < 0) rows.push(row); else rows[i] = row; write(rows); },
-    remove(id) { write(read().filter(r => r.id !== id)); },
+    save(row) { const rows = read(), i = rows.findIndex(r => r.id === row.id); if (i < 0) rows.push(row); else rows[i] = row; return write(rows); },
+    remove(id) { return write(read().filter(r => r.id !== id)); },
     reset() { write(seed()); },
   };
 }
