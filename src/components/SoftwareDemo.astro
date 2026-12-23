@@ -4,6 +4,11 @@ import VaultDemo from './demos/VaultDemo.astro';
 import BusinessDemo from './demos/BusinessDemo.astro';
 import TvDemo from './demos/TvDemo.astro';
 import TaskToneDemo from './demos/TaskToneDemo.astro';
+import AgendaDemo from './demos/AgendaDemo.astro';
+import RestaurantDemo from './demos/RestaurantDemo.astro';
+import QuotesDemo from './demos/QuotesDemo.astro';
+import ServiceDemo from './demos/ServiceDemo.astro';
+import FinanceDemo from './demos/FinanceDemo.astro';
 import {getProjects} from '../i18n';
 import WhatsAppFab from './WhatsAppFab.astro';
 import {demoKinds,waLink,waMessages,type Locale,type SoftwareDemoId} from '../data/catalog';
@@ -11,7 +16,7 @@ import '../styles/software-demos.css';
 const {locale,id}=Astro.props as {locale:Locale;id:SoftwareDemoId};
 const base=import.meta.env.BASE_URL,es=locale==='es',p=getProjects(locale).find(p=>p.id===id)!;
 const path=(lang:Locale)=>`${base}${lang}/demos/${id}/`;
-const note=id==='tasktone'?(es?'Propuesta interactiva · Datos ficticios':'Interactive concept · Sample data'):(es?'Demo interactiva · Datos ficticios':'Interactive demo · Sample data');
+const note=es?'Demo interactiva · Datos ficticios':'Interactive demo · Sample data';
 ---
 <!doctype html>
 <html lang={locale}>
@@ -28,7 +33,7 @@ const note=id==='tasktone'?(es?'Propuesta interactiva · Datos ficticios':'Inter
 <body class:list={['software-demo',`demo-${id}`]} data-demo={id} data-kind={demoKinds[id]}>
  <a class="demo-skip" href="#demo-main">{es?'Saltar al contenido':'Skip to content'}</a>
  <header class="demo-toolbar">
-  <a class="demo-back" href={`${base}${locale}/proyectos/${id}/`}>← <span>{es?'Volver al proyecto':'Back to project'}</span></a>
+  <a class="demo-back" href={`${base}${locale}/proyectos/${id}/`}>← <span>{es?'Volver al ejemplo':'Back to the example'}</span></a>
   <p><span class="demo-dot" aria-hidden="true"></span>{note}</p>
   <div class="demo-toolbar-actions"><button id="reset-demo" type="button">↻ {es?'Reiniciar demo':'Reset demo'}</button><nav aria-label={es?'Idioma':'Language'}>{(['es','en'] as const).map(lang=><a lang={lang} hreflang={lang} href={path(lang)} aria-current={locale===lang?'page':undefined}>{lang.toUpperCase()}</a>)}</nav></div>
  </header>
@@ -37,6 +42,11 @@ const note=id==='tasktone'?(es?'Propuesta interactiva · Datos ficticios':'Inter
  {(id==='openmultipos'||id==='easy-drink')&&<BusinessDemo locale={locale} id={id}/>}
  {id==='akashic-tv'&&<TvDemo locale={locale}/>}
  {id==='tasktone'&&<TaskToneDemo locale={locale}/>}
+ {id==='agenda'&&<AgendaDemo locale={locale}/>}
+ {id==='restaurante'&&<RestaurantDemo locale={locale}/>}
+ {id==='cotizaciones'&&<QuotesDemo locale={locale}/>}
+ {id==='ordenes'&&<ServiceDemo locale={locale}/>}
+ {id==='finanzas'&&<FinanceDemo locale={locale}/>}
  <footer class="demo-footer"><a href={`${base}${locale}/`}>SD Tech Systems</a><a href={`${base}${locale}/#contacto`}>{es?'Conversemos sobre tu proyecto':'Let’s talk about your project'} ↗</a><a href={`${base}demos/ATTRIBUTIONS.txt`}>{es?'Créditos':'Credits'}</a></footer>
  <div id="demo-notice" class="demo-toast" role="status" aria-live="polite" aria-atomic="true"></div>
  <WhatsAppFab href={waLink(waMessages.demo(p.name,locale))} label={es?'Preguntar por WhatsApp':'Ask on WhatsApp'}/>

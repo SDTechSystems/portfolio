@@ -92,3 +92,36 @@ export function initScreens(onChange?: (name: string) => void) {
     else location.hash = name;
   };
 }
+
+// ---- Helpers shared by the example demos (agenda, restaurante, cotizaciones, ordenes, finanzas).
+type Kid = Node | string | null | undefined | false;
+/** Element with children. Strings are added as text, so typed HTML is shown and never interpreted. */
+export function box<K extends keyof HTMLElementTagNameMap>(tag: K, className: string, ...kids: Kid[]) {
+  const e = node(tag, "", className);
+  e.append(...(kids.filter(Boolean) as (Node | string)[]));
+  return e;
+}
+export const fill = (target: Element, ...kids: Kid[]) =>
+  target.replaceChildren(...(kids.filter(Boolean) as (Node | string)[]));
+export const plain = (text: string) =>
+  text.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().trim();
+/** Whole number from a field, or NaN when it is empty, negative or not a number. */
+export const amount = (value: string) => {
+  const n = Math.round(Number(value));
+  return value.trim() === "" || !Number.isFinite(n) || n < 0 || n > 999_999_999 ? NaN : n;
+};
+/** Local date `days` from today, without the time. */
+export const dayFromNow = (days: number) => {
+  const d = new Date();
+  d.setHours(12, 0, 0, 0);
+  d.setDate(d.getDate() + days);
+  return d;
+};
+export const shortDate = (date: Date) =>
+  new Intl.DateTimeFormat(es ? "es-CO" : "en-US", { day: "numeric", month: "short" }).format(date).replace(".", "");
+/** Form error: shown next to the submit button and announced. */
+export function formError(form: HTMLElement, message = "") {
+  const target = $<HTMLElement>("[data-error]", form);
+  target.textContent = message;
+  target.hidden = !message;
+}

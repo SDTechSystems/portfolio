@@ -1,0 +1,39 @@
+---
+import DemoApp from './DemoApp.astro';
+import Icon from '../DemoIcon.astro';
+const {locale}=Astro.props,l=(a:string,b:string)=>locale==='es'?a:b;
+---
+<DemoApp theme="agenda" brand="Arco Agenda" mark="calendar" place={l('Arco Odontología · Sede Norte','Arco Dental · North branch')} badge={l('Negocio ficticio','Fictional business')} navLabel={l('Secciones de la agenda','Schedule sections')}
+ nav={[{id:'agenda',icon:'calendar',label:l('Agenda','Schedule')},{id:'clientes',icon:'users',label:l('Pacientes','Patients')},{id:'recordatorios',icon:'bell',label:l('Recordatorios','Reminders')}]}
+ person={{initials:'MR',name:'Marta Ríos',role:l('Recepción','Front desk')}}>
+ <section data-screen="agenda">
+  <div class="screen-heading"><div><p class="overline">{l('CITAS DEL EQUIPO','TEAM APPOINTMENTS')}</p><h1 id="ag-title">{l('Agenda','Schedule')}</h1></div><button class="primary" type="button" id="ag-new"><Icon name="plus" size={18}/>{l('Nueva cita','New appointment')}</button></div>
+  <div class="chip-row" id="ag-days" role="group" aria-label={l('Elegir día','Choose a day')}></div>
+  <div class="metrics ex-metrics"><article class="metric metric-featured"><span>{l('Citas del día','Appointments')}</span><strong id="ag-count"></strong></article><article class="metric"><span>{l('Confirmadas','Confirmed')}</span><strong id="ag-ok"></strong></article><article class="metric"><span>{l('Horas libres del equipo','Free team hours')}</span><strong id="ag-free"></strong></article></div>
+  <label class="ag-who">{l('Ver a','Show')}<select id="ag-who"></select></label>
+  <div class="ag-grid" id="ag-grid"></div>
+ </section>
+ <section data-screen="clientes" hidden>
+  <div class="screen-heading"><div><p class="overline">{l('HISTORIAL','HISTORY')}</p><h1>{l('Pacientes','Patients')}</h1><p class="muted">{l('Cada persona con sus visitas y su próxima cita.','Every person with their visits and next appointment.')}</p></div></div>
+  <label class="search-field"><Icon name="search"/><span class="sr-only">{l('Buscar paciente','Search patient')}</span><input id="ag-search" type="search" placeholder={l('Buscar por nombre o teléfono','Search by name or phone')}/></label>
+  <div class="ex-cards" id="ag-clients"></div>
+ </section>
+ <section data-screen="recordatorios" hidden>
+  <div class="screen-heading"><div><p class="overline">{l('MENOS AUSENCIAS','FEWER NO-SHOWS')}</p><h1>{l('Recordatorios de mañana','Tomorrow’s reminders')}</h1><p class="muted">{l('El mensaje queda listo. En esta demo no se envía nada.','The message is ready. Nothing is sent in this demo.')}</p></div><p class="pill" id="ag-left"></p></div>
+  <div class="ex-list" id="ag-reminders"></div>
+ </section>
+ <Fragment slot="dialogs">
+  <dialog class="demo-dialog" id="ag-dialog" data-demo-dialog aria-labelledby="ag-dialog-title"><div class="dialog-heading"><h2 id="ag-dialog-title"></h2><button class="icon-button" data-close type="button" aria-label={l('Cerrar','Close')}>✕</button></div>
+   <form id="ag-form" novalidate>
+    <label>{l('Paciente','Patient')}<input name="name" maxlength="60" autocomplete="off" list="ag-names"/></label><datalist id="ag-names"></datalist>
+    <label>{l('Teléfono','Phone')}<input name="phone" type="tel" maxlength="20" autocomplete="off"/></label>
+    <label>{l('Servicio','Service')}<select name="service"></select></label>
+    <label>{l('Profesional','Professional')}<select name="who"></select></label>
+    <div class="ex-two"><label>{l('Día','Day')}<select name="day"></select></label><label>{l('Hora','Time')}<select name="start"></select></label></div>
+    <p class="ex-error" data-error role="alert" hidden></p>
+    <button class="primary" type="submit" disabled>{l('Guardar cita','Save appointment')}</button>
+   </form></dialog>
+  <dialog class="demo-dialog" id="ag-detail" data-demo-dialog aria-labelledby="ag-detail-title"><div class="dialog-heading"><h2 id="ag-detail-title"></h2><button class="icon-button" data-close type="button" aria-label={l('Cerrar','Close')}>✕</button></div><div id="ag-detail-body"></div></dialog>
+ </Fragment>
+</DemoApp>
+<script>import '../../scripts/agenda-demo';</script>

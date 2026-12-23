@@ -1,0 +1,48 @@
+---
+import SampleLayout from '../../components/samples/SampleLayout.astro';
+import Photo from '../../components/samples/Photo.astro';
+import Logo from '../../components/samples/Logo.astro';
+import Panel from '../../components/samples/Panel.astro';
+import '../../styles/sample-app.css';
+import { areas, posts, slots } from '../../data/samples/castelar';
+const S = 'castelar';
+---
+<SampleLayout slug={S} title="Castelar Abogados — Firmeza en cada caso" description="Firma de abogados para empresas, familias y propietarios. Lee el blog o pide una consulta en tres pasos." theme="#13233F"
+  fonts={[{ family: 'Libre Caslon Display', file: 'libre-caslon-display-latin-400-normal.woff2', weight: 400 }, { family: 'Source Sans 3', file: 'source-sans-3-latin-400-normal.woff2', weight: 400 }, { family: 'Source Sans 3', file: 'source-sans-3-latin-600-normal.woff2', weight: 700 }]}>
+  <div class="sa ca">
+    <header class="ca-head"><div class="sa-wrap"><a href="#inicio" aria-label="Castelar Abogados, inicio"><Logo brand={S} variant="logo-inversa" height={46} /></a><nav aria-label="Secciones"><a href="#areas">Áreas</a><a href="#firma">La firma</a><a href="#blog">Blog</a><a class="ca-cta" href="#consulta">Pedir consulta</a></nav></div></header>
+    <main id="inicio">
+      <section class="ca-hero"><div class="sa-wrap"><div class="ca-hero-copy"><h1>Firmeza en cada caso</h1><p>Te decimos qué opciones tienes, cuánto pueden tardar y qué haríamos en tu lugar.</p><a class="sa-btn" href="#consulta">Cuéntanos tu caso</a></div></div><Photo site={S} slot="hero" ratio="16/9" eager alt="Sala de juntas con mesa de madera y ventanales" class="ca-hero-img" sizes="100vw" /></section>
+      <section class="ca-areas sa-wrap" id="areas" aria-labelledby="areas-t"><h2 id="areas-t">En qué te ayudamos</h2><ul>{areas.map(a => <li><h3>{a.id}</h3><p>{a.text}</p><button type="button" class="sa-line-btn" data-area={a.id} aria-label={`Consultar sobre ${a.id}`}>Consultar</button></li>)}</ul></section>
+      <section class="ca-firm" id="firma"><div class="sa-wrap"><div class="ca-firm-copy"><h2>Hablas con quien lleva tu caso</h2><p>Somos una firma pequeña por decisión. La persona que te escucha el primer día es la misma que prepara los documentos y te acompaña hasta el final.</p></div>
+        <figure><Photo site={S} slot="socia" ratio="4/5" alt="Retrato de Elena Castelar" sizes="(max-width: 700px) 50vw, 26vw" /><figcaption><b>Elena Castelar</b>Empresas y laboral</figcaption></figure><figure><Photo site={S} slot="socio" ratio="4/5" alt="Retrato de Tomás Rivas" sizes="(max-width: 700px) 50vw, 26vw" /><figcaption><b>Tomás Rivas</b>Familia e inmobiliario</figcaption></figure></div></section>
+      <section class="ca-blog sa-wrap" id="blog" aria-labelledby="blog-t"><div class="ca-blog-head"><h2 id="blog-t">Para leer antes de firmar</h2><label>Buscar en el blog<input type="search" id="ca-search" maxlength="60" /></label></div>
+        <div class="sa-chips" role="group" aria-label="Tema">{['Todos', ...areas.map(a => a.id)].map((t, i) => <button class="sa-chip" type="button" data-topic={t} aria-pressed={i ? 'false' : 'true'}>{t}</button>)}</div>
+        <div class="ca-posts">{posts.map(p => <article data-post={p.id} data-topic-of={p.topic}><p class="sa-muted">{p.topic} · {p.min} min</p><h3>{p.title}</h3><p>{p.body[0]}</p><button class="ca-read" type="button" data-read={p.id} aria-label={`Leer ${p.title}`}>Leer artículo</button><div data-body hidden>{p.body.map(x => <p>{x}</p>)}</div></article>)}</div><p class="sa-empty" id="ca-none" hidden>No hay artículos con esa búsqueda.</p></section>
+      <section class="ca-ask" id="consulta" aria-labelledby="ask-t"><Photo site={S} slot="contrato" ratio="4/3" alt="Manos revisando un contrato sobre un escritorio" class="ca-ask-img" sizes="(max-width: 860px) 100vw, 45vw" />
+        <form class="sa-form" id="ca-form" novalidate><h2 id="ask-t">Pide tu consulta</h2><p id="ca-step" role="status"></p>
+          <fieldset data-step><legend class="ca-legend">¿Sobre qué tema?</legend>{areas.map(a => <label class="sa-check"><input type="radio" name="area" value={a.id} />{a.id}</label>)}</fieldset>
+          <fieldset data-step hidden><legend class="ca-legend">Cuéntanos en pocas líneas</legend><label>Qué pasó y qué necesitas<textarea name="text" rows="5" maxlength="600"></textarea></label><p class="sa-muted">Es una muestra: escribe un caso inventado.</p></fieldset>
+          <fieldset data-step hidden><legend class="ca-legend">¿Cuándo te llamamos?</legend><div class="sa-form"><label>Nombre<input name="name" maxlength="60" autocomplete="off" /></label><div class="sa-two"><label>Día<input name="day" type="date" /></label><label>Horario<select name="slot">{slots.map(s => <option>{s}</option>)}</select></label></div></div></fieldset>
+          <div class="ca-done" id="ca-done" hidden><h3 tabindex="-1" id="ca-done-n"></h3><p>Tu solicitud ya está en la bandeja de ejemplo de la firma. No se envió a nadie.</p></div>
+          <p class="sa-error" data-error role="alert" hidden></p><div class="ca-nav"><button class="sa-line-btn" type="button" id="ca-back">Atrás</button><button class="sa-btn" type="submit" id="ca-next">Continuar</button></div></form></section>
+    </main>
+    <Panel title="Las solicitudes llegan ordenadas" intro="Cada consulta queda con tema, número de seguimiento y fecha. El equipo la marca a medida que avanza."><div class="sa-board"><h3>Bandeja de solicitudes</h3><ul class="sa-rows" id="ca-rows"></ul></div></Panel>
+    <footer class="sa-foot ca-foot"><Logo brand={S} variant="logo-inversa" height={46} /><p>Carrera 9 # 74-08, Bogotá · Lunes a viernes, 8 a. m. a 6 p. m.</p><p>Firma y artículos ficticios. No constituyen asesoría legal.</p></footer>
+    <dialog class="sa-dialog ca-article" id="ca-article" aria-labelledby="ca-article-t"><div class="sa-dialog-head"><h2 id="ca-article-t"></h2><button class="sa-x" type="button" data-close aria-label="Cerrar artículo">✕</button></div><div id="ca-article-body"></div></dialog>
+    <div id="demo-notice" class="sa-toast" role="status" aria-live="polite"></div>
+  </div>
+</SampleLayout>
+<script>import '../../scripts/sample-castelar';</script>
+<style is:global>
+  .ca{--bg:#F3EFE6;--card:#fffdf8;--ink:#13233F;--muted:#535b6a;--line:#d3cbb9;--accent:#c4a267;--on-accent:#13233F;--soft:#e6dfcf;--title:"Libre Caslon Display",serif;--body:"Source Sans 3",sans-serif;--radius:0px;--panel:#13233F;font-size:17px}
+  .ca h2{font-size:clamp(2.4rem,5vw,4rem);line-height:1.02}.ca dialog h2{font-size:2.2rem}.ca h3{font-size:1.7rem}
+  .ca-head{background:#13233F;color:#F3EFE6;--focus:#F3EFE6}.ca-head>div{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px 30px;padding:18px 0}.ca-head nav{display:flex;flex-wrap:wrap;align-items:center;gap:0 28px}.ca-head nav a{text-decoration:none;padding:11px 0}.ca-head nav a:hover{text-decoration:underline;text-underline-offset:6px}.ca-head nav .ca-cta{border:1px solid #c4a267;padding:11px 18px}
+  .ca-hero{background:#13233F;color:#F3EFE6;--focus:#F3EFE6}.ca-hero-copy{display:grid;grid-template-columns:1.7fr 1fr;gap:10px 60px;align-items:end;padding:70px 0 56px}.ca-hero h1{font-size:clamp(3.6rem,10vw,8.8rem);line-height:.9;grid-row:span 2}.ca-hero p{font-size:1.25rem;align-self:end}.ca-hero .sa-btn{justify-self:start;margin-top:14px}.ca .ca-hero-img{height:min(52vh,480px);object-fit:cover}
+  .ca-areas{padding:96px 0}.ca .ca-areas ul{margin-top:36px;border-top:1px solid var(--ink)}.ca-areas li{display:grid;grid-template-columns:1fr 1.6fr auto;gap:12px 40px;align-items:center;padding:24px 0;border-bottom:1px solid var(--line)}.ca-areas li h3{font-size:2.2rem}
+  .ca-firm{background:#E6DFCF;padding:90px 0}.ca-firm>div{display:grid;grid-template-columns:1.4fr 1fr 1fr;gap:40px;align-items:end}.ca-firm-copy{display:grid;gap:22px;font-size:1.15rem;align-self:center}.ca-firm figure{margin:0}.ca-firm figcaption{padding-top:12px}.ca-firm b{display:block}
+  .ca-blog{padding:96px 0}.ca-blog-head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:end;gap:20px;margin-bottom:22px}.ca-blog-head label{width:min(320px,100%)}.ca-posts{display:grid;grid-template-columns:1fr 1fr;gap:44px 60px;margin-top:40px}.ca-posts article{display:grid;gap:10px;align-content:start;justify-items:start;border-top:1px solid var(--ink);padding-top:18px}.ca-read{border:0;background:none;padding:10px 0;font-weight:700!important;text-decoration:underline;text-decoration-color:#b39158;text-decoration-thickness:2px;text-underline-offset:6px;min-height:44px}
+  .ca-ask{display:grid;grid-template-columns:.85fr 1fr;background:var(--card)}.ca .ca-ask-img{height:100%;min-height:560px}.ca-ask form{padding:70px clamp(20px,6vw,90px);align-content:center}.ca-legend{font:400 1.6rem/1.2 var(--title);margin-bottom:14px}.ca-nav{display:flex;gap:12px;justify-content:space-between}.ca-nav #ca-next{margin-left:auto}.ca-done{display:grid;gap:12px}
+  .ca-article{width:min(680px,calc(100vw - 24px))}#ca-article-body{display:grid;gap:18px;font-size:1.15rem;line-height:1.7}.ca-foot{background:#0d1a30;color:#F3EFE6}
+  @media(max-width:860px){.ca-hero-copy,.ca-ask,.ca-posts{grid-template-columns:minmax(0,1fr)}.ca-hero-copy{gap:18px;padding:44px 0}.ca-hero h1{grid-row:auto}.ca .ca-hero-img{height:280px}.ca .ca-ask-img{min-height:0;height:260px}.ca-ask form{padding:44px 20px}.ca-firm>div{grid-template-columns:1fr 1fr;gap:24px 16px}.ca-firm-copy{grid-column:1/-1}.ca-areas,.ca-blog,.ca-firm{padding:60px 0}.ca-areas li{grid-template-columns:1fr;justify-items:start}.ca-head nav{gap:0 14px;font-size:.96rem}.ca-head nav .ca-cta{padding:9px 10px}.ca-firm>div{align-items:start}}
+</style>
