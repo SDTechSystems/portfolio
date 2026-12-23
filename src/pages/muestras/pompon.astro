@@ -1,41 +1,30 @@
 ---
 import SampleLayout from '../../components/samples/SampleLayout.astro';
-import Photo from '../../components/samples/Photo.astro';
 import Logo from '../../components/samples/Logo.astro';
-import Panel from '../../components/samples/Panel.astro';
 import '../../styles/sample-app.css';
-import { cop } from '../../scripts/sample-db';
-import { COUPON, FREE_FROM, pomponCats, pomponProducts } from '../../data/samples/pompon';
-const S = 'pompon', base = import.meta.env.BASE_URL;
+import { isoDay } from '../../scripts/sample-db';
+import { HOME, seedContent } from '../../data/samples/pompon';
+import { lookStyle, mainHtml, navHtml } from '../../scripts/pompon-view';
+// The sample content is drawn here; sample-pompon.ts redraws it when the visitor published changes.
+const S = 'pompon', base = import.meta.env.BASE_URL, content = seedContent(isoDay);
+const view = { content, page: HOME, today: isoDay(), base, photos: () => '', slide: 0, cat: '' };
 ---
 <SampleLayout slug={S} title="Pompón — Ropa infantil suave como un abrazo" description="Tienda de ropa infantil con tallas de 0 meses a 8 años, envíos y cambios fáciles." theme="#FF8FB1"
   fonts={[{ family: 'Baloo 2', file: 'baloo-2-latin-800-normal.woff2', weight: 800 }, { family: 'Quicksand', file: 'quicksand-latin-500-normal.woff2', weight: 500 }, { family: 'Quicksand', file: 'quicksand-latin-700-normal.woff2', weight: 700 }]}>
-  <div class="sa pp">
-    <p class="pp-strip">Envío gratis desde {cop(FREE_FROM)} · Usa <b>{COUPON}</b> y llévate 10 % de descuento</p>
-    <header class="pp-head sa-wrap"><a href="#inicio" aria-label="Pompón, inicio"><Logo brand={S} height={58} /></a><nav aria-label="Secciones"><a href="#tienda">Tienda</a><a href="#tallas">Tallas</a><a href="#panel">Panel del negocio</a></nav><button class="pp-cart" type="button" data-cart-open>Carrito <span data-cart-count>0</span></button></header>
-    <main id="inicio">
-      <section class="pp-hero"><Photo site={S} slot="hero" ratio="16/9" eager alt="Saco rosado, overol de jean, tenis y oso de peluche sobre fondo crema" class="pp-hero-img" sizes="100vw" />
-        <div class="sa-wrap pp-hero-copy"><h1>Suave como un abrazo</h1><p>Ropa para trepar, dormir y volver a empezar. Tallas de 0 meses a 8 años.</p><a class="sa-btn" href="#tienda">Ver la colección</a></div></section>
-      <section class="sa-wrap pp-shop" id="tienda" aria-labelledby="tienda-t">
-        <div class="pp-shop-head"><h2 id="tienda-t">Para jugar hoy</h2><label class="pp-search"><span class="pp-sr">Buscar</span><input type="search" id="pp-search" placeholder="Busca: vestido, pijama…" /></label></div>
-        <div class="sa-chips" role="group" aria-label="Categoría">{pomponCats.map(([v, t], i) => <button class="sa-chip" type="button" data-cat={v} aria-pressed={i ? 'false' : 'true'}>{t}</button>)}</div>
-        <div class="pp-grid">{pomponProducts.map(p => (
-          <article class="pp-card" data-product={p.id} data-cat-of={p.cat}>
-            <Photo site={S} slot={p.id} ratio="1/1" alt={p.name} sizes="(max-width: 700px) 50vw, 25vw" />
-            <h3>{p.name}</h3><p class="sa-muted">{p.text}</p><p class="pp-price">{cop(p.price)}</p>
-            <div class="pp-sizes" role="group" aria-label={`Talla de ${p.name}`} data-sizes></div><p class="pp-left" data-left></p>
-            <button class="sa-btn" type="button" data-add disabled>Agregar</button>
-          </article>))}</div>
-        <p class="sa-empty" id="pp-none" hidden>No encontramos nada con esa búsqueda.</p>
-      </section>
-      <section class="pp-sizes-guide" id="tallas"><div class="sa-wrap pp-guide"><div><h2>¿Qué talla es?</h2><p>Mide la estatura sin zapatos. Si está entre dos tallas, elige la grande: les dura más.</p></div>
-        <table><thead><tr><th scope="col">Talla</th><th scope="col">Edad</th><th scope="col">Estatura</th></tr></thead><tbody>{[['0-3 m', '0 a 3 meses', 'Hasta 60 cm'], ['3-6 m', '3 a 6 meses', '60 a 67 cm'], ['6-12 m', '6 a 12 meses', '67 a 76 cm'], ['2', '2 años', '86 a 92 cm'], ['4', '4 años', '98 a 104 cm'], ['6', '6 años', '110 a 116 cm'], ['8', '8 años', '122 a 128 cm']].map(r => <tr><th scope="row">{r[0]}</th><td>{r[1]}</td><td>{r[2]}</td></tr>)}</tbody></table>
-        <img class="pp-mascot" src={`${base}marcas/pompon/mascota.webp`} alt="" width="260" height="260" loading="lazy" /></div></section>
-    </main>
-    <Panel title="Cada compra entra sola al sistema" intro="Haz un pedido en la tienda y míralo llegar aquí: el inventario baja por talla y puedes cambiar el estado del envío.">
-      <div class="sa-cols"><div class="sa-board"><h3>Pedidos</h3><ul class="sa-rows" id="pp-orders"></ul></div><div class="sa-board"><h3>Inventario por talla</h3><ul class="sa-rows" id="pp-stock"></ul></div></div>
-    </Panel>
-    <footer class="sa-foot"><Logo brand={S} height={50} /><p>Cambios sin costo durante 30 días · Bogotá, Colombia</p></footer>
+  <script is:inline>
+    // Before the first paint: hide the sample content if this visitor has their own version.
+    try {
+      if (new URLSearchParams(location.search).has('borrador')) document.documentElement.classList.add('is-draft', 'is-redrawing');
+      else if (localStorage.getItem('sd-muestra:pompon:versiones')?.includes('"at"') || new URLSearchParams(location.search).has('pagina')) document.documentElement.classList.add('is-redrawing');
+    } catch {}
+  </script>
+  <div class="sa pp" id="pp" data-base={base} style={lookStyle(content)}>
+    <p class="pp-strip" id="pp-strip">{content.look.strip}</p>
+    <header class="pp-head sa-wrap"><a href="?" data-page={HOME} aria-label="Pompón, inicio" id="pp-logo"><Logo brand={S} height={58} /></a><nav aria-label="Páginas" id="pp-nav" set:html={navHtml(view)} /><button class="pp-cart" type="button" data-cart-open>Carrito <span data-cart-count>0</span></button></header>
+    <main id="inicio" set:html={mainHtml(view)} />
+    <section class="sa-panel pp-business" aria-labelledby="negocio-t"><div class="sa-panel-in"><div class="sa-panel-head"><div><p class="sa-tag">Así lo ve el negocio</p><h2 id="negocio-t">Esta tienda la maneja su dueño</h2><p>Entra al panel, cambia un precio, sube una foto o crea un banner. Publica y vuelve aquí para verlo.</p></div><a class="pp-panel-link" href={`${base}muestras/pompon/panel/`}>Abrir el panel</a></div>
+      <p class="sa-panel-note">Panel y base de datos de ejemplo: todo se guarda solo en este navegador y no se envía a nadie.</p></div></section>
+    <footer class="sa-foot"><span id="pp-foot-logo"><Logo brand={S} height={50} /></span><p id="pp-footer">{content.look.footer}</p></footer>
     <dialog class="sa-dialog sa-drawer" id="pp-cart" aria-labelledby="pp-cart-t"><div class="sa-dialog-head"><h2 id="pp-cart-t">Tu carrito</h2><button class="sa-x" type="button" data-close aria-label="Cerrar carrito">✕</button></div>
       <ul class="sa-lines" id="pp-lines"></ul>
       <form class="pp-coupon" id="pp-coupon" novalidate><label>Cupón<input name="coupon" maxlength="20" autocomplete="off" /></label><button class="sa-line-btn" type="submit">Aplicar</button></form><p id="pp-coupon-msg" role="status"></p>
@@ -45,27 +34,40 @@ const S = 'pompon', base = import.meta.env.BASE_URL;
         <label>Nombre<input name="name" maxlength="60" autocomplete="off" /></label><div class="sa-two"><label>Ciudad<input name="city" maxlength="40" autocomplete="off" /></label><label>Dirección<input name="address" maxlength="80" autocomplete="off" /></label></div>
         <fieldset><legend><b>Forma de pago</b></legend>{['Tarjeta (simulada)', 'Transferencia', 'Contra entrega'].map((m, i) => <label class="sa-check"><input type="radio" name="method" value={m} checked={i === 0} />{m}</label>)}</fieldset>
         <dl class="sa-sum" id="pp-pay-sum"></dl><p class="sa-error" data-error role="alert" hidden></p><button class="sa-btn" type="submit">Pagar (simulado)</button></form>
-      <div class="sa-form" id="pp-done" hidden><p class="pp-done-n" id="pp-done-n"></p><p>Tu pedido ya está en la base de datos de ejemplo y el inventario se actualizó. No se hizo ningún cobro.</p><a class="sa-btn" href="#panel" data-close>Ver el pedido en el panel</a><button class="sa-line-btn" type="button" data-close>Seguir comprando</button></div></dialog>
+      <div class="sa-form" id="pp-done" hidden><p class="pp-done-n" id="pp-done-n"></p><p>Tu pedido ya está en la base de datos de ejemplo y el inventario se actualizó. No se hizo ningún cobro.</p><a class="sa-btn" href={`${base}muestras/pompon/panel/#pedidos`}>Ver el pedido en el panel</a><button class="sa-line-btn" type="button" data-close>Seguir comprando</button></div></dialog>
     <div id="demo-notice" class="sa-toast" role="status" aria-live="polite"></div>
   </div>
 </SampleLayout>
 <script>import '../../scripts/sample-pompon';</script>
 <style is:global>
-  .pp{--bg:#FFF8EC;--card:#fff;--ink:#3f2d78;--muted:#66578f;--line:#e8dcf0;--accent:#4E3A8E;--on-accent:#fff;--soft:#FFE9F0;--title:"Baloo 2",sans-serif;--tw:800;--body:Quicksand,sans-serif;--radius:26px;--panel:#4E3A8E;font-weight:500}
-  .pp-strip{background:#FFE066;text-align:center;padding:9px 16px;font-size:.92rem}
-  .pp-head{display:flex;align-items:center;gap:26px;padding:16px 0}.pp-head nav{display:flex;gap:24px;margin-left:auto;font-weight:700}.pp-head nav a{text-decoration:none;padding:10px 0}.pp-head nav a:hover{text-decoration:underline;text-decoration-thickness:3px;text-underline-offset:6px}
-  .pp-cart{border:0;background:#FF8FB1;color:#331f6b!important;border-radius:40px;min-height:48px;padding:8px 10px 8px 20px;font-weight:700;display:flex;gap:10px;align-items:center}.pp-cart span{background:#fff;border-radius:30px;min-width:32px;text-align:center;padding:3px 8px}
-  .pp-hero{position:relative;overflow:hidden;background:#fdf6ea}.pp .pp-hero-img{height:min(78vh,720px);object-fit:cover;object-position:right center}
-  .pp-hero-copy{position:absolute;inset:0;display:grid;align-content:center;justify-items:start;gap:20px}.pp-hero h1{font-size:clamp(3.2rem,8vw,7.2rem);line-height:.86;max-width:4.7em;letter-spacing:-.02em}.pp-hero p{font-size:1.2rem;max-width:26em}
-  .pp-shop{padding:70px 0 90px}.pp-shop-head{display:flex;flex-wrap:wrap;gap:16px;justify-content:space-between;align-items:center;margin-bottom:18px}.pp h2{font-size:clamp(2.2rem,5vw,3.4rem)}.pp dialog h2{font-size:1.8rem}.pp-search{width:min(320px,100%)}
+  .pp{--card:#fff;--line:#e8dcf0;--soft:#FFE9F0;--title:"Baloo 2",sans-serif;--tw:800;--body:Quicksand,sans-serif;--panel:#4E3A8E;font-weight:500}
+  .pp-strip{background:var(--strip);color:#2b1d5c;text-align:center;padding:9px 16px;font-size:.92rem}
+  .pp-head{display:flex;align-items:center;gap:26px;padding:16px 0}.pp-head nav{display:flex;flex-wrap:wrap;gap:0 24px;margin-left:auto;font-weight:700}.pp-head nav a{text-decoration:none;padding:10px 0}.pp-head nav a:is(:hover,[aria-current]){text-decoration:underline;text-decoration-thickness:3px;text-underline-offset:6px}
+  .pp-cart{border:0;background:var(--cart);color:#21143f!important;border-radius:40px;min-height:48px;padding:8px 10px 8px 20px;font-weight:700;display:flex;gap:10px;align-items:center}.pp-cart span{background:#fff;color:#21143f;border-radius:30px;min-width:32px;text-align:center;padding:3px 8px}
+  .is-redrawing :is(.pp-strip,.pp-head,.pp main,.pp .sa-foot){visibility:hidden}
+  .is-draft :is(.sd-bar,.sd-foot,.sd-skip,.pp-business){display:none!important}
+  .pp-head img{max-width:min(240px,46vw);width:auto;object-fit:contain}
+  .pp-nophoto{display:block;background:repeating-linear-gradient(45deg,#0000 0 12px,#8882 12px 24px),#eee7f2;aspect-ratio:1}
+  .pp-hero{position:relative;overflow:hidden;background:var(--tint);color:var(--tint-ink)}
+  .pp-hero-img{display:block;width:100%;height:min(78vh,720px);object-fit:cover;object-position:right center;aspect-ratio:auto}
+  .pp-hero.is-full::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,var(--tint),color-mix(in srgb,var(--tint) 70%,#0000) 34%,#0000 60%)}
+  .pp-hero-copy{position:absolute;z-index:1;inset:0;display:grid;align-content:center;justify-items:start;gap:20px}.pp-hero :is(h1,h2){font-size:clamp(3.2rem,8vw,7.2rem);line-height:.9;max-width:min(5em,54vw);letter-spacing:-.02em;text-wrap:balance}.pp-hero p{font-size:1.2rem;max-width:min(26em,44vw)}
+  .pp-hero.is-split .pp-hero-img{width:50%;margin-left:auto;object-position:center}.pp-hero.is-split :is(h1,h2){max-width:min(6em,43vw);font-size:clamp(3rem,6.6vw,6rem)}.pp-hero.is-split p{max-width:min(26em,38vw)}
+  .pp-dots{position:absolute;z-index:2;left:0;right:0;bottom:12px;display:flex;justify-content:center;gap:2px}.pp-dots button{width:44px;height:44px;border:0;background:none;display:grid;place-items:center}.pp-dots span{width:14px;height:14px;border-radius:20px;border:2px solid var(--tint-ink);background:#fff9}.pp-dots [aria-pressed=true] span{width:30px;background:var(--tint-ink)}
+  .pp-tint{background:var(--tint);color:var(--tint-ink);padding:68px 0;--focus:var(--tint-ink)}.pp-copy{display:grid;gap:16px;align-content:center;justify-items:start;min-width:0;overflow-wrap:break-word}.pp-copy p{font-size:1.1rem;max-width:60ch}
+  .pp-duo{display:grid;grid-template-columns:1fr 1fr;gap:56px;align-items:center}.pp-duo.is-right .pp-photo{order:2}
+  .pp-faq{display:grid;grid-template-columns:1fr 1.4fr;gap:48px;align-items:start}.pp-faq details{border-bottom:1.5px solid color-mix(in srgb,var(--tint-ink) 25%,#0000);padding:6px 0}.pp-faq summary{cursor:pointer;font-weight:700;font-size:1.1rem;padding:14px 0;overflow-wrap:break-word}.pp-faq details p{padding:0 0 14px;overflow-wrap:break-word}
+  .is-draft .pp{min-height:100vh}
+  .pp-blank{padding:80px 0}
+  .pp-panel-link{display:inline-flex;align-items:center;min-height:52px;padding:12px 26px;border-radius:40px;background:#FFE066;color:#2b1d5c!important;font-weight:700;text-decoration:none}.pp-panel-link:hover{filter:brightness(1.06)}
+  .pp-shop{padding:70px 0 90px}.pp-shop-head{display:flex;flex-wrap:wrap;gap:16px;justify-content:space-between;align-items:center;margin-bottom:18px}:is(.pp-shop,.pp-tint) h1,.pp h2{font-size:clamp(2.2rem,5vw,3.4rem)}.pp dialog h2{font-size:1.8rem}.pp-search{width:min(320px,100%)}
   .pp-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
   .pp-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:30px 20px;margin-top:28px}
-  .pp-card{display:flex;flex-direction:column;gap:8px;min-width:0}.pp-card img{border-radius:26px}.pp-card h3{font-size:1.35rem;margin-top:4px}.pp-card .sa-muted{font-size:.92rem}.pp-price{font-weight:700;font-size:1.15rem}
+  .pp-card{display:flex;flex-direction:column;gap:8px;min-width:0}.pp-photo{display:block;width:100%;height:auto;aspect-ratio:1;object-fit:cover;border-radius:var(--radius)}.pp-card{position:relative}.pp-off{position:absolute;top:12px;left:12px;padding:4px 12px;border-radius:30px;background:#a01a4d;color:#fff;font-size:.82rem;font-weight:700}.pp-price s{font-weight:500;color:var(--muted);font-size:.95rem}.pp-card h3{font-size:1.35rem;margin-top:4px;overflow-wrap:anywhere}.pp-card .sa-muted{font-size:.92rem}.pp-price{font-weight:700;font-size:1.15rem}
   .pp-sizes{display:flex;flex-wrap:wrap;gap:6px}.pp-sizes button{min-width:46px;min-height:44px;border:1.5px solid var(--line);border-radius:14px;background:#fff;font-size:.88rem;font-weight:700;padding:4px 10px}.pp-sizes button[aria-pressed=true]{background:#5BB8EC;border-color:#5BB8EC;color:#1d1147}.pp-sizes button:disabled{text-decoration:line-through;opacity:.55}
   .pp-left{min-height:1.5em;font-size:.86rem;font-weight:700;color:#a01a4d}.pp-card .sa-btn{margin-top:auto}
-  .pp-sizes-guide{background:#cdeafb;padding:64px 0}.pp-guide{display:grid;grid-template-columns:1fr 1.3fr auto;gap:40px;align-items:center}.pp-guide div{display:grid;gap:14px}.pp-guide table{border-collapse:collapse;width:100%;background:#fff;border-radius:22px;overflow:hidden}.pp-guide :is(th,td){text-align:left;padding:10px 18px;border-bottom:1px solid #dcecf5}.pp-mascot{width:min(230px,50vw);height:auto}
+  .pp-guide{display:grid;grid-template-columns:1fr 1.5fr;gap:48px;align-items:center}.pp-guide table{border-collapse:collapse;width:100%;background:#fff;color:#33246b;border-radius:min(var(--radius),22px);overflow:hidden;overflow-wrap:anywhere}.pp-guide :is(th,td){text-align:left;padding:10px 18px;border-bottom:1px solid #dcecf5}
   .pp-coupon{display:grid;grid-template-columns:1fr auto;gap:10px;align-items:end;margin-top:14px}.pp-done-n{font:800 2rem/1.1 var(--title)}
-  .pp-units{display:flex;flex-wrap:wrap;gap:10px}.pp .pp-units label{width:62px;font-size:.78rem;gap:2px}.pp .pp-units input{padding:6px 8px;min-height:44px}
-  @media(max-width:1000px){.pp-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.pp-guide{grid-template-columns:1fr}.pp-mascot{display:none}}
-  @media(max-width:700px){.pp-head{flex-wrap:wrap;gap:6px 20px}.pp-head nav{order:3;width:100%;margin:0;justify-content:space-between;gap:12px;font-size:.92rem}.pp-cart{margin-left:auto}.pp-head img{height:42px;width:auto}.pp .pp-units{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;width:100%}.pp .pp-units label{width:auto}.pp .pp-hero-img{height:300px;object-position:94% center}.pp-hero-copy{position:static;padding:30px 0 36px}.pp-hero h1{font-size:clamp(2.6rem,14vw,4rem);max-width:none}.pp-card{font-size:.94rem}.pp-grid{gap:28px 14px}}
+  @media(max-width:1000px){.pp-grid{grid-template-columns:repeat(2,minmax(0,1fr))}:is(.pp-guide,.pp-faq,.pp-duo){grid-template-columns:1fr;gap:28px}.pp-duo.is-right .pp-photo{order:0}}
+  @media(max-width:700px){.pp-head{flex-wrap:wrap;gap:6px 20px}.pp-head nav{order:3;width:100%;margin:0;justify-content:space-between;gap:12px;font-size:.92rem}.pp-cart{margin-left:auto}.pp-head img{height:42px;width:auto}.pp-hero .pp-hero-img,.pp-hero.is-split .pp-hero-img{width:100%;height:300px}.pp-hero.is-full .pp-hero-img{object-position:94% center}.pp-hero.is-full::after{display:none}.pp-hero-copy{position:static;padding:30px 0 60px}.pp-hero :is(h1,h2),.pp-hero.is-split :is(h1,h2){font-size:clamp(2.6rem,14vw,4rem);max-width:none}.pp-hero p,.pp-hero.is-split p{max-width:none}.pp-tint{padding:46px 0}.pp-card{font-size:.94rem}.pp-grid{gap:28px 14px}}
 </style>

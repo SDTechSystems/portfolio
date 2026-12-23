@@ -16,7 +16,7 @@ const H = heading;
   <a class="site-visual" href={href} aria-label={`${es ? 'Abrir la página de ejemplo' : 'Open the sample website'} ${s.name}`} style={`--c1:${s.colors[0]};--c2:${s.colors[1]}`}>
     <span class="site-visual-top"><span>{String(index + 1).padStart(2, '0')} / {kind}</span><span>{es ? '↗ VER PÁGINA' : '↗ OPEN SITE'}</span></span>
     <span class="site-frame">
-      <span class="site-frame-bar" aria-hidden="true"><i></i><i></i><i></i><span>{s.slug}.com</span></span>
+      <span class="site-frame-bar" aria-hidden="true"><i></i><i></i><i></i><span>{s.address ?? `${s.slug}.com`}</span></span>
       {hasCover
         ? <Screenshot file={s.cover} sizes="(max-width: 600px) 88vw, (max-width: 850px) 44vw, 30vw" alt="" width="1440" height="900" loading={eager ? 'eager' : 'lazy'} decoding="async" />
         : <span class="site-frame-blank" aria-hidden="true"><b>{s.name}</b></span>}

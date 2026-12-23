@@ -8,11 +8,13 @@ export type SampleSite = {
   features: Record<Locale, string[]>; colors: string[];
   // Link relative to the site root ({lang} is replaced with the visitor's language).
   href: string; cover: string;
+  /** Address shown on the card, when it is not <slug>.com. */
+  address?: string;
 };
 export const siteKinds: { id: SiteKind; label: T; one: T }[] = [
   { id: 'landing', label: { es: 'Landing pages', en: 'Landing pages' }, one: { es: 'Landing page', en: 'Landing page' } },
   { id: 'store', label: { es: 'Tiendas online', en: 'Online stores' }, one: { es: 'Tienda online', en: 'Online store' } },
-  { id: 'system', label: { es: 'Reservas y catálogos', en: 'Bookings and catalogs' }, one: { es: 'Página con sistema', en: 'Website with a system' } },
+  { id: 'system', label: { es: 'Reservas y paneles', en: 'Bookings and panels' }, one: { es: 'Página con sistema', en: 'Website with a system' } },
   { id: 'custom', label: { es: 'Sitios a medida', en: 'Custom websites' }, one: { es: 'Página a medida', en: 'Custom website' } },
 ];
 const sample = (slug: string) => ({ href: `muestras/${slug}/`, cover: `muestras/${slug}/portada.webp` });
@@ -21,9 +23,17 @@ export const sites: SampleSite[] = [
     slug: 'pompon', brand: 'pompon', name: 'Pompón', kind: 'store', ...sample('pompon'),
     style: { es: 'Tierna', en: 'Sweet' }, sector: { es: 'Ropa infantil', en: 'Kids’ clothing' },
     title: { es: 'La tienda y el inventario, conectados.', en: 'Store and stock, connected.' },
-    summary: { es: 'Tienda con tallas, existencias, cupón y pago simulado. Al comprar, el pedido entra al panel del negocio y el inventario baja solo.', en: 'Store with sizes, stock, a coupon and simulated payment. Each purchase enters the business panel and lowers the stock.' },
+    summary: { es: 'Tienda con tallas, existencias, ofertas, cupón y pago simulado. Al comprar, el pedido entra al panel del negocio y el inventario baja solo.', en: 'Store with sizes, stock, sales, a coupon and simulated payment. Each purchase enters the business panel and lowers the stock.' },
     features: { es: ['Existencias por talla', 'Cupón y envío gratis desde un monto', 'Pago simulado con número de pedido', 'Panel de pedidos e inventario'], en: ['Stock per size', 'Coupon and free shipping over an amount', 'Simulated payment with an order number', 'Orders and stock panel'] },
     colors: ['#FF8FB1', '#5BB8EC', '#FFE066', '#4E3A8E'],
+  },
+  {
+    slug: 'pompon-panel', brand: 'pompon', name: 'Panel de tienda', kind: 'system', href: 'muestras/pompon/panel/', cover: 'muestras/pompon/portada-panel.webp', address: 'pompon.com/panel',
+    style: { es: 'A medida', en: 'Custom-built' }, sector: { es: 'Administración de tienda', en: 'Store management' },
+    title: { es: 'Tu tienda, en tus manos.', en: 'Your store, in your hands.' },
+    summary: { es: 'Panel para que el dueño maneje su tienda sin depender de nadie: productos, banners y páginas con vista previa al instante, borrador y publicación.', en: 'A panel for owners to run their store on their own: products, banners and pages with an instant preview, drafts and publishing.' },
+    features: { es: ['Crear y editar productos con foto propia', 'Banners con fechas de inicio y fin', 'Páginas por bloques', 'Borrador, publicar y deshacer'], en: ['Create and edit products with your own photos', 'Banners with start and end dates', 'Pages made of blocks', 'Draft, publish and undo'] },
+    colors: ['#33246B', '#FF8FB1', '#FFE066', '#F6F3FB'],
   },
   {
     slug: 'villa-serena', brand: 'villa-serena', name: 'Villa Serena', kind: 'system', ...sample('villa-serena'),
