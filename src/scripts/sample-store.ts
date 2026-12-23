@@ -1,7 +1,7 @@
 // Cart, filters and search shared by the sample online stores (/muestras/). Everything stays in
 // memory: nothing is stored or sent. The checkout shows the WhatsApp message the store would receive.
 type Line = { key: string; id: string; name: string; variant: string; price: number; img: string; qty: number };
-type Options = { greeting: string; freeShipping?: number; shipping?: number; gift?: number; lineLabel?: (l: Line) => string };
+type Options = { greeting: string; freeShipping?: number; shipping?: number; gift?: number; closing?: () => string[]; lineLabel?: (l: Line) => string };
 const cop = (n: number) => '$' + n.toLocaleString('es-CO');
 const esc = (s: string) => s.replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]!);
 
@@ -70,7 +70,7 @@ export function createStore(o: Options) {
   drawer.querySelector('[data-checkout]')!.addEventListener('click', () => {
     const t = totals();
     const label = o.lineLabel ?? ((l: Line) => `${l.qty} × ${l.name}${l.variant ? ` (${l.variant})` : ''} — ${cop(l.price * l.qty)}`);
-    const text = [o.greeting, '', ...lines.map(label), '', `Subtotal: ${cop(t.subtotal)}`, ...(o.shipping !== undefined ? [`Envío: ${t.ship ? cop(t.ship) : 'gratis'}`] : []), ...(t.wrap ? [`Empaque de regalo: ${cop(t.wrap)}`] : []), `Total: ${cop(t.total)}`, '', 'Nombre:', 'Dirección de entrega:'].join('\n');
+    const text = [o.greeting, '', ...lines.map(label), '', `Subtotal: ${cop(t.subtotal)}`, ...(o.shipping !== undefined ? [`Envío: ${t.ship ? cop(t.ship) : 'gratis'}`] : []), ...(t.wrap ? [`Empaque de regalo: ${cop(t.wrap)}`] : []), `Total: ${cop(t.total)}`, '', ...(o.closing?.() ?? ['Nombre:', 'Dirección de entrega:'])].join('\n');
     drawer.close();
     (window as any).sdOrder(text);
   });

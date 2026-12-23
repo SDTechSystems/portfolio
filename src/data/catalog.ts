@@ -2,17 +2,24 @@ export type Locale = 'es' | 'en';
 // Edit these entries to add, rename, reorder or hide categories.
 // Products may belong to several categories; an empty category has a contact message.
 export const categories = [
-  { id: 'erp', label: { es: 'Software ERP', en: 'ERP software' }, visible: true },
-  { id: 'pos', label: { es: 'Punto de venta', en: 'Point of sale' }, visible: true },
-  { id: 'custom', label: { es: 'Software a medida', en: 'Custom software' }, visible: true },
-  { id: 'akashic', label: { es: 'Akashic Vault', en: 'Akashic Vault' }, visible: true },
+  { id: 'services', label: { es: 'Citas y servicios', en: 'Appointments and services' }, visible: true },
+  { id: 'sales', label: { es: 'Ventas y caja', en: 'Sales and checkout' }, visible: true },
+  { id: 'business', label: { es: 'Administración', en: 'Administration' }, visible: true },
+  { id: 'personal', label: { es: 'Uso personal', en: 'Personal use' }, visible: true },
+  { id: 'platforms', label: { es: 'IA y plataformas', en: 'AI and platforms' }, visible: true },
 ];
+// The order here is the order of the cards on the home page.
 export const assignments: Record<string, string[]> = {
-  'akashic-vault': ['akashic'],
-  openmultipos: ['erp', 'pos', 'custom'],
-  'easy-drink': ['pos'],
-  'akashic-tv': ['custom'],
-  tasktone: ['custom'],
+  agenda: ['services'],
+  restaurante: ['sales'],
+  cotizaciones: ['services', 'business'],
+  ordenes: ['services', 'business'],
+  'easy-drink': ['sales'],
+  openmultipos: ['sales', 'business'],
+  finanzas: ['personal'],
+  'akashic-vault': ['personal', 'platforms'],
+  tasktone: ['services', 'platforms'],
+  'akashic-tv': ['platforms'],
 };
 // The home "Software" section lists these; websites (the wedding invitation included) live in /paginas/.
 export const softwareProjectIds = Object.keys(assignments);
@@ -55,15 +62,9 @@ export const waMessages = {
     : `Hi Juan, I was trying the ${name} demo in your portfolio and would like to know more.`,
 };
 
-// "Act. nov 2026" from an ISO date or a bare year.
-export const formatUpdated = (value:string,locale:Locale) => {
-  if(/^\d{4}$/.test(value)) return value;
-  const date=new Date(`${value}T12:00:00`);
-  return new Intl.DateTimeFormat(locale==='es'?'es-CO':'en-US',{day:'numeric',month:'short',year:'numeric'}).format(date).replace('.','');
-};
-
 // Routes to full, anonymous product showcases (relative to each language root).
 export const demoKinds = {
+  agenda: 'example', restaurante: 'example', cotizaciones: 'example', ordenes: 'example', finanzas: 'example',
   'akashic-vault': 'reconstructed', openmultipos: 'adapted', 'easy-drink': 'reconstructed',
   'akashic-tv': 'reconstructed', tasktone: 'concept', invitacion: 'adapted',
 } as const;

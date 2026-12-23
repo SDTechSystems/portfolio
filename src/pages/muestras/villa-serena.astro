@@ -1,0 +1,63 @@
+---
+import SampleLayout from '../../components/samples/SampleLayout.astro';
+import Photo from '../../components/samples/Photo.astro';
+import Logo from '../../components/samples/Logo.astro';
+import Panel from '../../components/samples/Panel.astro';
+import '../../styles/sample-app.css';
+import { cities, photos, types } from '../../data/samples/villa-serena';
+const S = 'villa-serena';
+---
+<SampleLayout slug={S} title="Villa Serena — Inmobiliaria" description="Casas, apartamentos y fincas en venta y arriendo, con buscador por ciudad, precio y habitaciones." theme="#2F3E4E"
+  fonts={[{ family: 'Tenor Sans', file: 'tenor-sans-latin-400-normal.woff2', weight: 400 }, { family: 'Montserrat', file: 'montserrat-latin-400-normal.woff2', weight: 400 }, { family: 'Montserrat', file: 'montserrat-latin-600-normal.woff2', weight: 700 }]}>
+  <div class="sa vs">
+    <header class="sa-wrap vs-head"><a href="#inicio" aria-label="Villa Serena, inicio"><Logo brand={S} height={44} /></a><nav aria-label="Secciones"><a href="#inmuebles">Inmuebles</a><a href="#asesoria">Asesoría</a><a href="#panel">Panel</a></nav></header>
+    <main id="inicio">
+      <section class="vs-hero"><Photo site={S} slot="hero" ratio="16/9" eager alt="Casa de líneas limpias con piscina al atardecer" class="vs-hero-img" sizes="100vw" /><div class="vs-hero-copy"><h1>Vivir en otro nivel</h1></div></section>
+      <form class="vs-search" id="vs-search" aria-label="Buscar inmuebles">
+        <label>Quiero<select name="deal"><option value="">Comprar o arrendar</option><option value="Venta">Comprar</option><option value="Arriendo">Arrendar</option></select></label>
+        <label>Ciudad<select name="city"><option value="">Todas</option>{cities.map(c => <option>{c}</option>)}</select></label>
+        <label>Tipo<select name="type"><option value="">Todos</option>{types.map(c => <option>{c}</option>)}</select></label>
+        <label>Habitaciones<select name="rooms"><option value="0">Cualquiera</option>{[1, 2, 3, 4].map(n => <option value={n}>{n} o más</option>)}</select></label>
+        <label>Precio máximo<input name="max" inputmode="numeric" placeholder="Sin límite" maxlength="16" autocomplete="off" /></label>
+      </form>
+      <section class="sa-wrap vs-list" id="inmuebles" aria-labelledby="inm-t">
+        <div class="vs-list-head"><h2 id="inm-t">Inmuebles disponibles</h2><p id="vs-count" role="status"></p>
+          <label class="sa-check"><input type="checkbox" id="vs-favs" />Solo mis favoritos</label>
+          <label class="vs-sort">Ordenar<select id="vs-sort"><option value="new">Más recientes</option><option value="asc">Menor precio</option><option value="desc">Mayor precio</option><option value="m2">Mayor área</option></select></label></div>
+        <div class="vs-grid" id="vs-grid"></div>
+        <div class="sa-empty" id="vs-none" hidden><p>Ningún inmueble cumple con todo. Amplía el precio o cambia la ciudad.</p><button class="sa-line-btn" type="button" id="vs-clear">Quitar filtros</button></div>
+      </section>
+      <section class="vs-help" id="asesoria"><div class="sa-wrap"><Photo site={S} slot="cocina" ratio="4/3" alt="Cocina amplia con isla de piedra" sizes="(max-width: 860px) 100vw, 50vw" /><div><h2>Visitas sin afán</h2><p>Te acompañamos a conocer máximo tres inmuebles por jornada, con los documentos revisados antes de salir de casa.</p><button class="sa-btn" type="button" data-order={'Hola Villa Serena, quiero que me ayuden a buscar inmueble.\n\nCiudad:\nPresupuesto:\nHabitaciones:'}>Pedir asesoría</button></div></div></section>
+    </main>
+    <Panel title="El equipo publica sin tocar código" intro="Agrega un inmueble o pausa uno que ya se vendió: el catálogo y el buscador se actualizan al momento.">
+      <div class="sa-cols"><div class="sa-board"><h3>Publicaciones</h3><ul class="sa-rows" id="vs-rows"></ul></div>
+        <form class="sa-board sa-form" id="vs-form" novalidate><h3>Nuevo inmueble</h3>
+          <label>Título<input name="title" maxlength="60" autocomplete="off" /></label>
+          <div class="sa-two"><label>Negocio<select name="deal"><option>Venta</option><option>Arriendo</option></select></label><label>Tipo<select name="type">{types.map(t => <option>{t}</option>)}</select></label></div>
+          <div class="sa-two"><label>Ciudad<select name="city">{cities.map(t => <option>{t}</option>)}</select></label><label>Barrio o sector<input name="area" maxlength="40" autocomplete="off" /></label></div>
+          <label>Precio en pesos<input name="price" inputmode="numeric" maxlength="16" autocomplete="off" /></label>
+          <div class="sa-two vs-nums"><label>Habitaciones<input name="rooms" type="number" min="0" max="20" value="2" /></label><label>Baños<input name="baths" type="number" min="0" max="20" value="2" /></label><label>Área m²<input name="m2" type="number" min="1" max="999999" value="80" /></label><label>Parqueos<input name="parking" type="number" min="0" max="20" value="1" /></label></div>
+          <label>Foto<select name="photo">{Object.entries(photos).map(([v, t]) => <option value={v}>{t}</option>)}</select></label>
+          <label>Descripción<textarea name="text" rows="3" maxlength="300"></textarea></label>
+          <p class="sa-error" data-error role="alert" hidden></p><button class="sa-btn" type="submit">Publicar inmueble</button></form></div>
+    </Panel>
+    <footer class="sa-foot"><Logo brand={S} height={46} /><p>Atención con cita previa · Bogotá, Medellín y la costa</p></footer>
+    <dialog class="sa-dialog vs-sheet" id="vs-sheet" aria-labelledby="vs-sheet-t"><div class="sa-dialog-head"><h2 id="vs-sheet-t"></h2><button class="sa-x" type="button" data-close aria-label="Cerrar ficha">✕</button></div><div id="vs-sheet-body"></div></dialog>
+    <div id="demo-notice" class="sa-toast" role="status" aria-live="polite"></div>
+  </div>
+</SampleLayout>
+<script>import '../../scripts/sample-villa';</script>
+<style is:global>
+  .vs{--bg:#FAF8F4;--card:#fff;--ink:#2F3E4E;--muted:#596572;--line:#d8d0c3;--accent:#7a5d36;--on-accent:#fff;--soft:#E9E2D6;--title:"Tenor Sans",sans-serif;--body:Montserrat,sans-serif;--radius:4px;--panel:#2F3E4E;font-size:15px}
+  .vs-head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px 30px;padding:20px 0}.vs-head nav{display:flex;gap:30px}.vs-head nav a{text-decoration:none;padding:12px 0}.vs-head nav a:hover{box-shadow:inset 0 -1px var(--ink)}
+  .vs-hero{position:relative}.vs .vs-hero-img{height:min(74vh,700px);object-fit:cover}.vs-hero::after{content:"";position:absolute;inset:0;background:linear-gradient(#1c274000 30%,#141d28c9)}.vs-hero-copy{position:absolute;z-index:1;left:0;right:0;bottom:110px;width:min(1200px,100% - 40px);margin:auto;color:#fff}.vs-hero h1{font-size:clamp(3rem,8vw,7rem);line-height:1}
+  .vs-search{position:relative;z-index:2;width:min(1200px,100% - 40px);margin:-56px auto 0;background:var(--card);display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:14px;padding:24px;box-shadow:0 20px 60px #2f3e4e26}
+  .vs-list{padding:76px 0 90px}.vs h2{font-size:clamp(2rem,4vw,3rem)}.vs dialog h2{font-size:1.9rem}.vs-list-head{display:flex;flex-wrap:wrap;align-items:center;gap:10px 28px;margin-bottom:30px}.vs-list-head p{margin-right:auto;color:var(--muted)}.vs .vs-sort{display:flex;align-items:center;gap:10px}.vs-sort select{width:auto!important}
+  .vs-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:44px 28px}.vs-card{position:relative;display:grid;gap:8px;align-content:start;min-width:0;overflow-wrap:anywhere}.vs-open{border:0;padding:0;background:var(--soft);overflow:hidden;display:block}.vs-open img{width:100%;height:auto;aspect-ratio:4/3;object-fit:cover;display:block;transition:transform .7s}.vs-open:hover img{transform:scale(1.04)}.vs-card h3{font-size:1.5rem;margin-top:6px}.vs-price{font-weight:700;font-size:1.08rem}.vs-facts{display:flex;flex-wrap:wrap;gap:4px 16px;color:var(--muted)}
+  .vs-fav{position:absolute;top:12px;right:12px;width:46px;height:46px;border:0;border-radius:50%;background:#fff;font-size:1.3rem!important;line-height:1}.vs-fav[aria-pressed=true]{background:#2F3E4E;color:#fff!important}
+  .vs-shots{align-items:stretch}.vs-help{background:var(--soft)}.vs-help>div{display:grid;grid-template-columns:1fr 1fr;gap:60px;align-items:center;padding:70px 0}.vs-help>div>div{display:grid;gap:20px;justify-items:start}
+  .vs-sheet{width:min(920px,calc(100vw - 24px))}.vs-shots{display:grid;grid-template-columns:2fr 1fr;grid-template-rows:1fr 1fr;gap:8px;margin-bottom:20px}.vs-shots img{width:100%;height:100%;object-fit:cover;aspect-ratio:4/3}.vs-shots img:first-child{grid-row:span 2}.vs-sheet dl{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:14px;margin:20px 0!important;padding:18px 0;border-block:1px solid var(--line)}.vs-sheet dt{color:var(--muted);font-size:.85rem}.vs-sheet dd{font-size:1.15rem;font-weight:700}.vs-sheet .sa-btn{margin-top:20px}.vs-sheet p{overflow-wrap:anywhere}
+  .vs-nums{grid-template-columns:repeat(auto-fit,minmax(min(105px,100%),1fr))}.vs-thumb{width:64px;height:52px;object-fit:cover}
+  @media(max-width:1000px){.vs-search{grid-template-columns:repeat(2,minmax(0,1fr))}.vs-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+  @media(max-width:700px){.vs-grid,.vs-help>div{grid-template-columns:1fr;gap:34px}.vs .vs-hero-img{height:400px}.vs-search{margin-top:-40px;padding:18px}.vs-search label:last-child{grid-column:1/-1}.vs-hero-copy{bottom:70px}.vs-head nav{gap:22px}}
+</style>

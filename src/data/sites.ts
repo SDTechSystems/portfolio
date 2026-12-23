@@ -1,7 +1,7 @@
 import type { Locale } from './catalog';
 // Sample websites shown in /paginas/. Landings and stores are fictional businesses built on the
 // sample brands of /marcas/ (same logo, palette and typefaces); their pages live in src/pages/muestras/.
-export type SiteKind = 'landing' | 'store' | 'custom';
+export type SiteKind = 'landing' | 'store' | 'system' | 'custom';
 type T = Record<Locale, string>;
 export type SampleSite = {
   slug: string; brand?: string; name: string; kind: SiteKind; style: T; sector: T; title: T; summary: T;
@@ -12,10 +12,51 @@ export type SampleSite = {
 export const siteKinds: { id: SiteKind; label: T; one: T }[] = [
   { id: 'landing', label: { es: 'Landing pages', en: 'Landing pages' }, one: { es: 'Landing page', en: 'Landing page' } },
   { id: 'store', label: { es: 'Tiendas online', en: 'Online stores' }, one: { es: 'Tienda online', en: 'Online store' } },
+  { id: 'system', label: { es: 'Reservas y catálogos', en: 'Bookings and catalogs' }, one: { es: 'Página con sistema', en: 'Website with a system' } },
   { id: 'custom', label: { es: 'Sitios a medida', en: 'Custom websites' }, one: { es: 'Página a medida', en: 'Custom website' } },
 ];
 const sample = (slug: string) => ({ href: `muestras/${slug}/`, cover: `muestras/${slug}/portada.webp` });
 export const sites: SampleSite[] = [
+  {
+    slug: 'pompon', brand: 'pompon', name: 'Pompón', kind: 'store', ...sample('pompon'),
+    style: { es: 'Tierna', en: 'Sweet' }, sector: { es: 'Ropa infantil', en: 'Kids’ clothing' },
+    title: { es: 'La tienda y el inventario, conectados.', en: 'Store and stock, connected.' },
+    summary: { es: 'Tienda con tallas, existencias, cupón y pago simulado. Al comprar, el pedido entra al panel del negocio y el inventario baja solo.', en: 'Store with sizes, stock, a coupon and simulated payment. Each purchase enters the business panel and lowers the stock.' },
+    features: { es: ['Existencias por talla', 'Cupón y envío gratis desde un monto', 'Pago simulado con número de pedido', 'Panel de pedidos e inventario'], en: ['Stock per size', 'Coupon and free shipping over an amount', 'Simulated payment with an order number', 'Orders and stock panel'] },
+    colors: ['#FF8FB1', '#5BB8EC', '#FFE066', '#4E3A8E'],
+  },
+  {
+    slug: 'villa-serena', brand: 'villa-serena', name: 'Villa Serena', kind: 'system', ...sample('villa-serena'),
+    style: { es: 'Serena', en: 'Serene' }, sector: { es: 'Inmobiliaria', en: 'Real estate' },
+    title: { es: 'Encontrar casa sin perderse.', en: 'Finding a home without getting lost.' },
+    summary: { es: 'Catálogo de inmuebles con buscador por ciudad, precio y habitaciones, fichas completas y un panel para publicar o pausar propiedades.', en: 'Property catalog with search by city, price and bedrooms, full listings and a panel to publish or pause properties.' },
+    features: { es: ['Buscador con filtros combinados', 'Ficha con fotos y datos', 'Favoritos guardados', 'Panel para publicar inmuebles'], en: ['Search with combined filters', 'Listing with photos and facts', 'Saved favorites', 'Panel to publish properties'] },
+    colors: ['#E9E2D6', '#2F3E4E', '#86683F', '#FAF8F4'],
+  },
+  {
+    slug: 'hacienda-magnolia', brand: 'hacienda-magnolia', name: 'Hacienda Magnolia', kind: 'system', ...sample('hacienda-magnolia'),
+    style: { es: 'Clásica', en: 'Classic' }, sector: { es: 'Hotel campestre', en: 'Country hotel' },
+    title: { es: 'Reservas con calendario al día.', en: 'Bookings with a live calendar.' },
+    summary: { es: 'Página de hotel con calendario de disponibilidad por habitación, cálculo del total y un panel donde cada reserva bloquea sus noches.', en: 'Hotel website with an availability calendar per room, total price and a panel where every booking blocks its nights.' },
+    features: { es: ['Calendario con noches ocupadas', 'Total según fechas y huéspedes', 'Sin reservas cruzadas', 'Panel de reservas'], en: ['Calendar with taken nights', 'Total by dates and guests', 'No overlapping bookings', 'Bookings panel'] },
+    colors: ['#23392F', '#B48A4A', '#F2EBDF', '#D9B8B0'],
+  },
+  {
+    slug: 'fosforo', brand: 'fosforo', name: 'Fósforo', kind: 'store', ...sample('fosforo'),
+    style: { es: 'Traviesa', en: 'Mischievous' }, sector: { es: 'Pizzería', en: 'Pizzeria' },
+    title: { es: 'La carta en el celular, desde el QR.', en: 'The menu on the phone, from the QR.' },
+    summary: { es: 'Menú digital con código QR por mesa, creador de pizzas con precio al instante y carrito para pedir en la mesa o a domicilio.', en: 'Digital menu with a QR code per table, a pizza builder with instant pricing and a cart for table or delivery orders.' },
+    features: { es: ['Carta con código QR por mesa', 'Arma tu pizza con precio al instante', 'Tamaños y adiciones', 'Pedido en mesa o a domicilio'], en: ['Menu with a QR code per table', 'Build your pizza with instant pricing', 'Sizes and extras', 'Table or delivery orders'] },
+    colors: ['#4A203D', '#FFEDCA', '#DE452A', '#FFAA55'],
+  },
+  {
+    slug: 'castelar', brand: 'castelar', name: 'Castelar Abogados', kind: 'custom', ...sample('castelar'),
+    style: { es: 'Sobria', en: 'Professional' }, sector: { es: 'Firma de abogados', en: 'Law firm' },
+    title: { es: 'Autoridad que se entiende.', en: 'Authority in plain words.' },
+    summary: { es: 'Sitio corporativo con áreas de práctica, equipo, blog con buscador y solicitud de consulta guiada con número de seguimiento.', en: 'Corporate site with practice areas, team, a searchable blog and a guided consultation request with a tracking number.' },
+    features: { es: ['Áreas de práctica y equipo', 'Blog con buscador y temas', 'Solicitud de consulta en tres pasos', 'Bandeja de solicitudes'], en: ['Practice areas and team', 'Blog with search and topics', 'Three-step consultation request', 'Request inbox'] },
+    colors: ['#13233F', '#B39158', '#F3EFE6', '#5A6272'],
+  },
   {
     slug: 'brasa-brava', brand: 'brasa-brava', name: 'Brasa Brava', kind: 'landing', ...sample('brasa-brava'),
     style: { es: 'Llamativa', en: 'Bold' }, sector: { es: 'Hamburguesería', en: 'Burger joint' },
