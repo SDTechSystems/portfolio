@@ -67,14 +67,12 @@ El workflow `.github/workflows/` corre lo mismo antes de publicar en Pages.
 ## Decisiones del cliente
 
 - La colección de lujo va primero.
-- Las imágenes **no** se generan con IA por ahora. Se probó Gemini por API: el plan gratuito tiene cuota 0 para imágenes y el cliente decidió no activar facturación. Tampoco quiere usar ElevenLabs.
 - Los logos se hacen en vector, porque deben ser editables y escalables para entregarlos a un cliente.
 
 ## Próximos pasos sugeridos
 
-1. Generación de imágenes con IA: queda pendiente; el cliente buscará otra opción. Si se retoma, usarla solo para mockups (el logo real como referencia), nunca para los logos.
-2. Si se agregan marcas, revisar sus logos con la hoja de contactos (sin letras superpuestas) y renderizar sus mockups con `render.cjs <slug>`.
-3. Posibles mejoras de las escenas 3D: ropa colgada en gancho (hoy es plegada), van con más detalle de carrocería y fachadas con variantes de material (ladrillo, madera).
+1. Si se agregan marcas, revisar sus logos con la hoja de contactos (sin letras superpuestas) y renderizar sus mockups con `render.cjs <slug>`.
+2. Posibles mejoras de las escenas 3D: ropa colgada en gancho (hoy es plegada), van con más detalle de carrocería y fachadas con variantes de material (ladrillo, madera).
 
 ## Convenciones del repositorio
 
