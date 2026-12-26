@@ -96,7 +96,16 @@
     {"q": "que fechas tienen en marzo", "topic": "fechas"},
     {"q": "cual es la que tiene chimenea", "topic": "producto"},
     {"q": "si llego a las 10 pm hay alguien", "topic": "entrada"},
-    {"q": "venden quesos de la region", "topic": "no-se"}
+    {"q": "venden quesos de la region", "topic": "no-se"},
+    {"q": "cuanto vale la noche para dos", "topic": "habitaciones"},
+    {"q": "que tiene la cabaña", "topic": "producto"},
+    {"q": "esta libre el 15 de enero", "topic": "fechas"},
+    {"q": "incluye desayuno", "topic": "comida"},
+    {"q": "como se llega desde bogota", "topic": ["como-llegar", "ubicacion"], "any": true},
+    {"q": "cuanto vale una boda alla", "topic": "eventos"},
+    {"q": "estoy que no doy mas del estres", "topic": "necesidad"},
+    {"q": "es el cumpleaños de mi novio y quiero llevarlo a algun lado", "topic": "necesidad"},
+    {"q": "venden cafe molido", "topic": "no-se"}
   ],
   "reserva": [
 

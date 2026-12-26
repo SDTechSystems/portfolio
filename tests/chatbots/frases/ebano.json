@@ -96,7 +96,14 @@
     {"q": "el anillo me queda flojo", "topic": "tallas"},
     {"q": "lo necesito para el sabado", "topic": ["entrega", "taller"], "any": true},
     {"q": "cuento con 800 mil", "topic": "presupuesto"},
-    {"q": "venden bolsos", "topic": "no-se"}
+    {"q": "venden bolsos", "topic": "no-se"},
+    {"q": "cuanto vale el collar de esmeralda", "topic": "producto"},
+    {"q": "lo tienen en plata", "topic": "metales"},
+    {"q": "como se mi talla", "topic": "tallas"},
+    {"q": "se puede grabar", "topic": "grabado"},
+    {"q": "busco un regalo para mi mama", "topic": "regalo"},
+    {"q": "quiero proponerle matrimonio", "topic": "necesidad"},
+    {"q": "reparan celulares", "topic": "no-se"}
   ],
   "reserva": [
 

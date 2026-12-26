@@ -96,7 +96,12 @@
     {"q": "la centella que es", "topic": ["ingrediente", "formula"], "any": true},
     {"q": "se puede usar con acido salicilico", "topic": "mezclar"},
     {"q": "tengo 50 mil", "topic": "presupuesto"},
-    {"q": "venden jabon de ropa", "topic": "no-se"}
+    {"q": "venden jabon de ropa", "topic": "no-se"},
+    {"q": "cuanto cuesta el serum", "topic": "producto"},
+    {"q": "mi cara amanece tirante", "topic": "necesidad"},
+    {"q": "tengo la piel muy brillante todo el dia", "topic": "necesidad"},
+    {"q": "lo puedo usar con vitamina c", "topic": "mezclar"},
+    {"q": "venden esmaltes", "topic": "no-se"}
   ],
   "reserva": [
 

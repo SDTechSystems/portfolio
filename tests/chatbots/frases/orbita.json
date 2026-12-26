@@ -96,7 +96,13 @@
     {"q": "se puede tener listo en un mes", "topic": "tiempo"},
     {"q": "hacen aplicaciones para celular", "topic": "servicio"},
     {"q": "que trae el plan mas barato", "topic": ["planes", "barato"], "any": true},
-    {"q": "reparan televisores", "topic": "no-se"}
+    {"q": "reparan televisores", "topic": "no-se"},
+    {"q": "integran pasarela de pagos", "topic": "servicio"},
+    {"q": "cuantas personas son", "topic": "equipo"},
+    {"q": "el codigo queda siendo mio", "topic": "propiedad"},
+    {"q": "todo lo hacemos a mano y perdemos mucho tiempo", "topic": "necesidad"},
+    {"q": "tengo una idea para una app pero no se por donde empezar", "topic": "necesidad"},
+    {"q": "quiero agendar una reunion", "topic": "contacto"}
   ],
   "reserva": [
 

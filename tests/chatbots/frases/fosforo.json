@@ -96,7 +96,17 @@
     {"q": "la grande cuantos pedazos trae", "topic": "tamanos"},
     {"q": "traen hasta el norte?", "topic": "domicilio"},
     {"q": "tengo 30 mil no mas", "topic": "presupuesto"},
-    {"q": "venden helados", "topic": "no-se"}
+    {"q": "venden helados", "topic": "no-se"},
+    {"q": "cuanto vale la de pepperoni", "topic": "producto"},
+    {"q": "que tamaños manejan", "topic": "tamanos"},
+    {"q": "quiero armar mi propia pizza", "topic": "armar"},
+    {"q": "hacen domicilio", "topic": "domicilio"},
+    {"q": "cual no tiene carne", "topic": "vegetariano"},
+    {"q": "tienen masa sin gluten", "topic": ["alergenos", "alergia"], "any": true},
+    {"q": "viene mi suegra a comer hoy", "topic": "necesidad"},
+    {"q": "no me dio tiempo de cocinar", "topic": "necesidad"},
+    {"q": "hasta que hora abren", "topic": "horario"},
+    {"q": "venden empanadas de pipian congeladas", "topic": "no-se"}
   ],
   "reserva": [
 

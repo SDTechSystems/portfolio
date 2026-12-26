@@ -29,7 +29,7 @@ export const chatLooks: Record<string, ChatLook> = {
     paper: '#F2EBDF', ink: '#23392F', bubble: '#fffaf1', line: '#d9c9ae', muted: '#566358', title: '"Cormorant Garamond",serif', body: 'Montserrat,sans-serif', radius: '14px',
   },
   fosforo: {
-    head: 'radial-gradient(circle at 92% -20%,#FFAA55 0 26%,#0000 26.5%),#4A203D', headInk: '#FFEDCA', accent: '#4A203D', accentInk: '#FFEDCA',
+    head: 'radial-gradient(circle at 60% 175%,#FFAA55 0 30%,#0000 30.5%),#4A203D', headInk: '#FFEDCA', accent: '#4A203D', accentInk: '#FFEDCA',
     paper: '#FFEDCA', ink: '#4A203D', bubble: '#fff8e8', line: '#e8c795', muted: '#74495f', title: '"Baloo 2",sans-serif', body: '"DM Sans",sans-serif', radius: '22px',
   },
   castelar: {

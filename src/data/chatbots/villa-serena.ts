@@ -35,7 +35,7 @@ export function villaSerena(all: Home[]) {
   const visit = (h?: Home) => `Hola Villa Serena, quiero visitar ${h ? `${h.title} (${h.id})` : 'un inmueble'}.\nNombre: \nDía que me sirve: `;
   /** What they want, joining this message with the last ones. */
   const wanted = (read: Read) => [...read.heard].reverse().concat([read.words]).map(w => defined(wish(w))).reduce((a, b) => ({ ...a, ...b }), {} as Wish);
-  const missing = (w: Wish) => !w.deal ? '¿Es para comprar o para arrendar?' : !w.city ? `¿En qué ciudad? Tenemos en ${list(cities)}.` : !w.max ? '¿Hasta cuánto quieres invertir?' : '¿Quieres que te preparemos una visita?';
+  const missing = (w: Wish) => !w.deal ? '¿Es para comprar o para arrendar?' : !w.city ? `¿En qué ciudad? Tenemos en ${list(cities)}.` : !w.max ? w.deal === 'Arriendo' ? '¿Hasta cuánto quieres pagar al mes?' : '¿Hasta cuánto quieres invertir?' : '¿Quieres que te preparemos una visita?';
   const next = (w: Wish) => !w.deal ? [BUY, RENT] : !w.city ? cities.slice(0, 3).map(c => `En ${c}`) : [VISIT, ALL];
   const find = (w: Wish) => {
     const fits = (keys: (keyof Wish)[]) => homes.filter(h => keys.every(k => !w[k] || (k === 'max' ? h.price <= w.max! : k === 'rooms' ? h.rooms >= w.rooms! : k === 'elsewhere' ? true : h[k] === w[k])));
@@ -45,7 +45,10 @@ export function villaSerena(all: Home[]) {
     return { rows: homes, exact: false };
   };
   const search = (read: Read, intro = '') => {
-    const w = wanted(read), { rows, exact } = find(w);
+    let w = wanted(read);
+    const { rows, exact } = find(w);
+    // With only one kind of deal left there is nothing to ask about it.
+    if (exact && rows.length && rows.every(h => h.deal === rows[0].deal)) w = { ...w, deal: rows[0].deal };
     if (!homes.length) return { text: 'En este momento no hay inmuebles publicados. Cuéntale al equipo qué buscas y te avisan.', options: [PERSON], person: visit() };
     const head = intro || (exact ? 'Esto es lo que hay publicado:' : `${w.elsewhere ? `Por ahora tenemos inmuebles en ${list(cities)}.` : 'No tengo uno que cumpla con todo.'} Lo más parecido:`);
     return { text: `${head}\n${rows.slice(0, 4).map(row).join('\n')}\n${missing(w)}`, options: exact || !w.city ? next(w) : [ALL, PERSON], link: toList, person: `Hola Villa Serena, quiero que me ayuden a buscar inmueble.\nPara: ${w.deal === 'Venta' ? 'comprar' : w.deal === 'Arriendo' ? 'arrendar' : ''}\nCiudad: ${w.city ?? ''}\nPresupuesto: ${w.max ? cop(w.max) : ''}\nHabitaciones: ${w.rooms ?? ''}` };

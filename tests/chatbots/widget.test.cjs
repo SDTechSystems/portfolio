@@ -7,7 +7,9 @@ const { chromium } = require("playwright");
 const { default: AxeBuilder } = require("@axe-core/playwright");
 
 const base = process.env.CHAT_TEST_BASE || "http://127.0.0.1:4459/";
-const SITES = ["pompon", "brasa-brava", "arco"];
+// CHAT_TEST_SITES limits the sample sites, to run them in parallel; "none" runs only the shared tests.
+const ALL = ["pompon", "brasa-brava", "arco", "villa-serena", "hacienda-magnolia", "fosforo", "castelar", "sereno", "aurelia", "orbita", "la-navaja", "michi-firulais", "ebano"];
+const SITES = process.env.CHAT_TEST_SITES?.split(",") ?? ALL;
 let browser, server;
 
 before(async () => {
@@ -50,7 +52,7 @@ const axe = async (page, name) => {
   assert.deepEqual(violations.map((v) => [v.id, v.nodes.map((n) => n.html.slice(0, 90))]), [], name);
 };
 
-for (const site of SITES) {
+for (const site of SITES.filter((x) => x !== "none")) {
   test(`${site}: closed until asked, downloads its code on opening, and works with the keyboard`, () => visit(`muestras/${site}/`, {}, async (page) => {
     const scripts = () => page.evaluate(() => performance.getEntriesByType("resource").filter((r) => r.name.endsWith(".js")).length);
     assert.equal(await page.locator("#cb-chat").evaluate((d) => d.open), false);
@@ -124,7 +126,7 @@ test("writing to the team opens the sample message and sends nothing", () => vis
 }));
 
 test("links of the chat lead to a place that exists", async () => {
-  for (const [site, q, place] of [["brasa-brava", "que combos hay", "#"], ["arco", "quiero una cita", "#"], ["pompon", "cuánto cuesta el envío", "?pagina="]])
+  for (const [site, q, place] of [["brasa-brava", "que combos hay", "#"], ["arco", "quiero una cita", "#"], ["villa-serena", "que inmuebles hay", "#"], ["fosforo", "quiero armar mi pizza", "#"], ["castelar", "quiero una consulta", "#"], ["la-navaja", "quiero un turno", "#"], ["aurelia", "quiero reservar", "#"], ["pompon", "cuánto cuesta el envío", "?pagina="]])
     await visit(`muestras/${site}/`, {}, async (page) => {
       await open(page); await ask(page, q);
       const start = [page.url(), await page.evaluate(() => scrollY)];
@@ -147,8 +149,8 @@ test("Pompón: a price changed in the panel is the price the bot gives", () => v
   assert.match(await ask(page, "cuánto vale el gorro pompón"), /31\.500/);
 }));
 
-test("no chat in the panel, in the draft preview, in other samples, or without JavaScript", async () => {
-  for (const path of ["muestras/pompon/panel/", "muestras/pompon/?borrador=1", "muestras/sereno/"]) await visit(path, {}, async (page) => {
+test("no chat in the panel, in the draft preview, in the portfolio, or without JavaScript", async () => {
+  for (const path of ["muestras/pompon/panel/", "muestras/pompon/?borrador=1", ""]) await visit(path, {}, async (page) => {
     await page.waitForTimeout(600);
     for (const frame of page.frames()) assert.equal(await frame.locator(".cb-fab:visible").count(), 0, `${path} in ${frame.url()}`);
   });

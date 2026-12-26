@@ -219,7 +219,16 @@
     {"q": "la talla me llego equivocada, la cambian?", "topic": ["cambios", "pedido"], "any": true},
     {"q": "cuanto demora en llegar a cucuta", "topic": "envio"},
     {"q": "no quiero gastar mas de 70 mil", "topic": "presupuesto"},
-    {"q": "tienen cunas", "topic": "no-se"}
+    {"q": "tienen cunas", "topic": "no-se"},
+    {"q": "precio del gorrito", "topic": "producto"},
+    {"q": "hay tenis en talla 25", "topic": "producto"},
+    {"q": "envian a manizales?", "topic": "envio"},
+    {"q": "si no le sirve lo puedo devolver", "topic": "cambios"},
+    {"q": "mi hija mide 90 cm", "topic": ["talla", "tallas", "producto", "necesidad"], "any": true},
+    {"q": "hay promo?", "topic": "descuento"},
+    {"q": "voy a conocer a mi sobrinito recien nacido", "topic": ["necesidad", "regalo"], "any": true},
+    {"q": "se le brota la piel con la ropa", "topic": ["necesidad", "telas"], "any": true},
+    {"q": "venden biberones", "topic": "no-se"}
   ],
   "reserva": [
 

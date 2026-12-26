@@ -96,7 +96,15 @@
     {"q": "que tienen por menos de 4 millones al mes", "topic": "buscar"},
     {"q": "cuando puedo pasar a mirar la finca", "topic": "visita"},
     {"q": "que me piden para arrendar si soy independiente", "topic": "documentos"},
-    {"q": "hacen avaluos de carros", "topic": "no-se"}
+    {"q": "hacen avaluos de carros", "topic": "no-se"},
+    {"q": "que casas tienen en rionegro", "topic": "buscar"},
+    {"q": "arriendo apartamento en medellin", "topic": "buscar"},
+    {"q": "puedo ir a verla mañana", "topic": "visita"},
+    {"q": "reciben credito hipotecario", "topic": "credito"},
+    {"q": "mi hijo se va a estudiar a bogota", "topic": "necesidad"},
+    {"q": "queremos algo mas grande porque viene un bebe", "topic": ["necesidad", "buscar"], "any": true},
+    {"q": "aceptan mascotas", "topic": "mascotas"},
+    {"q": "venden lavadoras", "topic": "no-se"}
   ],
   "reserva": [
 

@@ -218,7 +218,16 @@
     {"q": "la verde de que es", "topic": "producto"},
     {"q": "cuanto se demoran en traerla", "topic": ["demora", "domicilio"], "any": true},
     {"q": "tengo 25 mil que me como", "topic": "presupuesto"},
-    {"q": "hacen arepas de choclo", "topic": "no-se"}
+    {"q": "hacen arepas de choclo", "topic": "no-se"},
+    {"q": "cuanto vale la limonada", "topic": "producto"},
+    {"q": "que trae el combo de la clasica", "topic": ["combos", "producto"], "any": true},
+    {"q": "abren los lunes", "topic": "horario"},
+    {"q": "puedo pagar con tarjeta", "topic": "pagos"},
+    {"q": "tienen algo vegetariano", "topic": "vegetariano"},
+    {"q": "la salsa tiene mani?", "topic": ["alergenos", "alergia"], "any": true},
+    {"q": "no alcance a hacer almuerzo", "topic": "necesidad"},
+    {"q": "tengo visita y no hay nada de comer", "topic": "necesidad"},
+    {"q": "venden pizza de peperoni", "topic": "no-se"}
   ],
   "reserva": [
 

@@ -96,7 +96,13 @@
     {"q": "me atienden ya?", "topic": "turno"},
     {"q": "cuanto por rasurarme con navaja", "topic": "producto"},
     {"q": "traigo 30 mil", "topic": "presupuesto"},
-    {"q": "arreglan carros", "topic": "no-se"}
+    {"q": "arreglan carros", "topic": "no-se"},
+    {"q": "precio de corte y barba", "topic": "producto"},
+    {"q": "quiero una cita para hoy", "topic": "turno"},
+    {"q": "que dias abren", "topic": "horario"},
+    {"q": "tengo una boda el sabado", "topic": "necesidad"},
+    {"q": "el pelo se me esponja mucho", "topic": "necesidad"},
+    {"q": "venden zapatos", "topic": "no-se"}
   ],
   "reserva": [
 

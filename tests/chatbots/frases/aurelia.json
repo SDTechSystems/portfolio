@@ -96,7 +96,15 @@
     {"q": "que masajes tienen", "topic": "spa"},
     {"q": "hay que pagar aparte el desayuno", "topic": "comida"},
     {"q": "tienen algo para el 24 de diciembre", "topic": "reservar"},
-    {"q": "venden artesanias", "topic": "no-se"}
+    {"q": "venden artesanias", "topic": "no-se"},
+    {"q": "cuanto vale un masaje", "topic": "spa"},
+    {"q": "tienen restaurante vegetariano", "topic": "comida"},
+    {"q": "tienen tour de cafe", "topic": "cafe"},
+    {"q": "como reservo", "topic": "reservar"},
+    {"q": "donde queda el hotel", "topic": ["como-llegar", "ubicacion"], "any": true},
+    {"q": "quiero sorprender a mi esposa", "topic": "necesidad"},
+    {"q": "llevo meses sin descansar", "topic": "necesidad"},
+    {"q": "venden plantas de cafe por bulto", "topic": ["cafe"], "any": true}
   ],
   "reserva": [
 

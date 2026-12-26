@@ -96,7 +96,15 @@
     {"q": "me accidente trabajando", "topic": "necesidad"},
     {"q": "cuanto vale que me revisen un contrato", "topic": "honorarios"},
     {"q": "quiero que me llamen por la tarde", "topic": "consulta"},
-    {"q": "venden seguros", "topic": "no-se"}
+    {"q": "venden seguros", "topic": "no-se"},
+    {"q": "cuanto cobra el abogado", "topic": "honorarios"},
+    {"q": "necesito ayuda con un divorcio", "topic": ["area", "necesidad"], "any": true},
+    {"q": "quien ve lo laboral", "topic": ["equipo", "abogados"], "any": true},
+    {"q": "que papeles tengo que llevar", "topic": "preparar"},
+    {"q": "me echaron estando embarazada", "topic": "necesidad"},
+    {"q": "mi hermano se quedo con la casa de mi mama", "topic": "necesidad"},
+    {"q": "lo que cuente es confidencial?", "topic": "privacidad"},
+    {"q": "hacen declaracion de renta para gatos", "topic": "no-se"}
   ],
   "reserva": [
 

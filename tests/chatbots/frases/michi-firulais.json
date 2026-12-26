@@ -96,7 +96,13 @@
     {"q": "mi perro cojea desde ayer", "topic": "enfermo"},
     {"q": "cuanto cuesta la torre para rascar", "topic": "producto"},
     {"q": "llevan hasta suba?", "topic": "envio"},
-    {"q": "venden acuarios de segunda", "topic": "no-se"}
+    {"q": "venden acuarios de segunda", "topic": "no-se"},
+    {"q": "que tienen para gatos", "topic": "gatos"},
+    {"q": "que juguetes hay para perro", "topic": ["producto", "perros"], "any": true},
+    {"q": "mi gata se orina en la cama", "topic": "necesidad"},
+    {"q": "me dieron un perrito y no se que necesita", "topic": "necesidad"},
+    {"q": "puedo pagar contra entrega", "topic": "pagos"},
+    {"q": "venden caballos", "topic": ["otros"], "any": true}
   ],
   "reserva": [
 

@@ -217,7 +217,16 @@
     {"q": "se puede pagar en varias partes", "topic": "pagos"},
     {"q": "que horario tienen libre el martes", "topic": ["cita", "horario"], "any": true},
     {"q": "cuento con 300 mil", "topic": "presupuesto"},
-    {"q": "hacen implantes de cabello", "topic": "no-se"}
+    {"q": "hacen implantes de cabello", "topic": "no-se"},
+    {"q": "cuanto cuestan los brackets", "topic": "producto"},
+    {"q": "precio limpieza", "topic": "producto"},
+    {"q": "direccion porfa", "topic": "ubicacion"},
+    {"q": "atienden sabados?", "topic": "horario"},
+    {"q": "tengo la cara hinchada por una muela", "topic": "urgencia"},
+    {"q": "que doctora ve niños", "topic": ["equipo", "especialistas", "producto"], "any": true},
+    {"q": "manejan credito", "topic": "pagos"},
+    {"q": "me tapo la boca cuando me rio", "topic": "necesidad"},
+    {"q": "mastico solo por un lado", "topic": "necesidad"}
   ],
   "reserva": [
 
