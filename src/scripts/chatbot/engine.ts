@@ -29,7 +29,9 @@ export type Reply = Answer & { /** Recognised topics; "no-se" and "duda" are not
 export type Bot = { hello: () => Answer; reply: (text: string) => Reply; restart: () => void };
 
 const filler = new Set(('el la los las lo le les un una unos unas uno de del al a en con sin por para y o u e que se me te nos mi mis tu tus su sus es son esta estan este ese esa eso esto estos esas esos hay ser era si no ya muy mas menos algo algun alguna algunos algunas cosa cosas favor saber ver tener poder pues parce amigo amiga senor senora buenas bueno buena hoy ahi aqui aca alla otro otra tambien tipo clase usted ustedes yo ella ellos').split(' '));
-const request = ['vend*', 'tiene*', 'tienes', 'hay', 'manej*', 'busco', 'necesit*', 'arregl*', 'arriend*', 'hacen', 'hace', 'haces', 'ofrec*', 'quiero', 'atiend*', 'sab*', 'consig*', 'vale', 'valen', 'cuesta', 'cuestan', 'precio', 'valor'];
+const request = ['vend*', 'tiene*', 'tienes', 'hay', 'manej*', 'busco', 'necesit*', 'arregl*', 'arriend*', 'hacen', 'hace', 'haces', 'ofrec*', 'quiero', 'atiend*', 'sab*', 'consig*', 'vale', 'valen', 'cuesta', 'cuestan', 'precio', 'valor', 'queda', 'quedan'];
+/** Words that only introduce the thing asked for: "servicio de…", "cada…". */
+const before = ['servicio*', 'venta*', 'cada', 'todo', 'ese', 'nuevo', 'buen', 'numero'];
 const cue = [...request, 'cuanto', 'que', 'cual*', 'donde', 'como', 'cuando', 'quien*', 'puedo', 'puede*', 'acept*', 'recib*', 'dan', 'llev*', 'abren', 'quisiera'];
 /** Words that shape a question but say little about its subject weigh less. */
 const light = new Set('precio precios valor que cual cuales cuanto como donde cuando quien quienes quiero quisiera puedo puede puedes hay tiene tienen tienes hacen hace venden vende ofrecen manejan una un su mi los no a en hoy ahora es esta estan son'.split(' '));
@@ -61,7 +63,7 @@ export function createBot(load: () => Business, now: () => Date = () => new Date
   function strange(list: string[], known: (w: string) => boolean) {
     return list.some((w, i) => {
       if (!any(w, request)) return false;
-      const thing = list.slice(i + 1).find(x => !filler.has(x) || ['para', 'a', 'en', 'con', 'sin', 'que', 'y'].includes(x));
+      const thing = list.slice(i + 1).find(x => !(filler.has(x) || any(x, before) || (everyday(x) && !known(x))) || ['para', 'a', 'en', 'con', 'sin', 'que', 'y'].includes(x));
       return !!thing && /^[a-z]{3,}$/.test(thing) && !['para', 'con', 'sin', 'que'].includes(thing) && !known(thing);
     });
   }
@@ -70,7 +72,7 @@ export function createBot(load: () => Business, now: () => Date = () => new Date
     const { read, found, known } = look(business, list);
     if (strange(list, known) && (found[0]?.score ?? 0) < 2 && !found[0]?.topic.first) return { read, loose: false, score: 0, topics: [] as Topic[] };
     // Greetings and generic questions only count when nothing clearer matches and little is left unread.
-    const unread = list.filter(w => !filler.has(w) && !any(w, request) && w.length > 3 && !/^\d/.test(w) && !everyday.has(w) && !known(w)).length, numbers = list.some(w => /^\d/.test(w));
+    const unread = list.filter(w => !filler.has(w) && !any(w, request) && w.length > 3 && !/^\d/.test(w) && !everyday(w) && !known(w)).length, numbers = list.some(w => /^\d/.test(w));
     const clear = found.some(f => strong(f.topic)) ? found.filter(f => strong(f.topic)) : found.filter(f => unread <= (f.topic.bare ? 0 : 1) && !(f.topic.bare && numbers));
     const top = clear[0]?.score ?? 0;
     // One loose word next to unknown ones is not enough to be sure: "¿qué película recomiendas?".
@@ -96,8 +98,8 @@ export function createBot(load: () => Business, now: () => Date = () => new Date
         return { ...merge(topics, topics.map(t => t.say(read))), topics: topics.map(t => t.id) };
       };
       // "¿y en talla 6?" continues what was being talked about.
-      const before = business.topics.find(t => t.follow && uid(t) === last), content = list.filter(w => !filler.has(w));
-      if (before && content.length && content.every(w => /^\d/.test(w) || any(w, before.follow!))) return answer([before], look(business, list).read);
+      const current = business.topics.find(t => t.follow && uid(t) === last), content = list.filter(w => !filler.has(w));
+      if (current && content.length && content.every(w => /^\d/.test(w) || any(w, current.follow!))) return answer([current], look(business, list).read);
 
       const whole = decide(business, list);
       const parts = clauses(text).map(c => words(c)).filter(c => c.length);

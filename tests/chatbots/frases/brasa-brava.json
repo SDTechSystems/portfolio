@@ -89,9 +89,7 @@
     { "q": "alquilan bicicletas", "topic": "no-se" },
     { "q": "qué película me recomiendas ver", "topic": "no-se" },
     { "q": "me ayudas a traducir un texto", "topic": "no-se" },
-    { "q": "quién inventó el teléfono", "topic": "no-se" }
-  ],
-  "reserva": [
+    { "q": "quién inventó el teléfono", "topic": "no-se" },
     { "q": "muéstrame los precios por favor", "topic": "menu", "has": "21.900" },
     { "q": "la hamburguesa ahumada qué lleva", "topic": "producto", "has": "29.900" },
     { "q": "cuánto cuestan dos clásicas", "topic": "producto", "has": "21.900" },
@@ -117,5 +115,32 @@
     { "q": "cómo se hace la salsa bbq en casa", "topic": "no-se" },
     { "q": "quién va ganando el partido", "topic": "no-se" },
     { "q": "reparan neveras", "topic": "no-se" }
+  ],
+  "reserva": [
+    { "q": "buenas, tienen carta digital?", "topic": "menu" },
+    { "q": "a cómo la brava sola", "topic": "producto", "has": "27.900" },
+    { "q": "qué lleva la hamburguesa verde", "topic": "producto", "has": "garbanzo" },
+    { "q": "las papas brava pican?", "topic": ["producto", "picante"] },
+    { "q": "un combo ahumada por favor", "topic": "producto", "has": "36.900" },
+    { "q": "tienen coca cola zero", "topic": "producto", "has": "5.900" },
+    { "q": "qué puedo acompañar con la hamburguesa", "topic": "acompanantes", "has": "Aros" },
+    { "q": "cuál combo sale más barato", "topic": "combos", "has": "28.900" },
+    { "q": "hay algo que pueda comer un vegano", "topic": "vegetariano", "has": "La Verde" },
+    { "q": "mis hijos no comen picante, qué les pido", "topic": ["ninos", "picante"] },
+    { "q": "la carne es fresca?", "topic": "carne", "has": "res" },
+    { "q": "un lunes a las 10 de la noche están abiertos?", "topic": "horario", "has": "11 p. m." },
+    { "q": "a cuál sede puedo ir si estoy en el centro", "topic": "ubicacion", "has": "Laureles" },
+    { "q": "llegan hasta la estrella", "topic": "domicilio", "has": "Envigado" },
+    { "q": "cuánto tarda en llegar a envigado", "topic": ["demora", "domicilio"] },
+    { "q": "se puede pagar cuando llegue el domiciliario", "topic": "pagos", "has": "fectivo" },
+    { "q": "qué día es el dos por uno", "topic": "promo", "has": "martes" },
+    { "q": "los aros tienen gluten?", "topic": "alergenos" },
+    { "q": "tienen mesa para diez personas esta noche", "topic": "reserva" },
+    { "q": "pedí sin cebolla y me la mandaron con cebolla", "topic": "pedido" },
+    { "q": "tienen sopa de mondongo", "topic": "no-se" },
+    { "q": "cuánto vale una moto", "topic": "no-se" },
+    { "q": "qué canción está sonando", "topic": "no-se" },
+    { "q": "me prestan el baño", "topic": "no-se" },
+    { "q": "dónde compro carbón", "topic": "no-se" }
   ]
 }

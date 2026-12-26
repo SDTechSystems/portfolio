@@ -89,9 +89,7 @@
     { "q": "venden seguros de carro", "topic": "no-se" },
     { "q": "me hacen un tatuaje", "topic": "no-se" },
     { "q": "cuál es el mejor celular", "topic": "no-se" },
-    { "q": "ponen vacunas", "topic": "no-se" }
-  ],
-  "reserva": [
+    { "q": "ponen vacunas", "topic": "no-se" },
     { "q": "información de ortodoncia invisible", "topic": "producto", "has": "180.000" },
     { "q": "cuánto vale cada carilla", "topic": "producto", "has": "450.000" },
     { "q": "me quiero poner un implante, precio", "topic": "producto", "has": "3.200.000" },
@@ -117,5 +115,32 @@
     { "q": "qué me pongo para una boda", "topic": "no-se" },
     { "q": "cuánto cuesta una cirugía de nariz", "topic": "no-se" },
     { "q": "dónde queda el aeropuerto", "topic": "no-se" }
+  ],
+  "reserva": [
+    { "q": "cuánto vale ponerme frenillos", "topic": "producto", "has": "180.000" },
+    { "q": "los alineadores se notan mucho?", "topic": "producto", "has": "180.000" },
+    { "q": "quiero carillas en los dientes de adelante", "topic": "producto", "has": "450.000" },
+    { "q": "un implante con corona cuánto sale", "topic": "producto", "has": "3.200.000" },
+    { "q": "cuántos tonos aclara el blanqueamiento", "topic": "producto", "has": "ocho tonos" },
+    { "q": "qué incluye la valoración", "topic": "producto", "has": "panor" },
+    { "q": "mi niña de 6 tiene caries", "topic": ["producto", "extraer"] },
+    { "q": "me duele al masticar", "topic": "urgencia", "has": "315" },
+    { "q": "se me salió la calza", "topic": "urgencia", "has": "315" },
+    { "q": "tengo mucho dolor desde ayer, qué hago", "topic": "urgencia", "has": "315" },
+    { "q": "tienen espacio mañana a las 9?", "topic": "cita" },
+    { "q": "cómo cancelo una cita", "topic": "cita" },
+    { "q": "a qué horas abren mañana", "topic": "horario" },
+    { "q": "los sábados hasta qué horas van", "topic": "horario", "has": "1 p. m." },
+    { "q": "están en el sur o en el norte de cali", "topic": "ubicacion", "has": "Carrera 100" },
+    { "q": "en cuántas cuotas puedo pagar los brackets", "topic": ["pagos", "producto"] },
+    { "q": "sirve la prepagada de coomeva", "topic": "seguros", "has": "prepagada" },
+    { "q": "cuántos años lleva el doctor ortiz", "topic": "equipo", "has": "11" },
+    { "q": "me va a doler la limpieza?", "topic": "miedo" },
+    { "q": "cómo esterilizan los instrumentos", "topic": "tecnologia" },
+    { "q": "hacen cirugía de rodilla", "topic": "no-se" },
+    { "q": "venden crema dental", "topic": "no-se" },
+    { "q": "cómo aprendo inglés rápido", "topic": "no-se" },
+    { "q": "cuál es el salario mínimo", "topic": "no-se" },
+    { "q": "me arreglan las uñas", "topic": "no-se" }
   ]
 }

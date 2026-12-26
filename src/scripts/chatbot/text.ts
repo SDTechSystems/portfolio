@@ -13,6 +13,7 @@ export function words(text: string): string[] {
   const s = fold(text.slice(0, 400)).replace(/×/g, 'x')
     .replace(/(\d)[.,](?=\d{3}(?!\d))/g, '$1')
     .replace(/(\d+)\s*(?:k|mil|lucas|luquitas)\b/g, (_, n) => `${n}000`)
+    .replace(/\bun (anito|ano|mes)\b/g, '1 $1')
     .replace(/(\d)(anos?|anitos|meses|mes|cm|am|pm)\b/g, '$1 $2')
     .replace(/([a-z])\1{2,}/g, '$1').replace(/([aeiou])\1+\b/g, '$1');
   return (s.match(/\d+x\d+|[a-z]+|\d+/g) ?? []).flatMap(w => (Object.hasOwn(short, w) ? short[w] : Object.hasOwn(numbers, w) ? numbers[w] : w).split(' '));
@@ -54,18 +55,26 @@ function distance(a: string, b: string): number {
   return last[b.length];
 }
 /** Everyday words. They are never read as a typo, and they do not count as something the bot failed to understand. */
-export const everyday = new Set(`medias media medio casas casado carta cartas cara caro cuenta cuentas cuento parte partes partido horno hombre hombro pasta paste pastel tarea tareas tienda tiendas cambio camino ventana vestir rosa mesas messi corea tarta piso precioso colorado
+const common = new Set(`
 quiero quiere quieres quieren queremos quisiera quisieramos queria necesito necesita necesitamos necesitaba busco busca buscamos buscando puedo puede puedes pueden podemos podria podrian podrias tengo tiene tienes tienen tenemos tendran tendra tenia tuve hago hace hacen haces hacemos haria hacer hecho voy vas van vamos iba fui fue fueron estoy estas estamos estaba estaria seria serian soy eres somos sera seran sido
 digo dice dicen dime digame decir diga diganme cuentame cuenteme cuentan explica explicame explicar muestra muestrame muestreme mostrar mandame mandar mande enviame regala regalame regaleme pasame paseme pase dame deme den dan dar doy dejo deja dejar dejan ponen pone poner pongo ponerse ponerme ponga pongan saco saca sacar traen trae traer trajo trajeron llevan lleva llevar llevo llevaria llego llega llegan llegar llegue llegaron viene vienen venir vino
 sale salen salir salio queda quedan quedar quedo quede sirve sirven servir gusta gustan gustaria gusto encanta parece creo pienso conviene alcanza alcance usa usan usar uso cobran cobra cobrar cobrarian vale valen valdria cuesta cuestan costaria manejan maneja reciben recibe aceptan acepta atienden atiende atender abren abre cierran cierra ofrecen ofrece venden vende consigo consigue conseguir encuentro encontrar compre comprado compro compramos pedi pido pague pagado pago mire mirar veo vi viendo ver miro sabe saben sabes entiendo entender funciona funcionan escribir escribo llame espero esperar esperando ayudar
 hoy manana ayer tarde noche dia dias semana semanas mes meses ano anos hora horas minuto minutos lunes martes miercoles jueves viernes sabado domingo ahora ahorita ahorita luego pronto despues antes siempre nunca todavia aun apenas ultimo ultima primera primero vez veces rato
 hijo hija hijos hijas nino nina ninos ninas bebe mama papa mami papi esposo esposa novio novia hermano hermana sobrino sobrina nieto nieta abuela abuelo primo prima familia amigos amigas gente persona personas senora senor
 bien mal mejor peor bueno bonito bonita lindo linda rico rica grande pequeno pequena chiquito nuevo nueva mismo misma cada todo toda todos todas nada nadie poco mucho mucha muchos muchas tanto tan solo sola solamente casi igual diferente tambien ademas entonces pero porque cuando donde como cual cuales quien quienes cuanto que sobre entre hasta desde segun tal vez quizas claro cierto verdad exacto real aqui adentro afuera cerca lejos plata dinero pesos barato barata caros cara economico mil total maximo minimo tope antoje antoja antojan antojo provoca celebramos toca tocaria ando andamos vengo iria
-hola epa listo gracias favor disculpe disculpa perdon pena duda dudas pregunta preguntas preguntar informacion interesa interesado interesada quedaria vivo vivimos ciudad pais colombia zona lado nombre numero`.split(/\s+/));
+enero febrero marzo abril mayo junio julio agosto septiembre octubre noviembre diciembre navidad puente temporada vacaciones fecha edad anito mesecito
+debo debe deben deberia deberiamos hacerme hacerse hacerle hagan hagas hiciera quisieran quieran pudiera pudieran darme darle dejarme decidir decidi elegir escoger escojo elijo revisar reviso conocer conozco contarme probar pruebo empezar empiezo terminar termino necesitar acabo acabar acabe sigue seguir sigo volver vuelvo vuelva regresar entrar entro salgo subir bajar tocar poner ponen quitar cambie cambiaron equivoque equivocado olvide perdi recibir recibo recibi mandaron enviaron enviar entregar entregan confirmar confirmame confirmar avisar avisan solicitar soliciten cotizar interes
+trabajo oficina casa apartamento finca edificio calle barrio esquina centro norte sur oriente occidente
+frio calor clima lluvia fresco comodo comoda elegante especial normal sencillo simple completo completa exacta exactamente aproximado mas menos minima incluido incluida disponible disponibles facil dificil posible seguro urgente rapido gratis
+bogota medellin cali barranquilla cartagena cucuta bucaramanga pereira manizales armenia ibague neiva pasto popayan villavicencio monteria sincelejo valledupar riohacha tunja yopal quibdo florencia mocoa leticia arauca santa marta soledad soacha bello itagui envigado sabaneta rionegro palmira jamundi yumbo buga tulua chia zipaquira cajica duitama sogamoso girardot antioquia valle cundinamarca santander boyaca caldas risaralda quindio tolima huila narino cauca cordoba bolivar atlantico magdalena
+hola epa listo gracias favor disculpe disculpa perdon pena duda dudas pregunta preguntas preguntar informacion interesa interesado interesada quedaria vivo vivimos ciudad pais colombia zona lado nombre numero`.split(/\s+/).filter(Boolean));
+/** Words that look like another one the bots know: "medias" is not "medidas". */
+const lookalike = new Set('medias media medio casas casado carta cartas cara caro cuenta cuentas cuento parte partes partido horno hombre hombro pasta paste pastel tarea tareas tienda tiendas cambio camino ventana vestir rosa mesas messi corea tarta piso precioso colorado'.split(' '));
+export const everyday = (word: string): boolean => common.has(word) || forms(word).some(f => common.has(f));
 /** A typo of `pattern`: one slip in words of five letters or more, two from nine. The first sound must agree. */
 export const nearly = (word: string, pattern: string): boolean => {
   const prefix = pattern.endsWith('*'), p = sound(prefix ? pattern.slice(0, -1) : pattern), w = sound(word);
-  if (everyday.has(word) || w.length < 5 || p.length < (prefix ? 6 : 5) || w[0] !== p[0]) return false;
+  if (common.has(word) || lookalike.has(word) || w.length < 5 || p.length < (prefix ? 6 : 5) || w[0] !== p[0]) return false;
   const limit = Math.min(w.length, p.length) >= 9 ? 2 : 1;
   const tries = prefix ? [p.length - 1, p.length, p.length + 1].map(n => w.slice(0, n)) : [w, w.replace(/s$/, '')];
   return tries.some(t => distance(t, p) <= limit);
