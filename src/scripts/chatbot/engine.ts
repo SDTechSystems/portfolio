@@ -2,7 +2,7 @@
 // with the business data. It never guesses: with doubts it asks, and without a match it says so.
 import { clauses, everyday, matches, nearly, words } from './text';
 
-export type Answer = { text: string; /** Questions offered as buttons. */ options?: string[]; link?: { label: string; href: string }; /** Message ready for a person of the business. */ person?: string };
+export type Answer = { text: string; /** Questions offered as buttons. */ options?: string[]; /** `page` is a page of the sample that changes without reloading. */ link?: { label: string; href: string; page?: string }; /** Message ready for a person of the business. */ person?: string; /** Path inside the site, or a data: image. */ photo?: { src: string; alt: string } };
 export type Read = { words: string[]; now: Date; has: (...patterns: string[]) => boolean };
 export type Topic = {
   id: string;
@@ -88,7 +88,7 @@ export function createBot(load: () => Business, now: () => Date = () => new Date
   /** One answer out of several, without offering again what was just answered. */
   const merge = (topics: Topic[], answers: Answer[]): Answer => ({
     text: answers.map(a => a.text).join('\n\n'), options: [...new Set(answers.flatMap(a => a.options ?? []))].filter(o => !topics.some(t => t.ask === o)).slice(0, 3),
-    link: answers.find(a => a.link)?.link, person: answers.find(a => a.person)?.person,
+    link: answers.find(a => a.link)?.link, person: answers.find(a => a.person)?.person, photo: answers.find(a => a.photo)?.photo,
   });
 
   return {
@@ -98,7 +98,8 @@ export function createBot(load: () => Business, now: () => Date = () => new Date
       const business = load(), list = words(text);
       const answer = (topics: Topic[], read: Read): Reply => {
         misses = 0;
-        const kept = topics.find(t => t.follow); if (kept) last = uid(kept); else if (topics.some(strong)) last = '';
+        // "¿Quién hace la ortodoncia?" leaves orthodontics as the subject of "¿y cuánto cuesta?".
+        const kept = topics.find(t => t.follow) ?? look(business, read.words).found.find(f => f.topic.follow)?.topic; if (kept) last = uid(kept);
         return { ...merge(topics, topics.map(t => t.say(read))), topics: topics.map(t => t.id) };
       };
       // "¿y en talla 6?" continues what was being talked about.
@@ -118,7 +119,7 @@ export function createBot(load: () => Business, now: () => Date = () => new Date
         const different = rest.filter((d, i) => rest.findIndex(x => uid(x.topics[0]) === uid(d.topics[0])) === i).slice(0, 2);
         if (different.length === 2) {
           misses = 0;
-          const kept = different.find(d => d.topics[0].follow); last = kept ? uid(kept.topics[0]) : '';
+          const kept = different.find(d => d.topics[0].follow); if (kept) last = uid(kept.topics[0]);
           return { ...merge(different.map(d => d.topics[0]), different.map(d => d.topics[0].say(d.read))), topics: different.map(d => d.topics[0].id) };
         }
         if (whole.topics.length !== 1 && different.length === 1) return answer(different[0].topics, different[0].read);

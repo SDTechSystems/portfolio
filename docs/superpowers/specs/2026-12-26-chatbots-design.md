@@ -1,6 +1,6 @@
 # Chatbots en el portafolio: diseño
 
-Estado: **pendiente de aprobación del dueño** (26 de diciembre de 2026). Lo marcado con «(propuesta)» lo decidió quien escribe el diseño y se puede cambiar.
+Estado: **aprobado por el dueño** el 26 de diciembre de 2026. Fase 1 construida (Pompón, Brasa Brava y Arco), pendiente de su revisión; resultados en el [plan](../plans/2026-12-26-chatbots-fase-1.md). Lo marcado con «(propuesta)» lo decidió quien escribe el diseño y se puede cambiar.
 
 ## Para qué
 

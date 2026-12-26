@@ -57,6 +57,10 @@ export const waMessages = {
   site: (name:string,kind:string,url:string,locale:Locale) => locale==='es'
     ? `Hola Juan, me gustó la ${kind.toLowerCase()} de ejemplo «${name}» de tu portafolio y quiero una así para mi negocio: ${url}`
     : `Hi Juan, I liked the «${name}» sample ${kind.toLowerCase()} in your portfolio and I’d like one like it for my business: ${url}`,
+  // Names the sample chatbot the client tried.
+  chatbot: (name:string,locale:Locale) => locale==='es'
+    ? `Hola Juan, probé el chatbot de ejemplo de ${name} en tu portafolio y quiero uno así para mi negocio.`
+    : `Hi Juan, I tried the ${name} sample chatbot in your portfolio and I’d like one like it for my business.`,
   demo: (name:string,locale:Locale) => locale==='es'
     ? `Hola Juan, estuve probando la demo de ${name} en tu portafolio y quiero saber más.`
     : `Hi Juan, I was trying the ${name} demo in your portfolio and would like to know more.`,

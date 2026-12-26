@@ -139,9 +139,7 @@
     { "q": "cuánto vale una moto", "topic": "no-se" },
     { "q": "qué canción está sonando", "topic": "no-se" },
     { "q": "me prestan el baño", "topic": "no-se" },
-    { "q": "dónde compro carbón", "topic": "no-se" }
-  ],
-  "reserva": [
+    { "q": "dónde compro carbón", "topic": "no-se" },
     { "q": "buenas noches, qué hamburguesas manejan", "topic": "menu", "has": "La Clásica" },
     { "q": "me das el precio de la ahumada", "topic": "producto", "has": "29.900" },
     { "q": "quiero dos bravas con papas", "topic": ["producto", "comprar"] },
@@ -167,5 +165,32 @@
     { "q": "qué opinas de la política", "topic": "no-se" },
     { "q": "cuál es la receta de la abuela", "topic": "no-se" },
     { "q": "dónde queda la terminal de buses", "topic": "no-se" }
+  ],
+  "reserva": [
+    { "q": "hola parce, qué tienen de rico", "topic": "menu" },
+    { "q": "cuánto cuesta la hamburguesa más grande", "topic": ["producto", "menu", "precio"] },
+    { "q": "la verde qué trae", "topic": "producto" },
+    { "q": "quiero una con bastante queso y picante", "topic": ["picante", "producto"] },
+    { "q": "las papitas a cómo son", "topic": "producto" },
+    { "q": "qué hay de tomar", "topic": "bebidas" },
+    { "q": "el combo ahumado trae gaseosa?", "topic": "producto", "has": "36.900" },
+    { "q": "no como carne, qué me sirve", "topic": "vegetariano", "has": "La Verde" },
+    { "q": "la carne es de verdad o es molida congelada", "topic": "carne" },
+    { "q": "hay menú infantil", "topic": "ninos", "has": "Brasita" },
+    { "q": "me lo pueden traer a sabaneta", "topic": "domicilio" },
+    { "q": "cuánto vale la entrega", "topic": "domicilio", "has": "60.000" },
+    { "q": "en cuánto me llega", "topic": "demora", "has": "25" },
+    { "q": "están atendiendo ahorita", "topic": "horario" },
+    { "q": "hasta qué hora puedo pedir un viernes", "topic": "horario", "has": "1 a. m." },
+    { "q": "queda en el poblado?", "topic": "ubicacion", "has": "Poblado" },
+    { "q": "puedo pagar con daviplata", "topic": "pagos" },
+    { "q": "cuándo es el dos por uno", "topic": "promo", "has": "martes" },
+    { "q": "tiene gluten el pan?", "topic": "alergenos" },
+    { "q": "quiero apartar una mesa para seis", "topic": "reserva" },
+    { "q": "arreglan parrillas", "topic": "no-se" },
+    { "q": "quién ganó el partido anoche", "topic": "no-se" },
+    { "q": "me prestan el baño", "topic": "no-se" },
+    { "q": "cuánto gana un cocinero", "topic": "no-se" },
+    { "q": "venden carbón por bultos", "topic": "no-se" }
   ]
 }

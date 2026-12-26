@@ -60,8 +60,18 @@ test("prices need a product, and follow-ups remember it", () => {
   b.reply("precio del vestido limón");
   assert.match(b.reply("¿y en talla 6?").text, /Vestido Limón.*talla 6 quedan 2/s);
   assert.match(b.reply("¿y en la 8?").text, /talla 8 está agotada/);
+  assert.deepEqual(b.reply("¿y si no le queda?").topics, ["cambios"]);
+  assert.match(b.reply("¿y cuánto vale?").text, /Vestido Limón/);
+  b.reply("¿hacen envíos?");
+  assert.match(b.reply("¿y cuánto vale?").text, /12\.000/);
   b.restart();
   assert.ok(!b.reply("¿y en talla 6?").text.startsWith("Vestido"));
+});
+
+test("a question about a treatment leaves it as the subject", () => {
+  const b = bot("arco");
+  assert.match(b.reply("quien hace la ortodoncia").text, /Ortiz/);
+  assert.match(b.reply("y cuanto cuesta").text, /180\.000/);
 });
 
 test("Pompón answers what the panel published", () => {

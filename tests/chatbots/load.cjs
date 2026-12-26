@@ -20,7 +20,7 @@ const lib = m.exports;
 const store = (change = () => {}) => {
   const content = lib.seedContent(() => "2030-01-01"), stock = lib.seedUnits();
   change(content, stock);
-  return { content, units: (id, size) => stock.find((r) => r.id === id)?.units[size] ?? 0 };
+  return { content, units: (id, size) => stock.find((r) => r.id === id)?.units[size] ?? 0, photo: (id) => `muestras/pompon/${id}.webp` };
 };
 const businesses = { pompon: () => lib.pompon(store()), "brasa-brava": lib.brasaBrava, arco: lib.arco };
 module.exports = { ...lib, store, businesses };

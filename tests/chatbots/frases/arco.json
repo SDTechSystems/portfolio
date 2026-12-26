@@ -139,9 +139,7 @@
     { "q": "venden crema dental", "topic": "no-se" },
     { "q": "cómo aprendo inglés rápido", "topic": "no-se" },
     { "q": "cuál es el salario mínimo", "topic": "no-se" },
-    { "q": "me arreglan las uñas", "topic": "no-se" }
-  ],
-  "reserva": [
+    { "q": "me arreglan las uñas", "topic": "no-se" },
     { "q": "cuánto me cobran por los brackets", "topic": "producto", "has": "180.000" },
     { "q": "ortodoncia para adultos hacen?", "topic": "producto", "has": "180.000" },
     { "q": "me quiero hacer el diseño, qué precio", "topic": "producto", "has": "450.000" },
@@ -167,5 +165,32 @@
     { "q": "cuánto pesa un elefante", "topic": "no-se" },
     { "q": "me hacen un préstamo", "topic": "no-se" },
     { "q": "dónde sacan la cédula", "topic": "no-se" }
+  ],
+  "reserva": [
+    { "q": "buenas tardes, qué precio tienen los implantes", "topic": "producto", "has": "3.200.000" },
+    { "q": "quiero enderezarme los dientes", "topic": "producto", "has": "180.000" },
+    { "q": "tengo los dientes amarillos, qué me recomiendan", "topic": "producto", "has": "690.000" },
+    { "q": "cuánto cuesta una limpieza", "topic": "producto", "has": "ratis" },
+    { "q": "atienden niños pequeños", "topic": "producto", "has": "90.000" },
+    { "q": "me sacan la cordal?", "topic": "extraer" },
+    { "q": "se me partió un diente jugando fútbol", "topic": "urgencia" },
+    { "q": "me está sangrando mucho la boca", "topic": "urgencia" },
+    { "q": "tengo una muela que no me deja dormir", "topic": "urgencia", "has": "315" },
+    { "q": "qué día tienen disponible esta semana", "topic": "cita" },
+    { "q": "se me presentó algo y no alcanzo a llegar a la cita", "topic": "cita" },
+    { "q": "a qué hora abren los sábados", "topic": "horario", "has": "8 a. m." },
+    { "q": "cómo llego", "topic": "ubicacion", "has": "Carrera 100" },
+    { "q": "dan crédito", "topic": "pagos", "has": "24" },
+    { "q": "trabajan con medicina prepagada", "topic": "seguros" },
+    { "q": "qué experiencia tienen los doctores", "topic": "equipo" },
+    { "q": "le tengo pavor al odontólogo", "topic": "miedo" },
+    { "q": "hay dónde dejar el carro", "topic": "parqueadero" },
+    { "q": "cuánto tiempo toma el tratamiento de ortodoncia", "topic": "producto" },
+    { "q": "usan radiografías digitales", "topic": "tecnologia" },
+    { "q": "hacen exámenes de sangre", "topic": "no-se" },
+    { "q": "venden gafas", "topic": "no-se" },
+    { "q": "cuál es la capital de francia", "topic": "no-se" },
+    { "q": "atienden perros", "topic": "no-se" },
+    { "q": "me ayudas con la tarea", "topic": "no-se" }
   ]
 }

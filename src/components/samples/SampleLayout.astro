@@ -3,6 +3,8 @@
 // business site. Content is in Spanish; fonts are self-hosted (SIL OFL, from Fontsource).
 import { sites, kindLabel } from '../../data/sites';
 import { waLink, waMessages } from '../../data/catalog';
+import { chatLooks } from '../../data/chatbots/looks';
+import ChatWidget from '../ChatWidget.astro';
 type Font = { family: string; file: string; weight: number; style?: 'normal' | 'italic' };
 const { slug, title, description, fonts, theme = '#111', frames = false } = Astro.props as { /** Lets the page show other pages of this site inside it. */ frames?: boolean; slug: string; title: string; description: string; fonts: Font[]; theme?: string };
 const base = import.meta.env.BASE_URL;
@@ -34,6 +36,7 @@ const preload = fonts.slice(0, 2);
     <a class="sd-bar-cta" href={wa} target="_blank" rel="noopener noreferrer">Quiero una así <span aria-hidden="true">↗</span></a>
   </div>
   <slot />
+ {Object.hasOwn(chatLooks, slug) && <ChatWidget slug={slug} name={brand} />}
   <dialog class="sd-order" id="sd-order" aria-labelledby="sd-order-title">
     <p class="sd-order-tag">Vista previa</p>
     <h2 id="sd-order-title">Así llegaría el mensaje al negocio</h2>

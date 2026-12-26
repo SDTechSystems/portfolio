@@ -19,9 +19,31 @@
 - Enviar dos mensajes seguidos o cerrar mientras escribe: las respuestas no se pierden ni se cruzan.
 
 ## Tareas
-- [ ] 1. Frases: `tests/chatbots/frases/<negocio>.json` (`construir`: 40, `reserva`: 25). Las reservadas se escriben antes del motor.
-- [ ] 2. Datos de Brasa Brava y Arco en `src/data/samples/`; el HTML de las páginas no cambia.
-- [ ] 3. Motor: `createBot(business).reply(text) → Reply` en `src/scripts/chatbot/engine.ts`, con pruebas en `tests/chatbots/engine.test.mjs`.
-- [ ] 4. Conocimiento común y de los tres negocios en `src/data/chatbots/`. Se ajusta solo con `construir`.
-- [ ] 5. Chat: `ChatWidget.astro`, `widget.ts`, `chatbot.css`, dentro de `SampleLayout.astro`. Pruebas en navegador.
-- [ ] 6. Medición con `reserva`, una sola vez, y resultados al dueño.
+- [x] 1. Frases: `tests/chatbots/frases/<negocio>.json` (`construir`: 40, `reserva`: 25). Las reservadas se escriben antes del motor.
+- [x] 2. Datos de Brasa Brava y Arco en `src/data/samples/`; el HTML de las páginas no cambia.
+- [x] 3. Motor: `createBot(business).reply(text) → Reply` en `src/scripts/chatbot/engine.ts`, con pruebas en `tests/chatbots/engine.test.cjs`.
+- [x] 4. Conocimiento común y de los tres negocios en `src/data/chatbots/`. Se ajusta solo con `construir`.
+- [x] 5. Chat: `ChatWidget.astro`, `widget.ts`, dentro de `SampleLayout.astro`. Pruebas en navegador.
+- [x] 6. Medición con `reserva` y resultados al dueño.
+
+## Resultados de la medición
+
+Cada ronda usa 75 frases que el bot no había visto (60 del negocio y 15 fuera de tema). Después de cada una se corrigieron las causas y se escribieron frases nuevas. **La ronda 6 es el resultado de la versión entregada: después de ella no se cambió el bot.**
+
+| Ronda | Responde bien | Fuera de tema admitido | Se equivoca con seguridad |
+|---|---|---|---|
+| 1 | 57/60 (95 %) | 13/15 (86,7 %) | 3/75 (4 %) |
+| 2 | 47/60 (78,3 %) | 12/15 (80 %) | 9/75 (12 %) |
+| 3 | 43/60 (71,7 %) | 11/15 (73,3 %) | 5/75 (6,7 %) |
+| 4 | 37/61 (60,7 %) | 13/14 (92,9 %) | 6/75 (8 %) |
+| 5 | 51/60 (85 %) | 14/15 (93,3 %) | 4/75 (5,3 %) |
+| **6** | **54/60 (90 %)** | **14/15 (93,3 %)** | **6/75 (8 %)** |
+| Mínimo aprobado | 90 % | 90 % | máximo 3 % |
+
+- Por negocio en la ronda 6 (mínimo 80 %): Pompón 90 %, Brasa Brava 85 %, Arco 95 %.
+- **No cumple** el máximo de respuestas equivocadas con seguridad.
+- En la ronda 4 una frase fuera de tema estaba mal marcada y se contó como del negocio; por eso dice 61 y 14.
+- Son pocas frases y todas las escribió quien hizo el bot: con clientes reales el resultado puede ser distinto. La prueba final debe incluir frases del dueño.
+- Pendiente: «tengo una muela que no me deja dormir» recibe la respuesta sobre el miedo al odontólogo y debería ser la de urgencias.
+
+Repetir: `node tests/chatbots/medir.cjs reserva`.

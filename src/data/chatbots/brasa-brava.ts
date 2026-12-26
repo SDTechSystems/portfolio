@@ -9,6 +9,7 @@ const price = Object.fromEntries(Object.values(menu).flat().map(([name, , value]
 const lines = (group: string) => menu[group].map(([name, , value]) => `• ${name}: ${cop(value)}`).join('\n');
 const toMenu = { label: 'Ver el menú', href: '#menu' }, toCombos = { label: 'Ver los combos', href: '#combos' }, toSites = { label: 'Ver las sedes', href: '#sedes' };
 const order = (item: string) => `¡Hola Brasa Brava! Quiero pedir:\n1 × ${item} (${cop(price[item])})\nDirección: \nPago: efectivo o transferencia`;
+const photo = (c: (typeof combos)[number]) => ({ src: `muestras/brasa-brava/${c.slot}.webp`, alt: `Combo ${c.name}` });
 const COMBOS = '¿Qué combos hay?', SENT = '¿Hacen domicilios?', HOURS = '¿A qué hora abren?', MENU = 'Ver el menú', PAY = '¿Cómo puedo pagar?';
 
 /** Words people use for each dish. */
@@ -33,13 +34,13 @@ const dishes: Topic[] = Object.entries(menu).flatMap(([group, rows]) => rows.map
   return {
     id: 'producto', key: name, weight: 1.1, ask: `¿Cuánto vale ${name.startsWith('La ') ? name.replace('La ', 'la ') : name}?`, when: names[name], follow,
     say: read => combo && read.has('combo')
-      ? { text: `El combo ${name} vale ${cop(combo.price)}. ${combo.desc}`, options: [COMBOS, SENT], link: toCombos, person: `¡Hola Brasa Brava! Quiero pedir:\n1 × Combo ${name} (${cop(combo.price)})\nDirección: \nPago: efectivo o transferencia` }
+      ? { text: `El combo ${name} vale ${cop(combo.price)}. ${combo.desc}`, options: [COMBOS, SENT], link: toCombos, person: `¡Hola Brasa Brava! Quiero pedir:\n1 × Combo ${name} (${cop(combo.price)})\nDirección: \nPago: efectivo o transferencia`, photo: photo(combo) }
       : { text: `${name} vale ${cop(value)}: ${about.charAt(0).toLowerCase()}${about.slice(1)}.${combo ? ` En combo queda en ${cop(combo.price)}.` : ''}`, options: combo ? [`¿Qué trae el combo ${name}?`, SENT] : [MENU, SENT], link: toMenu, person: order(name) },
   };
 }));
 const comboTopics: Topic[] = combos.map(c => ({
   id: 'producto', key: `combo ${c.name}`, weight: 1.2, ask: `¿Qué trae el combo ${c.name}?`, follow, when: [...names[c.name], ...(c.name === 'La Brava' ? ['picante'] : [])].map(p => `combo ${p}`),
-  say: () => ({ text: `El combo ${c.name} vale ${cop(c.price)}. ${c.desc}`, options: [SENT, PAY], link: toCombos, person: `¡Hola Brasa Brava! Quiero pedir:\n1 × Combo ${c.name} (${cop(c.price)})\nDirección: \nPago: efectivo o transferencia` }),
+  say: () => ({ text: `El combo ${c.name} vale ${cop(c.price)}. ${c.desc}`, options: [SENT, PAY], link: toCombos, person: `¡Hola Brasa Brava! Quiero pedir:\n1 × Combo ${c.name} (${cop(c.price)})\nDirección: \nPago: efectivo o transferencia`, photo: photo(c) }),
 }));
 const group = (id: string, name: string, ask: string, when: string[]): Topic => ({ id, ask, when, weight: 1.1, say: () => ({ text: `${name}:\n${lines(name)}`, options: [COMBOS, SENT], link: toMenu }) });
 const covered = delivery.place.replace(/^Toda /, 'toda ').replace(/\.$/, '');
@@ -68,7 +69,7 @@ const topics: Topic[] = [
   { id: 'ubicacion', weight: 1.1, ask: '¿Dónde quedan?', when: ['parte|zona|lugar|barrio medellin|ciudad|quedan|estan|poblado|laureles', 'restaurante queda|donde|ubicad*', 'ir local|restaurante', 'donde sede*|local*|restaurante', 'cuantas sedes', 'sedes', 'cerca|mapa|waze|maps', 'punto|sucursal*', 'puedo ir', 'comer alla|ahi|local|sitio', 'donde quedan|queda|estan|ubicados|es|encuentro', 'ubicac*|ubicad*', 'direccion', 'direccion laureles|poblado', 'sede', 'sede laureles|poblado|cual*', 'como llego', 'laureles', 'poblado', 'local'],
     say: () => ({ text: `Estamos en Medellín:\n• ${laureles.name}: ${laureles.place.split(' · ')[0]}\n• ${poblado.name}: ${poblado.place.split(' · ')[0]}`, options: [HOURS, SENT], link: toSites }) },
   { id: 'parqueadero', ask: '¿Tienen parqueadero?', when: ['llevar|entrar|recib* perro|mascota*', 'parque*', 'carro|moto dejar|parquear|guardar', 'mascota*', 'wifi', 'terraza', 'silla ruedas', 'accesib*'], say: () => ({ text: 'Ese detalle de las sedes no lo tengo. Te dejo el mensaje listo para que el equipo te confirme.', options: ['¿Dónde quedan?', HOURS], person: '¡Hola Brasa Brava! Tengo una pregunta sobre una sede: ' }) },
-  { id: 'domicilio', weight: 1.1, ask: SENT, when: ['cuanto pago domicilio|envio', 'pagar domicilio', 'llega*|traen|llevan|mandan casa|apartamento|oficina|barrio', 'minimo domicilio|pedido|gratis', 'a domicilio', 'traer*|mandar*|llevar* casa|apartamento|oficina|barrio', 'mandan|envian|llevan|traen|despachan a|hasta', 'cobran domicilio|envio', 'costo|precio|valor domicilio|envio', 'domicilio tiene costo', 'domiciliari*', 'pedir casa', 'sabaneta|envigado llevan|traen|mandan|llega*|domicilio*', 'domicilio*', 'domicilio cuanto|gratis|vale|costo', 'envi*', 'envio gratis', 'llevan a|hasta', 'traen a|hasta', 'reparten', 'cobertura', 'envigado|sabaneta|itagui|bello|medellin|belen|estrella|rionegro', 'llegan a|hasta', 'rappi|didi'],
+  { id: 'domicilio', weight: 1.1, ask: SENT, follow: ['cuanto', 'precio', 'vale', 'cuesta', 'valor', 'gratis'], when: ['cuanto pago domicilio|envio', 'pagar domicilio', 'llega*|traen|llevan|mandan casa|apartamento|oficina|barrio', 'minimo domicilio|pedido|gratis', 'a domicilio', 'traer*|mandar*|llevar* casa|apartamento|oficina|barrio', 'mandan|envian|llevan|traen|despachan a|hasta', 'cobran domicilio|envio', 'costo|precio|valor domicilio|envio', 'domicilio tiene costo', 'domiciliari*', 'pedir casa', 'sabaneta|envigado llevan|traen|mandan|llega*|domicilio*', 'domicilio*', 'domicilio cuanto|gratis|vale|costo', 'envi*', 'envio gratis', 'llevan a|hasta', 'traen a|hasta', 'reparten', 'cobertura', 'envigado|sabaneta|itagui|bello|medellin|belen|estrella|rionegro', 'llegan a|hasta', 'rappi|didi'],
     say: read => {
       const out = read.has('itagui|bello|estrella|rionegro|caldas|copacabana');
       return { text: `${out ? 'Por ahora no llegamos hasta allá. ' : ''}Llevamos domicilios a ${covered}. Es gratis desde ${cop(FREE_FROM)}; por debajo de ese valor, el equipo te confirma el costo según tu dirección.`, options: ['¿Cuánto se demora?', PAY], link: toSites };

@@ -139,9 +139,7 @@
     { "q": "me recomiendas un pediatra", "topic": "no-se" },
     { "q": "cuánto gana un vendedor ahí", "topic": "no-se" },
     { "q": "tienen teteros", "topic": "no-se" },
-    { "q": "qué significa pompón", "topic": "no-se" }
-  ],
-  "reserva": [
+    { "q": "qué significa pompón", "topic": "no-se" },
     { "q": "buen día, qué precio tiene el gorro ese del pompón grande", "topic": "producto", "has": "34.900" },
     { "q": "queda overol para niño de 6?", "topic": "producto", "has": "89.900" },
     { "q": "mi hija de 4 necesita pijama, cuánto", "topic": "producto", "has": "59.900" },
@@ -167,5 +165,32 @@
     { "q": "venden flores", "topic": "no-se" },
     { "q": "cuánto cuesta un pasaje a cartagena", "topic": "no-se" },
     { "q": "me puedes escribir un poema", "topic": "no-se" }
+  ],
+  "reserva": [
+    { "q": "holi, a cómo el osito de peluche", "topic": "producto", "has": "59.900" },
+    { "q": "el vestidito amarillo todavía lo tienen?", "topic": "producto", "has": "74.900" },
+    { "q": "busco ropa para bebé de 9 meses", "topic": "producto" },
+    { "q": "me interesa el overol, qué tallas quedan", "topic": "producto", "has": "89.900" },
+    { "q": "hay medias o zapatos para niña", "topic": ["producto", "catalogo"] },
+    { "q": "quisiera una pijama calientica", "topic": "producto", "has": "59.900" },
+    { "q": "cuál es la prenda más económica", "topic": "producto", "has": "34.900" },
+    { "q": "si llevo dos cosas me rebajan algo?", "topic": "descuento" },
+    { "q": "cuánto sale mandarlo a pasto", "topic": "envio", "has": "12.000" },
+    { "q": "llega antes del 31?", "topic": "demora" },
+    { "q": "se me olvidó poner el cupón", "topic": "descuento" },
+    { "q": "puedo devolver algo que no le gustó a la niña", "topic": "cambios" },
+    { "q": "reciben nequi", "topic": "pagos" },
+    { "q": "mi niña mide 98 cm", "topic": "tallas" },
+    { "q": "qué talla es para 18 meses", "topic": "tallas" },
+    { "q": "tienen punto físico para ir a ver la ropa", "topic": "ubicacion" },
+    { "q": "el algodón es orgánico?", "topic": "telas" },
+    { "q": "compré hace una semana y nada que llega", "topic": ["pedido", "demora"] },
+    { "q": "necesito que alguien me atienda", "topic": "persona" },
+    { "q": "lo empacan para regalo?", "topic": "regalo" },
+    { "q": "venden ropa para adultos", "topic": "no-se" },
+    { "q": "cómo le quito el pañal a mi hijo", "topic": "no-se" },
+    { "q": "cuánto vale un celular", "topic": "no-se" },
+    { "q": "qué hora es en españa", "topic": "no-se" },
+    { "q": "me recomiendas un pediatra", "topic": "no-se" }
   ]
 }

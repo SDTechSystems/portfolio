@@ -6,7 +6,7 @@ import { cop } from '../../scripts/sample-db';
 import { COUPON, finalPrice, FREE_FROM, HOME, pageSlug, SHIPPING, type Content, type Product } from '../samples/pompon';
 import { business, list, PERSON } from './comun';
 
-export type Store = { content: Content; units: (product: string, size: string) => number };
+export type Store = { content: Content; units: (product: string, size: string) => number; /** Address of a photo by its id, empty if it has none. */ photo: (id: string) => string };
 const SENT = '¿Cuánto cuesta el envío?', SIZE = '¿Qué talla le sirve?', CHANGE = '¿Y si no le queda?', SEE = '¿Qué venden?', PAY = '¿Cómo puedo pagar?', OFFERS = '¿Qué hay en oferta?', GIFT = 'Busco un regalo';
 /** Words people use for the sample products; new ones are found by their name. */
 const names: Record<string, string[]> = {
@@ -15,7 +15,7 @@ const names: Record<string, string[]> = {
   'camiseta-rayas': ['para frio|fresco', 'camiset*', 'camiseta', 'camiseta rayas|manga', 'rayas', 'camisa|buzo|blusa', 'manga larga'], 'tenis-mini': ['correa|velcro|cordon*|amarrar', 'zapatos|zapatillas|sandalias', 'tenis', 'tenis', 'tenis mini', 'zapato*', 'zapatilla', 'calzado'],
   'gorro-pompon': ['gorr*', 'gorro', 'gorro pompon|tejido|lana', 'gorra'], 'oso-peluche': ['osito peluche|bufanda', 'bufanda', 'juguet*', 'oso', 'peluche', 'oso peluche|benito', 'peluche oso', 'juguete|muneco', 'benito'],
 };
-const follow = ['cuanto', 'precio', 'vale', 'valen', 'cuesta', 'valor', 'talla', 'queda', 'quedan', 'disponible', 'agotado', 'unidades', 'tiene', 'tienen', 'oferta', 'numero', 'tamano', 'color*', 'material'];
+const follow = ['cuanto', 'precio', 'vale', 'valen', 'cuesta', 'valor', 'talla', 'quedan', 'disponible', 'agotado', 'unidades', 'tiene', 'tienen', 'oferta', 'numero', 'tamano', 'color*', 'material'];
 
 /** Age in months, height in cm and budget found in the message. "una niña de 4" counts as years. */
 export function child(read: Read) {
@@ -34,15 +34,15 @@ export function child(read: Read) {
   return { months, height, budget };
 }
 
-export function pompon({ content, units }: Store) {
+export function pompon({ content, units, photo }: Store) {
   const products = content.products.filter(p => p.visible), left = (p: Product) => p.sizes.filter(s => units(p.id, s.id) > 0);
   const single = (p: Product) => p.sizes.length === 1 && /^[úu]nica$/i.test(p.sizes[0].name);
   const cost = (p: Product) => p.sale !== null && p.sale < p.price ? `${cop(p.sale)} (antes ${cop(p.price)})` : cop(finalPrice(p));
   const row = (p: Product) => `• ${p.name}: ${cost(p)}${left(p).length ? '' : ' · agotado'}`;
   const ask = (p: Product) => `¿Cuánto vale ${p.name}?`;
-  const shop = { label: 'Ver la tienda', href: '?' }, order = (p: Product, size = '') => `Hola, Pompón. Me interesa: ${p.name}${size && !single(p) ? `, talla ${size}` : ''}.`;
+  const shop = { label: 'Ver la tienda', href: '?', page: HOME }, order = (p: Product, size = '') => `Hola, Pompón. Me interesa: ${p.name}${size && !single(p) ? `, talla ${size}` : ''}.`;
   const blocks = content.pages.filter(p => p.visible).flatMap(p => p.blocks.filter(b => b.visible).map(b => ({ ...b, page: p })));
-  const pageLink = (id: string, label: string) => { const p = blocks.find(b => b.id === id)?.page; return p && { label, href: p.id === HOME ? '?' : `?pagina=${encodeURIComponent(pageSlug(content, p))}` }; };
+  const pageLink = (id: string, label: string) => { const p = blocks.find(b => b.id === id)?.page; return p && { label, href: p.id === HOME ? '?' : `?pagina=${encodeURIComponent(pageSlug(content, p))}`, page: p.id }; };
   /** Answer written in the store's own questions, or none if the owner took it out. */
   const faq = (re: RegExp) => blocks.filter(b => b.type === 'preguntas').flatMap(b => b.items).find(i => re.test(i.a))?.b;
   /** Rows of the size table: name, months and height covered. */
@@ -72,7 +72,7 @@ export function pompon({ content, units }: Store) {
       const n = size.id ? units(p.id, size.id) : 0;
       stock = !size.id ? `No viene en talla ${size.name}. ${all}` : n > 0 ? `En talla ${size.name} ${n === 1 ? 'queda 1 unidad' : `quedan ${n} unidades`}.` : `La talla ${size.name} está agotada. ${on.length ? all : ''}`.trim();
     }
-    return { text: `${intro} ${stock}`, options: single(p) ? [SENT, PAY] : [SIZE, SENT, CHANGE], link: shop, person: order(p, size?.name) };
+    return { text: `${intro} ${stock}`, options: single(p) ? [SENT, PAY] : [SIZE, SENT, CHANGE], link: shop, person: order(p, size?.name), photo: photo(p.photo) ? { src: photo(p.photo), alt: p.name } : undefined };
   };
   const show = (rows: Product[], intro: string, more: string[]) => ({ text: `${intro}\n${rows.slice(0, 6).map(row).join('\n')}`, options: more, link: shop });
 
@@ -95,7 +95,7 @@ export function pompon({ content, units }: Store) {
     } },
     { id: 'catalogo', ask: SEE, when: ['que mas venden|tienen|hay|ofrecen', 'aparte ropa', 'que cosas', 'mostrar|muestra*|ver productos|ropa|modelos|disenos', 'modelos', 'disenos', 'referencias', 'que tipo ropa', 'novedades', 'inventario', 'que venden|tienen|hay|ofrecen|manejan', 'catalogo', 'productos', 'ropa', 'prendas', 'accesorio*', 'coleccion', 'ver tienda', 'lista precios', 'precios'], say: () => products.length ? show(products, 'Esto es lo que hay en la tienda:', [OFFERS, SIZE, SENT]) : { text: 'En este momento la tienda no tiene productos publicados.', options: [PERSON] } },
     { id: 'fuera-de-talla', weight: 1.3, ask: '¿Tienen ropa para adultos?', when: ['para mi esposo|esposa|novio|novia', 'adolescente|juvenil', 'ropa grandes', 'adulto*', 'ropa adulto|mujer|hombre|dama|caballero', 'para adulto|mujer|hombre|mama|papa', 'talla adulto|xl'], say: () => ({ text: 'Solo tenemos ropa infantil, de 0 meses a 8 años.', options: [SEE, GIFT] }) },
-    { id: 'envio', weight: 1.1, ask: SENT, when: ['transportadora', 'empresa envi*|mand*', 'envi*|mand*|despach*|llega*|llev* barranquilla|cartagena|cucuta|bucaramanga|pereira|manizales|armenia|ibague|neiva|pasto|popayan|villavicencio|monteria|sincelejo|valledupar|marta|tunja|medellin|cali|antioquia|valle|costa|bogota|soacha|chia', 'cuanto mandar*|enviar*|despachar*', 'hacen|tienen domicilio*|envio*|entrega*', 'manda* a|ciudad', 'hacen llegar', 'llega a|hasta', 'gratis envi*', 'servientrega|coordinadora|interrapidisimo', 'pueblo|municipio|departamento', 'fuera bogota', 'otra ciudad', 'gastos envi*', 'envi* pais|exterior', 'recoger', 'envi*', 'envi* cuanto|gratis|cuesta|vale|precio|hacen|cobran', 'domicilio', 'domicilio cuanto|cobran|vale|hacen', 'mandan a|hasta', 'mand* bogota|cali|medellin|barranquilla', 'despach*', 'flete', 'llegan a|hasta', 'todo pais', 'contra pais'],
+    { id: 'envio', weight: 1.1, ask: SENT, follow: ['cuanto', 'precio', 'vale', 'cuesta', 'valor', 'gratis'], when: ['transportadora', 'empresa envi*|mand*', 'envi*|mand*|despach*|llega*|llev* barranquilla|cartagena|cucuta|bucaramanga|pereira|manizales|armenia|ibague|neiva|pasto|popayan|villavicencio|monteria|sincelejo|valledupar|marta|tunja|medellin|cali|antioquia|valle|costa|bogota|soacha|chia', 'cuanto mandar*|enviar*|despachar*', 'hacen|tienen domicilio*|envio*|entrega*', 'manda* a|ciudad', 'hacen llegar', 'llega a|hasta', 'gratis envi*', 'servientrega|coordinadora|interrapidisimo', 'pueblo|municipio|departamento', 'fuera bogota', 'otra ciudad', 'gastos envi*', 'envi* pais|exterior', 'recoger', 'envi*', 'envi* cuanto|gratis|cuesta|vale|precio|hacen|cobran', 'domicilio', 'domicilio cuanto|cobran|vale|hacen', 'mandan a|hasta', 'mand* bogota|cali|medellin|barranquilla', 'despach*', 'flete', 'llegan a|hasta', 'todo pais', 'contra pais'],
       say: () => ({ text: `El envío cuesta ${cop(SHIPPING)} a todo el país y es gratis en compras desde ${cop(FREE_FROM)}.`, options: ['¿Cuánto se demora?', PAY], link: pageLink('b-preguntas', 'Ver envíos y cambios') }) },
     { id: 'demora', weight: 1.1, ask: '¿Cuánto se demora?', when: ['alcanz* llegar|llega*', 'llegar para|antes|sabado|lunes|viernes|domingo|navidad', 'urgente', 'llega*|recib*|entreg* antes|hoy|manana|navidad|diciembre|semana|dia|fecha', 'cuanto espera*', 'para cuando', 'cuanto llega|llegar|llegando|entregan', 'cuando entregan|entrega|llegaria|recibo', 'dias tarda*|demor*|llegar|habiles', 'tard* llegar|llega|entrega*', 'tiempo llega*', 'rapido llega*', 'llega manana|hoy', 'demor*', 'demor* cuanto|envi*|despach*', 'cuanto demor* envi*|despach*|pedido', 'cuanto tiempo llega|entrega|envi*', 'cuando llega', 'cuanto tarda', 'dias llega|entrega', 'tiempo entrega'],
       say: () => ({ text: 'El tiempo de entrega depende de tu ciudad y no lo tengo confirmado, así que prefiero no prometerte una fecha. El equipo te lo dice antes de pagar.', options: [SENT, PERSON], person: 'Hola, Pompón. ¿Cuánto se demora un envío a mi ciudad?\nCiudad: ' }) },
