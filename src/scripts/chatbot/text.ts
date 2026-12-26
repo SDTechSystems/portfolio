@@ -22,7 +22,7 @@ export function words(text: string): string[] {
 export const clauses = (text: string): string[] => fold(text.slice(0, 400)).split(/[?¿!¡;\n]+|[.,](?!\d)|\by\b|\btambien\b|\bademas\b/).map(s => s.trim()).filter(Boolean);
 
 /** How a word sounds in Latin American Spanish, so "embio" and "envío" agree. */
-const sound = (w: string) => w.replace(/h/g, '').replace(/v/g, 'b').replace(/qu(?=[ei])/g, 'k').replace(/c(?=[ei])|z/g, 's').replace(/ck|c|q/g, 'k').replace(/ll/g, 'y').replace(/m(?=[bp])/g, 'n').replace(/x/g, 's').replace(/ge/g, 'je').replace(/gi/g, 'ji').replace(/w/g, 'gu');
+const sound = (w: string) => w.replace(/ch/g, '%').replace(/h/g, '').replace(/v/g, 'b').replace(/qu(?=[ei])/g, 'k').replace(/c(?=[ei])|z/g, 's').replace(/ck|c|q/g, 'k').replace(/ll/g, 'y').replace(/m(?=[bp])/g, 'n').replace(/x/g, 's').replace(/ge/g, 'je').replace(/gi/g, 'ji').replace(/w/g, 'gu');
 /** The word itself plus its infinitive, its other gender, its singular and the word behind a diminutive ("gorrito", "baratico"). */
 const forms = (w: string): string[] => {
   const out = [w];
@@ -65,7 +65,7 @@ bien mal mejor peor bueno bonito bonita lindo linda rico rica grande pequeno peq
 enero febrero marzo abril mayo junio julio agosto septiembre octubre noviembre diciembre navidad puente temporada vacaciones fecha edad anito mesecito
 debo debe deben deberia deberiamos hacerme hacerse hacerle hagan hagas hiciera quisieran quieran pudiera pudieran darme darle dejarme decidir decidi elegir escoger escojo elijo revisar reviso conocer conozco contarme probar pruebo empezar empiezo terminar termino necesitar acabo acabar acabe sigue seguir sigo volver vuelvo vuelva regresar entrar entro salgo subir bajar tocar poner ponen quitar cambie cambiaron equivoque equivocado olvide perdi recibir recibo recibi mandaron enviaron enviar entregar entregan confirmar confirmame confirmar avisar avisan solicitar soliciten cotizar interes
 trabajo oficina casa apartamento finca edificio calle barrio esquina centro norte sur oriente occidente
-frio calor clima lluvia fresco comodo comoda elegante especial normal sencillo simple completo completa exacta exactamente aproximado mas menos minima incluido incluida disponible disponibles facil dificil posible seguro urgente rapido gratis
+frio calor clima lluvia fresco comodo comoda elegante especial normal sencillo simple completo completa exacta exactamente aproximado mas menos minima incluido incluida incluye incluyen incluir tamano grandes diferencia comparar notan nota adelante atras digital fisica virtual cancelo disponible disponibles facil dificil posible seguro urgente rapido gratis
 bogota medellin cali barranquilla cartagena cucuta bucaramanga pereira manizales armenia ibague neiva pasto popayan villavicencio monteria sincelejo valledupar riohacha tunja yopal quibdo florencia mocoa leticia arauca santa marta soledad soacha bello itagui envigado sabaneta rionegro palmira jamundi yumbo buga tulua chia zipaquira cajica duitama sogamoso girardot antioquia valle cundinamarca santander boyaca caldas risaralda quindio tolima huila narino cauca cordoba bolivar atlantico magdalena
 hola epa listo gracias favor disculpe disculpa perdon pena duda dudas pregunta preguntas preguntar informacion interesa interesado interesada quedaria vivo vivimos ciudad pais colombia zona lado nombre numero`.split(/\s+/).filter(Boolean));
 /** Words that look like another one the bots know: "medias" is not "medidas". */
@@ -75,7 +75,7 @@ export const everyday = (word: string): boolean => common.has(word) || forms(wor
 export const nearly = (word: string, pattern: string): boolean => {
   const prefix = pattern.endsWith('*'), p = sound(prefix ? pattern.slice(0, -1) : pattern), w = sound(word);
   if (common.has(word) || lookalike.has(word) || w.length < 5 || p.length < (prefix ? 6 : 5) || w[0] !== p[0]) return false;
-  const limit = Math.min(w.length, p.length) >= 9 ? 2 : 1;
+  const limit = !prefix && Math.min(w.length, p.length) >= 9 ? 2 : 1;
   const tries = prefix ? [p.length - 1, p.length, p.length + 1].map(n => w.slice(0, n)) : [w, w.replace(/s$/, '')];
   return tries.some(t => distance(t, p) <= limit);
 };

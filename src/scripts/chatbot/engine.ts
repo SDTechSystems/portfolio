@@ -12,7 +12,7 @@ export type Topic = {
   ask: string;
   /** Phrases that call the topic. All the words of a phrase must appear, in any order. "envi*" is a prefix and "a|b" an alternative. */
   when: string[];
-  /** Below 1 it only answers when nothing clearer matches. */
+  /** Below 1 it only answers when nothing clearer matches. Above 1, its words say more than others: "vegano" over "comer". */
   weight?: number;
   /** Only answers when the message has no unknown words: "cuánto vale" yes, "cuánto vale un iphone" no. */
   bare?: boolean;
@@ -37,6 +37,8 @@ const cue = [...request, 'cuanto', 'que', 'cual*', 'donde', 'como', 'cuando', 'q
 const light = new Set('precio precios valor que cual cuales cuanto como donde cuando quien quienes quiero quisiera puedo puede puedes hay tiene tienen tienes hacen hace venden vende ofrecen manejan una un su mi los no a en hoy ahora es esta estan son'.split(' '));
 const any = (word: string, list: string[]) => list.some(p => matches(word, p));
 const uid = (t: Topic) => `${t.id}:${t.key ?? ''}`;
+/** Products and topics with words of their own; the rest need more than one loose word. */
+const sure = (t: Topic) => !!t.first || !!t.follow || (t.weight ?? 1) > 1 || !strong(t);
 const strong = (t: Topic) => (t.weight ?? 1) >= 1;
 
 export function createBot(load: () => Business, now: () => Date = () => new Date()): Bot {
@@ -72,12 +74,14 @@ export function createBot(load: () => Business, now: () => Date = () => new Date
     const { read, found, known } = look(business, list);
     if (strange(list, known) && (found[0]?.score ?? 0) < 2 && !found[0]?.topic.first) return { read, loose: false, score: 0, topics: [] as Topic[] };
     // Greetings and generic questions only count when nothing clearer matches and little is left unread.
-    const unread = list.filter(w => !filler.has(w) && !any(w, request) && w.length > 3 && !/^\d/.test(w) && !everyday(w) && !known(w)).length, numbers = list.some(w => /^\d/.test(w));
-    const clear = found.some(f => strong(f.topic)) ? found.filter(f => strong(f.topic)) : found.filter(f => unread <= (f.topic.bare ? 0 : 1) && !(f.topic.bare && numbers));
+    const unread = list.filter(w => !filler.has(w) && !any(w, request) && w.length > 3 && !/^\d/.test(w) && !everyday(w) && !known(w)).length;
+    // A generic question may only hold generic words: "cuánto vale" yes, "cuánto vale una moto" no.
+    const plain = list.every(w => filler.has(w) || light.has(w) || any(w, request) || (everyday(w) && !/^\d/.test(w)) || found.some(f => f.topic.bare && f.topic.when.some(p => p.split(/[ |]/).some(x => matches(w, x)))));
+    const clear = found.some(f => strong(f.topic)) ? found.filter(f => strong(f.topic)) : found.filter(f => f.topic.bare ? plain : unread <= 1);
     const top = clear[0]?.score ?? 0;
     // One loose word next to unknown ones is not enough to be sure: "¿qué película recomiendas?".
-    const loose = clear.length > 0 && strong(clear[0].topic) && !clear[0].topic.first && !clear[0].topic.also?.(read) && unread > 0 && top < 1.5;
-    const safe = clear.find(f => f.topic.first && f.score >= top - 1);
+    const loose = clear.length > 0 && !sure(clear[0].topic) && !clear[0].topic.also?.(read) && unread > 0 && top < 1.5;
+    const safe = clear.find(f => f.topic.first && f.score >= top - 2);
     if (safe) return { read, loose: false, score: safe.score, topics: [safe.topic] };
     return { read, loose, score: top, topics: loose && unread > 1 ? [] : clear.filter(f => top - f.score < .05).map(f => f.topic) };
   }
