@@ -21,6 +21,21 @@ Para añadir un producto, usa un ID único en `projects.ts`, añade su traducci�
 
 Las capturas de las demos representan interfaces adaptadas o reconstruidas con datos ficticios. Las demos están disponibles en ambos idiomas; esto no implica que el producto original tenga la misma disponibilidad lingüística. Su alcance se describe en la ficha.
 
+## Chatbots
+
+- `src/data/chatbots/<negocio>.ts`: lo que sabe cada bot. Precios, horarios y existencias se leen de los datos de su página de muestra, para que nunca digan algo distinto.
+- `src/data/chatbots/comun.ts` y `situaciones.ts`: saludos, precios sin contexto, presupuestos, persona, preguntas trampa y otras situaciones que comparten todos.
+- `src/data/chatbots/looks.ts`: colores y letras del chat de cada negocio.
+- `src/scripts/chatbot/engine.ts` y `text.ts`: entienden la pregunta y eligen la respuesta. `widget.ts` maneja la ventana.
+- `src/data/chatbots-page.ts`: textos ES/EN de `/{idioma}/chatbots/`, preguntas sugeridas y tarifas de la calculadora.
+- `src/data/chatbots/demo.ts`: conversaciones que se escriben solas. Sus respuestas salen de los bots al compilar.
+
+Las tarifas de Meta y del proveedor de IA son de terceros y cambian. Antes de editarlas, revisa las páginas oficiales de `sources` y actualiza la fecha `checked`, que se muestra en la página. Los precios propios aparecen como «Según tu negocio» hasta que el propietario defina otros.
+
+Los bots de muestra no usan IA, no hacen solicitudes a otros servicios y no guardan la conversación. Cuando un negocio atiende a personas con dolor, alergias o un problema legal, el bot orienta y pasa a una persona; no diagnostica ni asesora.
+
+`npm run test:chatbots` comprueba las respuestas, los trece chats y la página. `node tests/chatbots/medir.cjs` mide aciertos con las frases de `tests/chatbots/frases/`. Al corregir un bot, suma la frase que falló.
+
 ## Accesibilidad y movimiento
 
 `Accessibility.astro` contiene el panel traducido: tamaño de texto, contraste, espaciado, subrayado de enlaces, reducción de movimiento y restablecimiento. Las preferencias se guardan en localStorage y se aplican en ambas versiones. No se envían a un servicio externo.

@@ -8,7 +8,14 @@ const el = <K extends keyof HTMLElementTagNameMap>(tag: K, cls = '', text = '') 
   const node = document.createElement(tag); if (cls) node.className = cls; if (text) node.textContent = text; return node;
 };
 
-export async function startChat(dialog: HTMLDialogElement) {
+type Hooks = {
+  /** Shows the message a person of the business would receive. */
+  order?: (text: string) => void;
+  /** Opens a link of an answer, when the page is not the one of the business. */
+  follow?: (link: NonNullable<Answer['link']>) => void;
+};
+/** Starts the chat inside `dialog`, which has data-slug and data-base. Returns how to ask something from outside. */
+export async function startChat(dialog: HTMLElement, hooks: Hooks = {}) {
   const $ = <T extends HTMLElement>(s: string) => dialog.querySelector<T>(s)!;
   const log = $('[data-cb-log]'), form = $<HTMLFormElement>('form'), input = $<HTMLInputElement>('input'), { slug, base } = dialog.dataset as { slug: string; base: string };
   const bot: Bot = createBot(await businesses[slug]());
@@ -16,7 +23,8 @@ export async function startChat(dialog: HTMLDialogElement) {
   const down = () => { log.scrollTop = log.scrollHeight; };
 
   function follow(link: NonNullable<Answer['link']>) {
-    if (dialog.matches(':modal')) dialog.close();
+    if (hooks.follow) { hooks.follow(link); return; }
+    if (dialog instanceof HTMLDialogElement && dialog.matches(':modal')) dialog.close();
     const own = link.page && document.querySelector<HTMLAnchorElement>(`a[data-page="${CSS.escape(link.page)}"]`);
     if (own) { own.click(); if (link.href === '?') document.querySelector('#tienda')?.scrollIntoView({ behavior: calm.matches ? 'auto' : 'smooth' }); return; }
     if (!link.href.startsWith('#')) { location.href = link.href; return; }
@@ -50,7 +58,7 @@ export async function startChat(dialog: HTMLDialogElement) {
     bubble.append(write(answer.text));
     if (answer.link || answer.person) {
       const row = el('div', 'cb-actions');
-      if (answer.person) { const b = el('button', 'cb-main', 'Escribirle al equipo'); b.type = 'button'; b.addEventListener('click', () => (window as any).sdOrder(answer.person)); row.append(b); }
+      if (answer.person) { const b = el('button', 'cb-main', 'Escribirle al equipo'); b.type = 'button'; b.addEventListener('click', () => (hooks.order ?? (window as any).sdOrder)(answer.person)); row.append(b); }
       if (answer.link) { const b = el('button', '', answer.link.label); b.type = 'button'; const link = answer.link; b.addEventListener('click', () => follow(link)); row.append(b); }
       bubble.append(row);
     }
@@ -77,4 +85,5 @@ export async function startChat(dialog: HTMLDialogElement) {
   form.addEventListener('submit', e => { e.preventDefault(); send(input.value); input.value = ''; });
   $('[data-cb-restart]').addEventListener('click', () => { restart(); input.focus(); });
   restart();
+  return { send };
 }

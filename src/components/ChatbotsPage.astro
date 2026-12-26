@@ -1,0 +1,273 @@
+---
+// Page of the chatbots service. The page wears the colours and letters of the business that is talking.
+import SiteLayout from './SiteLayout.astro';
+import SiteHeader from './SiteHeader.astro';
+import WhatsAppIcon from './WhatsAppIcon.astro';
+import ChatPanel from './ChatPanel.astro';
+import ChatTalk from './ChatTalk.astro';
+import '../styles/chat.css';
+import { waLink, type Locale } from '../data/catalog';
+import { sites } from '../data/sites';
+import { chatLooks, lookVars, lookFonts } from '../data/chatbots/looks';
+import { talks, found } from '../data/chatbots/demo';
+import { chatbotsCopy, suggestions, rates, sources, checked } from '../data/chatbots-page';
+const { locale } = Astro.props as { locale: Locale };
+const c = chatbotsCopy[locale], es = locale === 'es', base = import.meta.env.BASE_URL, wa = waLink(c.waMessage);
+const shops = sites.filter(s => chatLooks[s.slug]);
+const logo = (slug: string) => `${base}marcas/${slug}/logo-simbolo.svg`;
+const cop = (n: number) => '$' + n.toLocaleString('es-CO');
+const date = new Date(`${checked}T12:00:00Z`).toLocaleDateString(es ? 'es-CO' : 'en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
+// What the script needs of each business.
+const data = Object.fromEntries(shops.map(s => [s.slug, { name: s.name, vars: lookVars(s.slug), upper: Boolean(chatLooks[s.slug].upper), ideas: suggestions[s.slug], see: c.see(s.name) }]));
+const first = shops[0];
+---
+<SiteLayout locale={locale} title={c.title} description={c.description} path="chatbots/">
+  <SiteHeader locale={locale} section="chatbots" path="chatbots/" />
+  <style is:global is:inline set:html={lookFonts(base)}></style>
+  <main id="contenido" class="cp">
+    <section class="cp-hero" data-hero aria-labelledby="cp-h1">
+      <h1 id="cp-h1" class="cp-sr">{c.h1}</h1>
+      {talks.map((t, i) => (
+        <div class:list={['cp-slide', `cp-${t.slug}`, i === 0 && 'is-on']} style={lookVars(t.slug)} data-slide={t.slug}>
+          <div class="wrap cp-hero-in">
+            <div class="cp-hero-copy">
+              <p class="cp-title" aria-hidden="true">{c.h1}</p>
+              <p class="cp-lead">{c.lead}</p>
+              <div class="cp-actions"><a class="cp-btn cp-solid" href="#probar">{c.try}</a><a class="cp-btn cp-line" href={wa} target="_blank" rel="noopener noreferrer"><WhatsAppIcon />{c.wa}</a></div>
+              {c.spanish && <p class="cp-lang">{c.spanish}</p>}
+            </div>
+            <ChatTalk talk={t} label={c.phone(t.name)} />
+          </div>
+        </div>
+      ))}
+      <div class="wrap cp-tabs-wrap" data-tabs hidden><div class="cp-tabs" role="group" aria-label={c.heroTabs}>
+        {talks.map((t, i) => <button type="button" data-go={t.slug} aria-pressed={String(i === 0)}>{t.name}</button>)}
+        <button type="button" class="cp-pause" data-pause data-play={c.play} aria-label={c.pause}><svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true"><path class="cp-ii" d="M7 5h4v14H7zM13 5h4v14h-4z"/><path class="cp-go" d="M8 5l11 7-11 7z"/></svg></button>
+      </div></div>
+    </section>
+
+    <section id="probar" class="cp-try" data-try style={lookVars(first.slug)} aria-labelledby="cp-try">
+      <div class="cp-coat" data-coat aria-hidden="true"></div>
+      <div class="wrap cp-try-in">
+        <div class="cp-try-copy">
+          <h2 id="cp-try">{c.tryH}</h2>
+          <p>{c.tryP}</p>
+          <div class="cp-shops" role="group" aria-label={c.pick}>
+            {shops.map((s, i) => <button type="button" data-shop={s.slug} aria-pressed={String(i === 0)}><span class="cp-logo"><img src={logo(s.slug)} alt="" width="44" height="44" loading="lazy" /></span><span><b>{s.name}</b><small>{s.sector[locale]}</small></span></button>)}
+          </div>
+        </div>
+        <div class="cp-stage">
+          <div class:list={['cb', 'cp-chat', chatLooks[first.slug].upper && 'is-upper']} data-chat lang="es" data-base={base} data-slug={first.slug}><ChatPanel slug={first.slug} name={first.name} /></div>
+          <p class="cp-wait" data-wait data-failed={c.failed} role="status">{c.loading}</p>
+          <noscript><p class="cp-noscript">{c.noScript}</p></noscript>
+        </div>
+        <div class="cp-ideas" data-ideas-box><h3>{c.ideas}</h3><div data-ideas></div><a data-see href={`${base}muestras/${first.slug}/`}>{c.see(first.name)}</a></div>
+      </div>
+    </section>
+
+    <section class="wrap cp-sec" data-ways aria-labelledby="cp-ways">
+      <div class="cp-head"><h2 id="cp-ways">{c.waysH}</h2><p>{c.waysP}</p></div>
+      <div class="cp-asks" role="group" aria-label={c.waysP}>{c.questions.map((q, i) => <button type="button" data-ask-all={i} aria-pressed={String(i === 0)}>{q}</button>)}</div>
+      <div class="cp-ways">{c.ways.map(w => (
+        <article>
+          <h3>{w.name}</h3><p class="cp-for">{w.for}</p>
+          <div class="cp-answer"><p class="cp-ghost" aria-hidden="true">{[...w.answers].sort((a, b) => b.length - a.length)[0]}</p><p data-answers={JSON.stringify(w.answers)}>{w.answers[0]}</p></div>
+          <dl>{w.facts.map(([k, v]) => <div><dt>{k}</dt><dd>{v}</dd></div>)}</dl>
+        </article>))}
+      </div>
+    </section>
+
+    <section class="cp-how" aria-labelledby="cp-how">
+      <div class="wrap cp-sec">
+        <h2 id="cp-how">{c.howH}</h2>
+        <ol class="cp-steps cb" style={lookVars('pompon')} data-steps>
+          <li><div><h3>{c.steps[0].h}</h3><p>{c.steps[0].p}</p></div><div class="cp-view"><p class="cp-say">{c.message.join(' ').replace(' ?', '?')}</p></div></li>
+          <li><div><h3>{c.steps[1].h}</h3><p>{c.steps[1].p}</p></div><div class="cp-view"><p class="cp-say cp-read">{c.message[0]} <mark>{c.message[1]}</mark> {c.message[2]} <mark>{c.message[3]}</mark>{c.message[4]}</p><p class="cp-tags"><span>{c.girl}</span><span>{c.size}</span></p></div></li>
+          <li><div><h3>{c.steps[2].h}</h3><p>{c.steps[2].p}</p></div><div class="cp-view"><ul class="cp-stock" lang="es">{found.map((f, i) => <li class:list={[i === 0 && 'is-hit']} style={`--i:${i}`}><span>{f.name}</span><b>{cop(f.price)}</b><small lang={locale}>{c.left(f.units)}</small></li>)}</ul></div></li>
+          <li><div><h3>{c.steps[3].h}</h3><p>{c.steps[3].p}</p></div><div class="cp-view"><p class="cp-back">{c.reply}</p><p class="cp-say cp-second">{c.big}</p><p class="cp-back">{c.bigReply}<span class="cp-pass">{c.person}</span></p></div></li>
+        </ol>
+      </div>
+    </section>
+
+    <section class="wrap cp-sec cp-cost" data-cost data-rates={JSON.stringify(rates)} data-text={JSON.stringify({ aiTo: c.aiTo, none: c.none, included: c.included, notUsed: c.notUsed, free: c.free('{n}'), over: c.over('{n}'), between: c.between('{a}', '{b}'), chats: c.chatsOut('{n}') })} aria-labelledby="cp-cost">
+      <div class="cp-cost-copy">
+        <h2 id="cp-cost">{c.costH}</h2><p>{c.costP}</p>
+        <form class="cp-controls" data-controls>
+          <fieldset><legend>{c.wayLabel}</legend>{c.ways.map((w, i) => <label><input type="radio" name="way" value={w.id} checked={i === 0} /><span>{w.name}</span></label>)}</fieldset>
+          <fieldset><legend>{c.where}</legend><label><input type="radio" name="place" value="app" checked /><span>{c.app}</span></label><label><input type="radio" name="place" value="site" /><span>{c.site}</span></label><p class="cp-hint" data-meta-only hidden>{c.metaOnly}</p></fieldset>
+          <label class="cp-range" for="cp-chats">{c.chats}</label>
+          <div class="cp-range-row"><input id="cp-chats" type="range" min="50" max="3000" step="50" value="300" /><output for="cp-chats" data-chats>{c.chatsOut('300')}</output></div>
+        </form>
+      </div>
+      <div class="cp-bill" aria-live="polite">
+        <h3>{c.bill}</h3>
+        <dl>
+          <div><dt>{c.setup[0]}<small>{c.setup[1]}</small></dt><dd>{c.setup[2]}</dd></div>
+          <div><dt>{c.care[0]}<small>{c.care[1]}</small></dt><dd>{c.care[2]}</dd></div>
+          <div><dt>{c.aiLine}<small data-ai-to>{c.aiTo.prepared}</small></dt><dd data-ai>{c.none}</dd></div>
+          <div><dt>{c.waLine}<small>{c.waTo}</small></dt><dd data-wa>{c.over((300 * rates.repliesPerChat - rates.freeMessages).toLocaleString(es ? 'es-CO' : 'en-US'))}</dd></div>
+        </dl>
+      </div>
+      <details class="cp-assume"><summary>{c.assumeH}</summary><ul>{c.assume.map(a => <li>{a}</li>)}</ul></details>
+      <p class="cp-sources">{c.sourcesH} <time datetime={checked}>{date}</time>: <a href={sources.whatsapp} target="_blank" rel="noopener noreferrer">{c.srcWa}</a>, <a href={sources.ai} target="_blank" rel="noopener noreferrer">{c.srcAi}</a>.</p>
+    </section>
+
+    <section class="cp-need" aria-labelledby="cp-need"><div class="wrap cp-sec cp-split">
+      <h2 id="cp-need">{c.needH}</h2>
+      <ul>{c.need.map(([h, p]) => <li><h3>{h}</h3><p>{p}</p></li>)}</ul>
+    </div></section>
+
+    <section class="wrap cp-sec cp-split" aria-labelledby="cp-faq">
+      <h2 id="cp-faq">{c.faqH}</h2>
+      <div class="cp-faq">{c.faq.map(([q, a], i) => <details open={i === 0}><summary>{q}</summary><p>{a}</p></details>)}</div>
+    </section>
+
+    <section class="cp-end" style={lookVars('pompon')} aria-labelledby="cp-end"><div class="wrap">
+      <h2 id="cp-end">{c.endH}</h2><p>{c.endP}</p>
+      <a class="cp-btn cp-solid" href={wa} target="_blank" rel="noopener noreferrer"><WhatsAppIcon />{c.wa}</a>
+    </div></section>
+
+    <dialog class="cp-order" data-order-box aria-labelledby="cp-order"><h2 id="cp-order">{c.orderH}</h2><p class="cp-order-text" data-order-text lang="es"></p><p>{c.orderP}</p><button type="button" class="cp-btn cp-solid" data-order-close>{c.orderClose}</button></dialog>
+    <script is:inline type="application/json" id="cp-data" set:html={JSON.stringify(data).replaceAll('<', '\\u003c')}></script>
+  </main>
+</SiteLayout>
+<script>import '../scripts/chatbots-page';</script>
+<style>
+  .cp{--sd-b:cubic-bezier(.16,1,.3,1);overflow-x:clip;font-size:1.0625rem;line-height:1.6}
+  .cp-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+  .cp h2{font-size:clamp(2rem,4.4vw,3.5rem);line-height:1.04;letter-spacing:-.03em;text-wrap:balance}
+  .cp-sec{padding-top:clamp(72px,10vw,136px);padding-bottom:clamp(72px,10vw,136px)}
+  .cp-btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:54px;padding:12px 26px;border:2px solid transparent;border-radius:16px;font-weight:700;font-size:1.0625rem;line-height:1.2;transition:transform .25s var(--sd-b)}
+  .cp-btn:hover{transform:translateY(-3px)}.cp-btn:active{transform:none}
+  .cp-btn :global(.wa-icon){width:21px;height:21px;fill:currentColor;flex:none}
+
+  /* Portada: three complete layers, one over the other. The next one opens as a circle from the phone. */
+  .cp-hero{position:relative;display:grid;isolation:isolate}
+  .cp-slide{grid-area:1/1;position:relative;z-index:0;visibility:hidden;display:grid;color:var(--cb-head-ink);background:var(--stage)}
+  .cp-slide.is-under{visibility:visible;z-index:1}.cp-slide.is-on{visibility:visible;z-index:2}
+  .cp-slide.is-opening{animation:cp-open 1.25s cubic-bezier(.7,0,.2,1)}
+  @keyframes cp-open{from{clip-path:circle(0 at var(--x,72%) var(--y,50%))}to{clip-path:circle(150% at var(--x,72%) var(--y,50%))}}
+  .cp-pompon{--stage:radial-gradient(circle at 103% 4%,#FFE066 0 190px,#0000 191px),radial-gradient(circle at 46% 118%,#5BB8EC 0 300px,#0000 301px),#FF8FB1}
+  .cp-brasa-brava{--stage:radial-gradient(ellipse at 74% 108%,#d8401a,#0000 58%),#8f1c0a}
+  .cp-arco{--stage:radial-gradient(circle at 74% 50%,#2b74cd 0 360px,#0000 361px),#17508f}
+  .cp .cp-hero-in{margin-top:0;margin-bottom:0}
+  .cp-hero-in{width:100%;display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr);gap:clamp(28px,5vw,80px);align-items:center;padding-top:48px;padding-bottom:124px}
+  .cp-hero-in>:global(.ct){justify-self:center}
+  .cp-title{font:800 clamp(2.9rem,6.5vw,6.2rem)/.98 var(--cb-title);letter-spacing:-.025em;text-wrap:balance}
+  .cp-brasa-brava .cp-title{font-weight:400;font-size:clamp(3.3rem,7.6vw,7.3rem);letter-spacing:0;line-height:1.02;text-transform:uppercase}
+  .cp-arco .cp-title{font-size:clamp(2.6rem,5.7vw,5.4rem);line-height:1.04;letter-spacing:-.04em}
+  .cp-lead{max-width:34em;margin-top:26px;font:500 clamp(1.1rem,1.5vw,1.3rem)/1.5 var(--cb-body)}
+  .cp-actions{display:flex;flex-wrap:wrap;gap:12px;margin-top:32px}
+  .cp-slide .cp-btn{font-family:var(--cb-body);border-radius:max(8px,var(--cb-r))}
+  .cp-solid{background:var(--cb-paper);color:var(--cb-ink)}
+  .cp-slide .cp-line{border-color:currentColor}
+  .cp-slide .cp-btn:focus-visible{outline:3px solid currentColor}.cp-slide .cp-solid:focus-visible{outline-color:var(--cb-head-ink)}
+  .cp-lang{margin-top:20px;font:500 1rem/1.5 var(--cb-body)}
+  .cp-tabs-wrap{grid-area:1/1;z-index:5;width:100%;margin-top:auto;margin-bottom:0;padding-bottom:36px;pointer-events:none}
+  .cp-tabs{display:inline-flex;flex-wrap:wrap;gap:4px;padding:6px;border-radius:20px;background:#07111F;pointer-events:auto}
+  .cp-tabs button{min-height:44px;padding:8px 18px;border:0;border-radius:14px;background:none;color:#F4F8FC;font-weight:600;font-size:1rem}
+  .cp-tabs button:hover{background:#ffffff1f}.cp-tabs button[aria-pressed=true]{background:#F4F8FC;color:#07111F}
+  .cp .cp-tabs .cp-pause{display:grid;place-items:center;width:44px;padding:0}.cp-go,.is-paused .cp-ii{display:none}.is-paused .cp-go{display:block}
+
+  /* Pruébalo: the colours of the chosen business open from its logo. */
+  .cp-try{position:relative;isolation:isolate;overflow:clip;background:var(--cb-paper);color:var(--cb-ink)}
+  .cp-coat{position:absolute;inset:0;z-index:-1;background:var(--cb-paper)}
+  .cp-coat.is-opening{animation:cp-open 1s cubic-bezier(.6,0,.2,1)}
+  .cp-try-in{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);grid-template-rows:auto 1fr;gap:26px clamp(28px,5vw,80px);padding-top:clamp(64px,8vw,110px);padding-bottom:clamp(64px,8vw,110px)}
+  .cp-try-copy{display:grid;gap:18px}.cp-try-copy>p{max-width:36em;font-family:var(--cb-body)}
+  .cp-try h2{font-family:var(--cb-title);letter-spacing:-.015em;line-height:1.1}
+  .cp-shops{display:grid;grid-template-columns:repeat(auto-fill,minmax(196px,1fr));gap:4px;margin:10px -10px 0}
+  .cp-shops button{display:flex;align-items:center;gap:12px;min-height:64px;padding:8px 10px;border:2px solid transparent;border-radius:16px;background:none;color:inherit;text-align:left;transition:background .2s}
+  .cp-shops button:hover{background:color-mix(in srgb,currentColor 9%,#0000)}.cp-shops button[aria-pressed=true]{border-color:currentColor}
+  .cp-shops b{display:block;font-weight:700;line-height:1.25}.cp-shops small{display:block;font-size:.875rem;line-height:1.35}
+  .cp-logo{display:grid;place-items:center;flex:none;width:46px;height:46px;border-radius:12px;background:#fff;box-shadow:0 0 0 1px #0000001a}.cp-logo img{width:34px;height:34px;object-fit:contain}
+  .cp-try :global(button:focus-visible),.cp-try :global(a:focus-visible){outline-color:currentColor}
+  .cp-stage{grid-row:1/3;grid-column:2;position:relative;align-self:start;position:sticky;top:112px}
+  .cp-chat{z-index:0;display:flex;flex-direction:column;height:clamp(520px,calc(100vh - 170px),680px);border-radius:var(--cb-r);background:var(--cb-paper);color:var(--cb-ink);overflow:hidden;box-shadow:0 0 0 1px var(--cb-line),0 34px 80px #0005}
+  .cp-wait{position:absolute;inset:auto 24px 50%;text-align:center}.cp-wait:empty{display:none}
+  :global(html:not(.js)) :is(.cp-chat,.cp-wait,.cp-shops,.cp-ideas,.cp-controls){display:none}
+  .cp-ideas{align-self:start;font-family:var(--cb-body)}.cp-ideas h3{font-size:1.0625rem;font-weight:700}
+  .cp-ideas>div{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 18px}
+  .cp-ideas :global(button){min-height:48px;padding:9px 16px;border:1.5px solid currentColor;border-radius:max(8px,calc(var(--cb-r)*.8));background:none;color:inherit;font:600 1rem/1.3 var(--cb-body);text-align:left}
+  .cp-ideas :global(button:hover){background:var(--cb-accent);color:var(--cb-accent-ink);border-color:var(--cb-accent)}.cp-ideas :global(small){display:block;font-size:.875rem;font-weight:500}
+  .cp-ideas a{display:inline-block;padding:10px 0;font-weight:700;text-decoration:underline;text-underline-offset:4px}
+
+  .cp-head{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:20px clamp(28px,5vw,80px);align-items:end}.cp-head p,.cp-cost-copy>p{color:var(--muted)}
+  .cp-asks{display:flex;flex-wrap:wrap;gap:10px;margin:40px 0 44px}
+  .cp-asks button{min-height:50px;padding:10px 20px;border:1.5px solid #45607f;border-radius:20px 20px 4px 20px;background:none;color:var(--ink);font-weight:600;text-align:left;transition:background .2s}
+  .cp-asks button:hover{background:#10233a}.cp-asks button[aria-pressed=true]{background:#00BDE8;border-color:#00BDE8;color:#07111F}
+  .cp-ways{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
+  .cp-ways article{display:grid;grid-row:span 4;grid-template-rows:subgrid;gap:0;padding:0 clamp(18px,2.4vw,38px)}.cp-ways article:first-child{padding-left:0}.cp-ways article:last-child{padding-right:0}.cp-ways article+article{border-left:1px solid var(--line)}
+  .cp-ways h3{font-size:1.5rem;line-height:1.15;letter-spacing:-.015em}.cp-for{margin-top:8px;color:var(--muted)}
+  .cp-answer{display:grid;align-self:stretch;margin:24px 0 28px;padding:16px 18px;border-radius:20px 20px 20px 4px;background:#F4F8FC;color:#0d1c30}.cp-answer>p{grid-area:1/1}.cp-ghost{visibility:hidden}
+  .cp-ways dl,.cp-bill dl{margin:0}.cp-ways dl>div{padding:14px 0;border-top:1px solid var(--line)}.cp-ways dt{font-weight:700}.cp-ways dd{margin:2px 0 0;color:var(--muted)}
+
+  /* Cómo funciona: the thread fills while the visitor goes down. */
+  .cp-how{background:#0c1a2d}
+  .cp-steps{position:relative;z-index:0;display:grid;gap:clamp(56px,7vw,96px);margin:64px 0 0;padding:0;list-style:none;font:inherit;--p:1}
+  .cp-steps::before,.cp-steps::after{content:"";position:absolute;left:15px;top:14px;bottom:14px;width:3px;border-radius:3px;background:#29415e}
+  .cp-steps::after{background:#00BDE8;transform-origin:top;transform:scaleY(var(--p))}
+  .cp-steps>li{position:relative;z-index:1;display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1fr);gap:20px clamp(28px,6vw,96px);align-items:center;padding-left:68px}
+  .cp-steps>li::before{content:"";position:absolute;left:3px;top:50%;width:27px;height:27px;margin-top:-13px;border-radius:50%;border:3px solid #29415e;background:#0c1a2d;box-sizing:border-box;transition:background .4s,border-color .4s}.cp-steps>li.is-in::before{background:#00BDE8;border-color:#00BDE8}
+  .cp-steps h3{font-size:clamp(1.4rem,2.2vw,1.8rem);line-height:1.15;letter-spacing:-.015em}.cp-steps li>div>p:not([class]){margin-top:10px;color:var(--muted)}
+  .cp-view{display:grid;gap:10px;min-height:104px;align-content:center;font-family:var(--cb-body);font-weight:500}
+  .cp-view>*{transition:opacity .6s,transform .7s var(--sd-b)}
+  .cp-steps.is-live>li:not(.is-in) .cp-view>*{opacity:0;transform:translateY(18px)}
+  .cp-say,.cp-back{width:fit-content;max-width:min(100%,430px);padding:13px 18px;border-radius:24px}
+  .cp-say{justify-self:end;border-bottom-right-radius:5px;background:#FF8FB1;color:#2b1d5c;font-weight:700}
+  .cp-back{border-bottom-left-radius:5px;background:#FFF8EC;color:#3f2d78}
+  .cp-read mark{padding:1px 7px;border-radius:8px;background:#FFE066;color:inherit}
+  .cp-steps.is-live .cp-read mark{background:linear-gradient(#FFE066 0 0) 0/0 100% no-repeat;transition:background-size .6s .5s var(--sd-b)}.cp-steps.is-live .is-in .cp-read mark{background-size:100% 100%}
+  .cp-tags{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:8px}.cp-tags span{padding:7px 14px;border-radius:12px;border:2px dashed #FFE066;color:#FFE066;font-weight:700}
+  .cp-steps.is-live .cp-tags{transition-delay:.9s}
+  .cp-stock{display:grid;margin:0;padding:6px 18px;border-radius:20px;background:#FFF8EC;color:#3f2d78;list-style:none}
+  .cp-stock li{display:grid;grid-template-columns:1fr auto 7.4em;gap:14px;align-items:baseline;margin:0 -10px;padding:11px 10px}.cp-stock li+li{border-top:1px solid #e8dcf0}.cp-stock small{font-size:.94rem;text-align:right}
+  .cp-stock .is-hit{border-radius:12px;background:#FFE066}
+  .cp-second{margin-top:12px}.cp-pass{display:block;width:fit-content;margin-top:10px;padding:8px 14px;border-radius:14px;background:#4E3A8E;color:#fff;font-weight:700}
+  .cp-steps.is-live .cp-view>:nth-child(2){transition-delay:.7s}.cp-steps.is-live .cp-view>:nth-child(3){transition-delay:1.3s}
+
+  .cp-cost{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,.95fr);gap:36px clamp(28px,6vw,96px);align-items:start}
+  .cp-cost-copy{display:grid;gap:18px}
+  .cp-controls{display:grid;gap:24px;margin-top:14px}.cp-controls fieldset{display:flex;flex-wrap:wrap;gap:8px;margin:0;padding:0;border:0;min-width:0}.cp-controls legend,.cp-range{margin-bottom:10px;padding:0;font-weight:700}
+  .cp-controls fieldset label{position:relative;cursor:pointer}.cp-controls input[type=radio]{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer}
+  .cp-controls fieldset span{display:flex;align-items:center;min-height:48px;padding:9px 18px;border:1.5px solid #45607f;border-radius:14px;font-weight:600;line-height:1.25}
+  .cp-controls input:checked+span{border-color:#00BDE8;background:#00BDE8;color:#07111F}.cp-controls input:disabled+span{opacity:.55;text-decoration:line-through}.cp-controls input:focus-visible+span{outline:3px solid #fff;outline-offset:3px}
+  .cp-hint{flex-basis:100%;color:var(--muted)}.cp-range{margin-bottom:-14px}
+  .cp-range-row{display:flex;flex-wrap:wrap;align-items:center;gap:10px 20px}.cp-range-row input{flex:1 1 200px;height:44px;margin:0;accent-color:#00BDE8}.cp-range-row input:focus-visible{outline:3px solid #fff;outline-offset:2px}.cp-range-row output{min-width:11.5em;font-weight:700}
+  .cp-bill{padding:34px clamp(20px,3vw,38px) 46px;background:#F4F8FC;color:#0d1c30;--z:14px;-webkit-mask:conic-gradient(from -45deg at bottom,#0000,#000 1deg 89deg,#0000 90deg) 50%/calc(2*var(--z)) 100%;mask:conic-gradient(from -45deg at bottom,#0000,#000 1deg 89deg,#0000 90deg) 50%/calc(2*var(--z)) 100%}
+  .cp-bill h3{font-size:1.6rem;letter-spacing:-.02em}.cp-bill dl{margin-top:14px}
+  .cp-bill dl>div{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:6px 20px;padding:18px 0;border-top:2px dashed #a9b8c9}
+  .cp-bill dt{font-weight:700}.cp-bill small{display:block;font-size:.94rem;font-weight:500;color:#45566b}.cp-bill dd{margin:0;text-align:right;font-weight:700;font-variant-numeric:tabular-nums}
+  .cp-assume,.cp-sources{grid-column:1/-1}.cp-assume summary{width:fit-content;padding:10px 0;font-weight:700;cursor:pointer;text-decoration:underline;text-underline-offset:4px}.cp-assume ul{display:grid;gap:10px;max-width:46em;margin:8px 0 0;padding-left:20px;color:var(--muted)}
+  .cp-sources{margin-top:-20px;color:var(--muted)}.cp-sources a{color:var(--ink);text-decoration:underline;text-underline-offset:4px}
+
+  .cp-need{background:#0c1a2d}
+  .cp-split{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:36px clamp(28px,6vw,96px);align-items:start}
+  .cp-need ul{display:grid;margin:0;padding:0;list-style:none}.cp-need li{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1fr);gap:4px 24px;padding:20px 0;border-top:1px solid #29415e}.cp-need li:first-child{border-top:0;padding-top:6px}.cp-need h3{font-size:1.2rem;line-height:1.3}.cp-need p{color:var(--muted)}
+  .cp-faq details{border-top:1px solid var(--line)}.cp-faq details:first-child{border-top:0}.cp-faq summary{display:flex;justify-content:space-between;gap:20px;padding:19px 0;font-weight:700;font-size:1.15rem;line-height:1.35;cursor:pointer;list-style:none}.cp-faq summary::-webkit-details-marker{display:none}
+  .cp-faq summary::after{content:"";flex:none;width:11px;height:11px;margin:5px 6px 0 0;border:solid #00BDE8;border-width:0 3px 3px 0;transform:rotate(45deg);transition:transform .3s}.cp-faq details[open] summary::after{transform:translateY(5px) rotate(225deg)}.cp-faq summary:focus-visible,.cp-assume summary:focus-visible{outline:3px solid #fff;outline-offset:3px}
+  .cp-faq p{max-width:42em;padding:0 0 24px;color:var(--muted)}
+  .cp-end{padding:clamp(80px,11vw,150px) 0;background:radial-gradient(circle at 92% -10%,#FFE066 0 210px,#0000 211px),radial-gradient(circle at 70% 128%,#5BB8EC 0 220px,#0000 221px),#FF8FB1;color:#2b1d5c}
+  .cp-end h2{max-width:12em;font:800 clamp(2.5rem,5.8vw,5rem)/1 var(--cb-title);letter-spacing:-.02em}.cp-end p{max-width:32em;margin:22px 0 32px;font:500 1.2rem/1.5 var(--cb-body)}.cp-end .cp-btn{border-radius:24px;font-family:var(--cb-body)}.cp-end .cp-btn:focus-visible{outline-color:#2b1d5c}
+  .cp-order{width:min(460px,calc(100vw - 32px));padding:28px;border:0;border-radius:22px;background:#F4F8FC;color:#0d1c30;--cb-paper:#07111F;--cb-ink:#F4F8FC}.cp-order::backdrop{background:#07111fcc}.cp-order h2{font-size:1.5rem;line-height:1.2;letter-spacing:-.02em}.cp-order-text{margin:16px 0;padding:14px 16px;border-radius:16px 16px 4px 16px;background:#d9f7d0;white-space:pre-line;overflow-wrap:anywhere}.cp-order .cp-btn{width:100%;margin-top:20px}
+
+  @media(max-width:960px){
+    .cp-hero-in,.cp-try-in,.cp-head,.cp-cost,.cp-split{grid-template-columns:minmax(0,1fr)}
+    .cp-hero-in{gap:40px}.cp-slide{--x:50%;--y:75%}
+    .cp-stage{grid-row:auto;grid-column:auto;position:relative;top:0}
+    .cp-shops{display:flex;gap:6px;margin:6px -6vw 0;padding:6px 6vw 12px;overflow-x:auto;scroll-snap-type:x proximity;scrollbar-width:thin}.cp-shops button{flex:none;scroll-snap-align:center}
+    .cp-chat{height:min(620px,calc(100vh - 110px));min-height:460px}
+    .cp-ways{grid-template-columns:minmax(0,1fr);gap:52px}.cp-ways article,.cp-ways article:first-child,.cp-ways article:last-child{display:block;padding:0}.cp-ways article+article{border:0}
+  }
+  @media(max-width:640px){
+    .cp-hero-in{padding-top:36px;padding-bottom:140px}
+    .cp-actions .cp-btn{flex:1 1 100%}
+    .cp-steps>li{grid-template-columns:minmax(0,1fr);padding-left:48px}.cp-steps>li::before{top:14px}
+    .cp-tabs{display:flex;flex-wrap:nowrap}.cp-tabs button{flex:1 1 auto;padding:8px 6px;font-size:.94rem;line-height:1.2}.cp .cp-tabs .cp-pause{flex:none}
+    .cp-bill dl>div,.cp-need li{grid-template-columns:minmax(0,1fr)}.cp-bill dd{text-align:left}
+    .cp-stock li{grid-template-columns:1fr auto}.cp-stock small{grid-column:1/-1;text-align:left;margin-top:-12px}
+    .cp-asks button{width:100%}
+  }
+  @media(prefers-reduced-motion:reduce){.cp :global(*),.cp :global(*)::before,.cp :global(*)::after{animation:none!important;transition:none!important}}
+  :global(html[data-motion]) .cp :global(*){animation:none!important;transition:none!important}
+</style>

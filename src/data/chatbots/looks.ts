@@ -61,3 +61,18 @@ export const chatLooks: Record<string, ChatLook> = {
     paper: '#121212', ink: '#F4EEE4', bubble: '#211f1c', line: '#454039', muted: '#BDB7AE', title: '"Bodoni Moda",serif', body: 'Raleway,sans-serif', radius: '0px',
   },
 };
+/** The look as CSS variables, for `style`. */
+export const lookVars = (slug: string) => {
+  const l = chatLooks[slug];
+  return `--cb-head:${l.head};--cb-head-ink:${l.headInk};--cb-accent:${l.accent};--cb-accent-ink:${l.accentInk};--cb-paper:${l.paper};--cb-ink:${l.ink};--cb-bubble:${l.bubble};--cb-line:${l.line};--cb-muted:${l.muted};--cb-title:${l.title};--cb-body:${l.body};--cb-r:${l.radius}`;
+};
+/** Letters of the looks, for pages that show several businesses. The files are in public/muestras/_fonts. */
+const fonts: [family: string, weights: number[]][] = [
+  ['Baloo 2', [800]], ['Quicksand', [500, 700]], ['Anton', [400]], ['Barlow', [400, 600, 700]], ['Plus Jakarta Sans', [800]], ['Nunito Sans', [400, 700]],
+  ['Tenor Sans', [400]], ['Montserrat', [400, 600]], ['Cormorant Garamond', [600]], ['DM Sans', [400, 700]], ['Libre Caslon Display', [400]], ['Source Sans 3', [400, 600]],
+  ['Jost', [500]], ['Karla', [400, 600]], ['Cinzel', [600]], ['Space Grotesk', [700]], ['Inter', [400, 600]], ['Alfa Slab One', [400]], ['Oswald', [400, 600]],
+  ['Fredoka', [700]], ['Nunito', [400, 700]], ['Bodoni Moda', [500]], ['Raleway', [400, 500]],
+];
+/** Each letter is downloaded only when something on the page uses it. */
+export const lookFonts = (base: string) => fonts.flatMap(([family, weights]) => weights.map(w =>
+  `@font-face{font-family:"${family}";src:url("${base}muestras/_fonts/${family.toLowerCase().replaceAll(' ', '-')}-latin-${w}-normal.woff2") format("woff2");font-weight:${w};font-display:swap}`)).join('');

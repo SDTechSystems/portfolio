@@ -7,7 +7,8 @@
     "dev": "astro dev --host 0.0.0.0",
     "build": "astro build",
     "preview": "astro preview --host 0.0.0.0",
-    "test:demos": "node tests/software-demos.cjs"
+    "test:demos": "node tests/software-demos.cjs",
+    "test:chatbots": "node --test tests/chatbots/*.test.cjs"
   },
   "dependencies": {
     "astro": "^5.16.0"

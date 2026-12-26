@@ -609,10 +609,10 @@ async function testRoadmap() {
     assert.equal(await page.locator("[data-group]:visible").count(), 4, `${lang}: all groups`);
     const axe = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa"]).analyze();
     assert.deepEqual(axe.violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.target).join(" ")}`), [], `${lang}/roadmap: accessibility`);
-    for (const width of [320, 375, 768, 1024, 1041, 1100, 1200, 1201, 1280, 1360, 1361, 1440]) {
+    for (const width of [320, 375, 768, 1024, 1200, 1201, 1290, 1291, 1360, 1440, 1500, 1501, 1560, 1561]) {
       await page.setViewportSize({ width, height: 900 });
       assert.ok(!(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth)), `${lang}/roadmap: no horizontal scroll at ${width}px`);
-      if (width > 1040) {
+      if (width > 1200) {
         const fits = await page.evaluate(() => {
           const boxes = [...document.querySelectorAll(".site-header > *, .main-navigation > *")].filter((e) => e.getClientRects().length && !e.matches(".main-navigation")).map((e) => e.getBoundingClientRect()).sort((a, b) => a.left - b.left);
           return boxes.every((b, i) => b.right <= innerWidth && (!i || b.left >= boxes[i - 1].right - 1));

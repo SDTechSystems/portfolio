@@ -1,0 +1,42 @@
+---
+// A sample conversation inside a phone. src/scripts/chat-talk.ts types it; without JavaScript it is shown whole.
+import { lookVars, chatLooks } from '../data/chatbots/looks';
+import type { talks } from '../data/chatbots/demo';
+const { talk, label, class: cls = '' } = Astro.props as { talk: typeof talks[number]; label: string; class?: string };
+const base = import.meta.env.BASE_URL;
+---
+<div class:list={['cb', 'ct', chatLooks[talk.slug].upper && 'is-upper', cls]} style={lookVars(talk.slug)} data-talk role="group" aria-label={label}>
+  <div class="ct-screen" lang="es">
+    <div class="cb-head"><span class="cb-logo"><img src={`${base}marcas/${talk.slug}/logo-simbolo.svg`} alt="" width="40" height="40" /></span><div><p class="ct-name">{talk.name}</p><p>Asistente automático</p></div></div>
+    <div class="cb-log ct-log" data-log>
+      {talk.turns.map(({ ask, reply }) => <>
+        <div class="cb-msg cb-me" data-ask><p>{ask}</p></div>
+        <div class="cb-msg cb-bot" data-reply>
+          {reply.photo && <img src={base + reply.photo.src} alt={reply.photo.alt} width="640" height="400" loading="lazy" decoding="async" />}
+          <div class="cb-text">{reply.text.split('\n').filter(Boolean).slice(0, 5).map(line => {
+            const [, name, price] = line.match(/^• (.*?): (.*)$/) ?? [];
+            return name ? <p class="ct-row"><span>{name}</span> <b>{price.replace(/ \(antes.*\)$/, '')}</b></p> : <p>{line}</p>;
+          })}</div>
+        </div>
+      </>)}
+    </div>
+    <div class="cb-form ct-form" aria-hidden="true"><span class="ct-input" data-typing></span><span class="ct-send"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></div>
+  </div>
+</div>
+<style>
+  .ct{z-index:auto;width:min(370px,100%);padding:9px;border-radius:44px;background:#0b0f16;box-shadow:0 0 0 1px #ffffff2b,0 40px 90px #0009}
+  .ct-screen{display:flex;flex-direction:column;height:clamp(500px,66vh,640px);border-radius:36px;overflow:hidden;background:var(--cb-paper);color:var(--cb-ink)}
+  .ct .cb-head{padding:18px 18px 14px}.ct .cb-head .ct-name{margin:0;font:800 1.3rem/1.15 var(--cb-title)}.ct.is-upper .cb-head .ct-name{font-weight:400;text-transform:uppercase;letter-spacing:.03em}
+  /* Nothing to scroll here: the last messages stay in view and the first ones leave by the top. */
+  .ct-log{justify-content:flex-end;overflow:hidden;padding:16px 14px}.ct-log::before{display:none}
+  .ct-log [hidden]{display:none}
+  .ct .cb-bot>img{aspect-ratio:16/8}
+  .ct .cb-text{gap:6px;font-size:.95rem;line-height:1.45}
+  .ct-row{display:flex;justify-content:space-between;gap:12px;border-top:1px solid var(--cb-line);padding-top:5px}
+  .ct-row b{white-space:nowrap}
+  .ct-input{flex:1;min-width:0;min-height:46px;display:flex;align-items:center;padding:8px 14px;border:1.5px solid var(--cb-muted);border-radius:calc(var(--cb-r)*.9);background:var(--cb-bubble);font-size:.95rem;line-height:1.25;overflow:hidden}
+  .ct-input:not(:empty)::after{content:"";flex:none;width:2px;height:1.1em;margin-left:2px;background:currentColor;animation:ct-caret .8s steps(1) infinite}
+  .ct-send{display:grid;place-items:center;flex:none;width:46px;border-radius:calc(var(--cb-r)*.9);background:var(--cb-accent);color:var(--cb-accent-ink);transition:transform .2s}
+  .ct :global(.is-sending){transform:scale(.86)}
+  @keyframes ct-caret{50%{opacity:0}}
+</style>
