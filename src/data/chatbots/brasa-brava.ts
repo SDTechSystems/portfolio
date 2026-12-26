@@ -31,14 +31,14 @@ const follow = ['cuanto', 'precio', 'vale', 'valen', 'cuesta', 'valor', 'trae', 
 const dishes: Topic[] = Object.entries(menu).flatMap(([group, rows]) => rows.map(([name, about, value]): Topic => {
   const combo = group === 'Hamburguesas' ? combos.find(c => c.name === name) : undefined;
   return {
-    id: 'producto', key: name, ask: `¿Cuánto vale ${name.startsWith('La ') ? name.replace('La ', 'la ') : name}?`, when: names[name], follow,
+    id: 'producto', key: name, weight: 1.1, ask: `¿Cuánto vale ${name.startsWith('La ') ? name.replace('La ', 'la ') : name}?`, when: names[name], follow,
     say: read => combo && read.has('combo')
       ? { text: `El combo ${name} vale ${cop(combo.price)}. ${combo.desc}`, options: [COMBOS, SENT], link: toCombos, person: `¡Hola Brasa Brava! Quiero pedir:\n1 × Combo ${name} (${cop(combo.price)})\nDirección: \nPago: efectivo o transferencia` }
       : { text: `${name} vale ${cop(value)}: ${about.charAt(0).toLowerCase()}${about.slice(1)}.${combo ? ` En combo queda en ${cop(combo.price)}.` : ''}`, options: combo ? [`¿Qué trae el combo ${name}?`, SENT] : [MENU, SENT], link: toMenu, person: order(name) },
   };
 }));
 const comboTopics: Topic[] = combos.map(c => ({
-  id: 'producto', key: `combo ${c.name}`, weight: 1.2, ask: `¿Qué trae el combo ${c.name}?`, follow, when: names[c.name].map(p => `combo ${p}`),
+  id: 'producto', key: `combo ${c.name}`, weight: 1.2, ask: `¿Qué trae el combo ${c.name}?`, follow, when: [...names[c.name], ...(c.name === 'La Brava' ? ['picante'] : [])].map(p => `combo ${p}`),
   say: () => ({ text: `El combo ${c.name} vale ${cop(c.price)}. ${c.desc}`, options: [SENT, PAY], link: toCombos, person: `¡Hola Brasa Brava! Quiero pedir:\n1 × Combo ${c.name} (${cop(c.price)})\nDirección: \nPago: efectivo o transferencia` }),
 }));
 const group = (id: string, name: string, ask: string, when: string[]): Topic => ({ id, ask, when, say: () => ({ text: `${name}:\n${lines(name)}`, options: [COMBOS, SENT], link: toMenu }) });

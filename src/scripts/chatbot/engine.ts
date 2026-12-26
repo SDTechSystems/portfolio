@@ -98,11 +98,14 @@ export function createBot(load: () => Business, now: () => Date = () => new Date
       const whole = decide(business, list);
       const parts = clauses(text).map(c => words(c)).filter(c => c.length);
       if (parts.length > 1 && !whole.topics[0]?.first) {
-        const clear = parts.map((p, i) => ({ ...decide(business, p), asks: i === 0 || p.some(w => any(w, cue)) })).filter(d => d.asks && d.topics.length === 1 && d.score >= .7 && strong(d.topics[0]));
+        const clear = parts.map((p, i) => ({ ...decide(business, p), asks: i === 0 || p.some(w => any(w, cue)) })).filter(d => d.topics.length === 1 && (d.asks || uid(d.topics[0]) === uid(whole.topics[0] ?? d.topics[0])) && d.score >= .7 && strong(d.topics[0]));
         // "Tiene 2 meses, ¿qué talla usa?" is one question: its parts only make sense together.
-        const [one] = whole.topics, own = clear.find(d => uid(d.topics[0]) === uid(one ?? d.topics[0]));
-        if (whole.topics.length === 1 && own && (one.also?.(whole.read) ?? 0) > (one.also?.(own.read) ?? 0)) return answer(whole.topics, whole.read);
-        const different = clear.filter((d, i) => clear.findIndex(x => uid(x.topics[0]) === uid(d.topics[0])) === i).slice(0, 2);
+        const [one] = whole.topics, data = (t: Topic | undefined, read: Read) => t?.also?.(read) ?? 0;
+        const own = clear.find(d => uid(d.topics[0]) === uid(one ?? d.topics[0]));
+        if (whole.topics.length === 1 && own && data(one, whole.read) > data(one, own.read)) return answer(whole.topics, whole.read);
+        // Ages and measures answer one thing: "tiene 2 años, mide 95" asks for one size, not for two.
+        const rest = clear.filter(d => !(data(one, whole.read) && data(d.topics[0], d.read)) || uid(d.topics[0]) === uid(one));
+        const different = rest.filter((d, i) => rest.findIndex(x => uid(x.topics[0]) === uid(d.topics[0])) === i).slice(0, 2);
         if (different.length === 2) {
           misses = 0;
           const kept = different.find(d => d.topics[0].follow); last = kept ? uid(kept.topics[0]) : '';

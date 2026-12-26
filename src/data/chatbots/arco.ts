@@ -34,9 +34,9 @@ const URGENT = 'Tengo una urgencia dental';
 
 const topics: Topic[] = [
   ...services,
-  { id: 'urgencia', ask: URGENT, first: true, when: ['urgen*|emergencia', 'me|le duele', 'duele muela|diente|encia|boca|cara', 'dolor', 'dolor muela|diente|fuerte|encia', 'sangr*', 'hinch*|inflam*', 'part* diente|muela', 'romp*|rompi*|quebr* diente|muela', 'cayo|calzo* diente|muela|calza|corona', 'absceso|infeccion|pus|fiebre', 'golpe diente|boca|cara'],
+  { id: 'urgencia', ask: URGENT, first: true, when: ['urgen*|emergencia', 'me|le duele', 'duele muela|diente|encia|boca|cara', 'dolor', 'dolor muela|diente|fuerte|encia', 'sangra*|sangro|sangrando', 'sale|echando sangre', 'hinch*|inflam*', 'part* diente|muela', 'romp*|rompi*|quebr* diente|muela', 'cayo|calzo* diente|muela|calza|corona', 'absceso|infeccion|pus|fiebre', 'golpe diente|boca|cara'],
     say: read => ({
-      text: `${read.has('sangr*|hinch*|inflam*|fiebre|golpe|pus') ? 'Eso necesita atención pronto. Si el sangrado no para, la hinchazón crece, hay fiebre o te cuesta respirar o tragar, ve ya a urgencias médicas.' : 'Siento que estés así. Lo mejor es que te vean hoy mismo.'}\nLínea de urgencias dentales: ${urgencyPhone}. Yo no puedo diagnosticar ni recetar.`,
+      text: `${read.has('sangra*|sangro|sangre|hinch*|inflam*|fiebre|golpe|pus') ? 'Eso necesita atención pronto. Si el sangrado no para, la hinchazón crece, hay fiebre o te cuesta respirar o tragar, ve ya a urgencias médicas.' : 'Siento que estés así. Lo mejor es que te vean hoy mismo.'}\nLínea de urgencias dentales: ${urgencyPhone}. Yo no puedo diagnosticar ni recetar.`,
       options: [HOURS, '¿Dónde quedan?'], person: 'Hola, Arco Odontología. Tengo una urgencia dental y necesito atención hoy.',
     }) },
   { id: 'medico', ask: '¿Qué medicamento puedo tomar?', first: true, when: ['tomo|tomar|tome dolor|pastilla|medicamento|antibiotico|ibuprofeno|acetaminofen', 'ibuprofeno|acetaminofen|amoxicilina|antibiotico', 'medicamento|remedio|pastilla', 'recet*', 'embaraz*'],

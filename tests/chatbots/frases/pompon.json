@@ -39,9 +39,7 @@
     { "q": "quien gano el partido", "topic": "no-se" },
     { "q": "me ayudas con la tarea de matematicas", "topic": "no-se" },
     { "q": "venden carros usados", "topic": "no-se" },
-    { "q": "cuanto vale un iphone 15", "topic": "no-se" }
-  ],
-  "reserva": [
+    { "q": "cuanto vale un iphone 15", "topic": "no-se" },
     { "q": "holaa tienen algo pa una niña de 4", "topic": "producto", "has": "talla 4" },
     { "q": "a cómo el gorrito tejido", "topic": "producto", "has": "34.900" },
     { "q": "q precio tiene la pijama de estrellitas", "topic": "producto", "has": "59.900" },
@@ -67,5 +65,32 @@
     { "q": "arreglan celulares?", "topic": "no-se" },
     { "q": "cuál es la capital de francia", "topic": "no-se" },
     { "q": "están contratando? quiero mandar mi hoja de vida", "topic": "no-se" }
+  ],
+  "reserva": [
+    { "q": "epa, tendrán vestidos pa niña de 2?", "topic": "producto", "has": "74.900" },
+    { "q": "cuanto me sale el oso de la bufanda", "topic": "producto", "has": "59.900" },
+    { "q": "la pijama viene en talla 8?", "topic": "producto", "has": "59.900" },
+    { "q": "busco un overolcito para mi nieto", "topic": "producto", "has": "89.900" },
+    { "q": "hay algo para bebé de 8 meses", "topic": "producto", "has": "Body Nube" },
+    { "q": "con 60 mil que me alcanza", "topic": "producto", "has": "59.900" },
+    { "q": "que valor tienen los zapaticos", "topic": "producto", "has": "99.900" },
+    { "q": "mi sobrina cumple años, que le puedo dar", "topic": ["regalo", "producto"] },
+    { "q": "cobran envío a pereira?", "topic": "envio", "has": "12.000" },
+    { "q": "si compro 200 mil me sale gratis el envio?", "topic": "envio", "has": "150.000" },
+    { "q": "y si le queda pequeña la camiseta?", "topic": "cambios", "has": "30" },
+    { "q": "quiero devolver algo que compré", "topic": "cambios", "has": "30" },
+    { "q": "se puede con transferencia bancaria", "topic": "pagos", "has": "ransferencia" },
+    { "q": "me hacen rebajita?", "topic": "descuento", "has": "HOLA10" },
+    { "q": "tiene 5 años y mide 112, que talla será", "topic": "tallas", "has": "6" },
+    { "q": "cual es la direccion de la tienda", "topic": "ubicacion", "has": "Bogotá" },
+    { "q": "eso encoge al lavarlo?", "topic": ["telas", "no-se"] },
+    { "q": "hace una semana pedí y nada que llega", "topic": "pedido" },
+    { "q": "necesito que me atienda un ser humano", "topic": "persona" },
+    { "q": "cuantos dias tarda en llegar", "topic": "demora" },
+    { "q": "venden pañales", "topic": "no-se" },
+    { "q": "tienen servicio de niñera", "topic": "no-se" },
+    { "q": "cómo hago una torta de chocolate", "topic": "no-se" },
+    { "q": "me prestan plata", "topic": "no-se" },
+    { "q": "cuánto está el dólar hoy", "topic": "no-se" }
   ]
 }

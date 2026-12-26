@@ -39,9 +39,7 @@
     { "q": "que hora es en japon", "topic": "no-se" },
     { "q": "arriendan apartamentos", "topic": "no-se" },
     { "q": "cuentame un chiste", "topic": "no-se" },
-    { "q": "sabes de computadores", "topic": "no-se" }
-  ],
-  "reserva": [
+    { "q": "sabes de computadores", "topic": "no-se" },
     { "q": "q hubo parce, me mandas el menú?", "topic": "menu" },
     { "q": "cuánto por la hamburguesa sencilla", "topic": ["producto", "menu"], "has": "21.900" },
     { "q": "la de tocineta qué precio tiene", "topic": "producto", "has": "29.900" },
@@ -67,5 +65,32 @@
     { "q": "quién escribió cien años de soledad", "topic": "no-se" },
     { "q": "cómo está el clima mañana", "topic": "no-se" },
     { "q": "me vendes un repuesto de moto", "topic": "no-se" }
+  ],
+  "reserva": [
+    { "q": "qué tienen de comer", "topic": "menu" },
+    { "q": "precio de la hamburguesa con jalapeños", "topic": "producto", "has": "27.900" },
+    { "q": "cuanto cuesta la de garbanzos", "topic": "producto", "has": "23.900" },
+    { "q": "me antojé de unas papitas", "topic": "producto", "has": "Papas" },
+    { "q": "qué trae el combo de la clásica", "topic": "producto", "has": "28.900" },
+    { "q": "tienen gaseosas y a como", "topic": "producto", "has": "5.900" },
+    { "q": "hay algo dulce para tomar", "topic": ["bebidas", "producto"] },
+    { "q": "yo no como carne, que me ofrecen", "topic": "vegetariano", "has": "La Verde" },
+    { "q": "algo que no pique para una niña", "topic": "ninos", "has": "Brasita" },
+    { "q": "a qué horas cierran los viernes", "topic": "horario", "has": "1 a. m." },
+    { "q": "mañana domingo abren?", "topic": "horario" },
+    { "q": "en qué parte de medellín están", "topic": "ubicacion", "has": "Laureles" },
+    { "q": "mandan domicilio a itagüí?", "topic": "domicilio", "has": "Envigado" },
+    { "q": "el domicilio tiene costo?", "topic": "domicilio", "has": "60.000" },
+    { "q": "cuantos minutos se demoran", "topic": "demora", "has": "25" },
+    { "q": "aceptan bancolombia", "topic": "pagos", "has": "ransferencia" },
+    { "q": "tienen dos por uno?", "topic": "promo", "has": "martes" },
+    { "q": "tengo intolerancia a la lactosa", "topic": "alergenos" },
+    { "q": "me trajeron otra hamburguesa que no era", "topic": "pedido" },
+    { "q": "cual es la mejor de todas", "topic": "recomendar", "has": "La Clásica" },
+    { "q": "hacen arepas rellenas?", "topic": "no-se" },
+    { "q": "alquilan bicicletas", "topic": "no-se" },
+    { "q": "qué película me recomiendas ver", "topic": "no-se" },
+    { "q": "me ayudas a traducir un texto", "topic": "no-se" },
+    { "q": "quién inventó el teléfono", "topic": "no-se" }
   ]
 }

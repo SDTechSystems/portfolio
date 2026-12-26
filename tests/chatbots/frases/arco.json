@@ -39,9 +39,7 @@
     { "q": "venden cepillos electricos", "topic": "no-se" },
     { "q": "cuanto es 45 por 12", "topic": "no-se" },
     { "q": "necesito un abogado", "topic": "no-se" },
-    { "q": "recomiendame una pelicula", "topic": "no-se" }
-  ],
-  "reserva": [
+    { "q": "recomiendame una pelicula", "topic": "no-se" },
     { "q": "buenas, a cómo sale ponerse braquets", "topic": "producto", "has": "180.000" },
     { "q": "los invisibles cuánto valen al mes", "topic": "producto", "has": "180.000" },
     { "q": "me falta un diente, qué opciones hay para reponerlo y cuanto cuesta", "topic": "producto", "has": "3.200.000" },
@@ -67,5 +65,32 @@
     { "q": "cómo saco la visa americana", "topic": "no-se" },
     { "q": "atienden perros y gatos", "topic": "no-se" },
     { "q": "quién ganó las elecciones", "topic": "no-se" }
+  ],
+  "reserva": [
+    { "q": "cuanto me cuesta arreglarme los dientes torcidos", "topic": "producto", "has": "180.000" },
+    { "q": "qué valor tiene el aparato para los dientes", "topic": ["producto", "duda"], "has": "180.000" },
+    { "q": "manejan implantes dentales?", "topic": "producto", "has": "3.200.000" },
+    { "q": "cuánto sale blanquear los dientes", "topic": "producto", "has": "690.000" },
+    { "q": "quiero cambiar mi sonrisa, que hacen", "topic": "producto", "has": "450.000" },
+    { "q": "necesito una limpieza dental", "topic": "producto", "has": "ratis" },
+    { "q": "ven niños de 5 años?", "topic": "producto", "has": "90.000" },
+    { "q": "amanecí con un dolor de muela terrible", "topic": "urgencia", "has": "315" },
+    { "q": "mi hijo se cayó y se rompió un diente", "topic": "urgencia", "has": "315" },
+    { "q": "me puede dar una cita para el viernes", "topic": "cita" },
+    { "q": "quiero cambiar la cita que tengo", "topic": "cita" },
+    { "q": "hasta que hora atienden los sábados", "topic": "horario", "has": "1 p. m." },
+    { "q": "están abiertos ahorita?", "topic": "horario" },
+    { "q": "cómo llego al consultorio", "topic": "ubicacion", "has": "Carrera 100" },
+    { "q": "puedo pagar por cuotas mensuales", "topic": "pagos", "has": "24" },
+    { "q": "aceptan el seguro de colsanitas", "topic": "seguros", "has": "prepagada" },
+    { "q": "qué doctor pone los brackets", "topic": "equipo", "has": "Ortiz" },
+    { "q": "los implantes duelen?", "topic": "miedo" },
+    { "q": "me da pánico que me pongan anestesia", "topic": "miedo" },
+    { "q": "hay ascensor o rampa", "topic": "parqueadero" },
+    { "q": "hacen masajes", "topic": "no-se" },
+    { "q": "venden seguros de carro", "topic": "no-se" },
+    { "q": "me hacen un tatuaje", "topic": "no-se" },
+    { "q": "cuál es el mejor celular", "topic": "no-se" },
+    { "q": "ponen vacunas", "topic": "no-se" }
   ]
 }
