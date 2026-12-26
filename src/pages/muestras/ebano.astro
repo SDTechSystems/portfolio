@@ -2,18 +2,8 @@
 import SampleLayout from '../../components/samples/SampleLayout.astro';
 import Photo from '../../components/samples/Photo.astro';
 import Logo from '../../components/samples/Logo.astro';
+import { products, metals, address } from '../../data/samples/ebano';
 const S = 'ebano';
-const products = [
-  { id: 'anillo-solitario', n: 'Solitario Noche', c: 'anillos', p: 2890000, d: 'Ónix negro de talla esmeralda sobre aro fino. Una pieza para decir lo importante sin levantar la voz.', ring: true },
-  { id: 'collar-gema', n: 'Collar Selva', c: 'collares', p: 3450000, d: 'Esmeralda colombiana de 0,8 quilates en un engaste de cuatro garras y cadena veneciana.' },
-  { id: 'aretes-gota', n: 'Aretes Gota de Perla', c: 'aretes', p: 1290000, d: 'Perlas de agua dulce que cuelgan de una línea de oro pulido. Ligeros para todo el día.' },
-  { id: 'pulsera', n: 'Brazalete Línea', c: 'pulseras', p: 4190000, d: 'Brazalete rígido con una hilera de diamantes de laboratorio de 1,2 quilates en total.' },
-  { id: 'argollas', n: 'Argollas Promesa', c: 'anillos', p: 2380000, d: 'Par de argollas de matrimonio de 3 mm con interior confort. Grabado incluido.', ring: true },
-  { id: 'argolla-sello', n: 'Sello Heredado', c: 'anillos', p: 1950000, d: 'Anillo de sello oval listo para grabar iniciales o un escudo familiar.', ring: true },
-  { id: 'aretes-aro', n: 'Aros Escultura', c: 'aretes', p: 980000, d: 'Aros de volumen orgánico, huecos por dentro para que no pesen.' },
-  { id: 'dije-luna', n: 'Dije Media Luna', c: 'collares', p: 760000, d: 'Una luna creciente en oro martillado, con cadena de 45 cm ajustable.' },
-];
-const metals = [['Oro amarillo 18 k', 0], ['Oro rosa 18 k', 0], ['Oro blanco 18 k', 120000], ['Plata 950', -0.55]] as [string, number][];
 const cop = (n: number) => '$' + n.toLocaleString('es-CO');
 ---
 <SampleLayout slug={S} title="Ébano Joyería — Piezas que permanecen" description="Joyería de autor hecha a mano en Bogotá: anillos, collares, aretes y pulseras en oro de 18 k." theme="#121212"
@@ -69,7 +59,7 @@ const cop = (n: number) => '$' + n.toLocaleString('es-CO');
         <div data-reveal><h3>Envío asegurado</h3><p>Llega en estuche de madera, asegurado y con firma de recibido.</p></div>
       </section>
     </main>
-    <footer class="eb-foot"><Logo brand={S} variant="logo-inversa" height={44} /><p>Calle 11 # 3-45, La Candelaria · Bogotá · Citas privadas con cita previa</p></footer>
+    <footer class="eb-foot"><Logo brand={S} variant="logo-inversa" height={44} /><p>{address} · Citas privadas con cita previa</p></footer>
 
     <dialog class="eb-product" id="eb-product" aria-labelledby="eb-p-name">
       <button class="eb-x" type="button" data-close-product aria-label="Cerrar">✕</button>
@@ -103,17 +93,15 @@ const cop = (n: number) => '$' + n.toLocaleString('es-CO');
 
 <script>
   import { createStore, createFilters } from '../../scripts/sample-store';
-  const store = createStore({ greeting: 'Buenas tardes, Ébano. Me gustaría adquirir:', gift: 25000 });
+  import { GIFT_WRAP, priceIn } from '../../data/samples/ebano';
+  const store = createStore({ greeting: 'Buenas tardes, Ébano. Me gustaría adquirir:', gift: GIFT_WRAP });
   createFilters();
   const cop = (n: number) => '$' + n.toLocaleString('es-CO');
   const dialog = document.querySelector<HTMLDialogElement>('#eb-product')!;
   const q = <T extends HTMLElement>(s: string) => dialog.querySelector<T>(s)!;
   const metal = q<HTMLSelectElement>('[data-p-metal]'), size = q<HTMLSelectElement>('[data-p-size]');
   let current: HTMLElement | null = null;
-  const price = () => {
-    const base = Number(current!.dataset.price), delta = Number(metal.selectedOptions[0].dataset.delta);
-    return Math.round((delta < 0 ? base * (1 + delta) : base + delta) / 1000) * 1000;
-  };
+  const price = () => priceIn(Number(current!.dataset.price), Number(metal.selectedOptions[0].dataset.delta));
   const update = () => { q('[data-p-price]').textContent = cop(price()); };
   document.addEventListener('click', e => {
     const b = (e.target as Element).closest<HTMLElement>('[data-view]');

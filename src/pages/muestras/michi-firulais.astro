@@ -2,17 +2,8 @@
 import SampleLayout from '../../components/samples/SampleLayout.astro';
 import Photo from '../../components/samples/Photo.astro';
 import Logo from '../../components/samples/Logo.astro';
+import { products, address, hours } from '../../data/samples/michi-firulais';
 const S = 'michi-firulais';
-const products = [
-  { id: 'concentrado-perro', n: 'Concentrado Adulto 8 kg', pet: 'perro', type: 'alimento', p: 154900, old: 172000, r: 4.8, k: 'comida croquetas' , badge: '−10 %' },
-  { id: 'arena-gato', n: 'Arena aglomerante 10 kg', pet: 'gato', type: 'accesorios', p: 48900, r: 4.7, k: 'arenero' },
-  { id: 'cama', n: 'Cama dona antiestrés', pet: 'perro gato', type: 'camas', p: 119900, r: 4.9, k: 'cojin descanso', badge: 'Favorito' },
-  { id: 'rascador', n: 'Rascador torre 3 niveles', pet: 'gato', type: 'juguetes', p: 189900, r: 4.6, k: 'sisal mueble' },
-  { id: 'pelota', n: 'Pelotas mordedoras × 3', pet: 'perro', type: 'juguetes', p: 32900, r: 4.8, k: 'juguete caucho' },
-  { id: 'collar', n: 'Collar con placa grabada', pet: 'perro', type: 'accesorios', p: 45900, r: 4.5, k: 'placa nombre', badge: 'Nuevo' },
-  { id: 'snacks', n: 'Galletas de hueso 500 g', pet: 'perro', type: 'alimento', p: 27900, r: 4.9, k: 'premios snack' },
-  { id: 'comedero', n: 'Comedero doble de cerámica', pet: 'perro gato', type: 'accesorios', p: 69900, r: 4.7, k: 'plato agua' },
-];
 const cop = (n: number) => '$' + n.toLocaleString('es-CO');
 ---
 <SampleLayout slug={S} title="Michi & Firulais — Todo para tu peludo" description="Tienda de mascotas en línea: alimento, juguetes, camas y accesorios para perros y gatos. Envío gratis desde $120.000." theme="#FF8A3D"
@@ -71,7 +62,7 @@ const cop = (n: number) => '$' + n.toLocaleString('es-CO');
         <button class="mf-btn mf-btn-dark" type="button" data-order="¡Hola, Michi & Firulais! 🐾 Quiero unirme al Club Patitas.&#10;Nombre de mi mascota: &#10;Fecha de cumpleaños: ">Quiero unirme</button>
       </section>
     </main>
-    <footer class="mf-foot"><Logo brand={S} variant="logo-inversa" height={50} /><p>Calle 85 # 15-30 · Bogotá · Lun a dom 9 a. m. – 8 p. m.</p></footer>
+    <footer class="mf-foot"><Logo brand={S} variant="logo-inversa" height={50} /><p>{address} · {hours}</p></footer>
 
     <dialog class="mf-drawer" data-cart-drawer aria-labelledby="cart-t">
       <div class="mf-drawer-head"><h2 id="cart-t">Tu carrito</h2><button type="button" data-cart-close aria-label="Cerrar carrito">✕</button></div>
@@ -90,7 +81,8 @@ const cop = (n: number) => '$' + n.toLocaleString('es-CO');
 
 <script>
   import { createStore, createFilters } from '../../scripts/sample-store';
-  createStore({ greeting: '¡Hola, Michi & Firulais! 🐾 Quiero hacer este pedido:', freeShipping: 120000, shipping: 9900 });
+  import { FREE_FROM, SHIPPING } from '../../data/samples/michi-firulais';
+  createStore({ greeting: '¡Hola, Michi & Firulais! 🐾 Quiero hacer este pedido:', freeShipping: FREE_FROM, shipping: SHIPPING });
   createFilters();
 </script>
 

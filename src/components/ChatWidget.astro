@@ -1,0 +1,96 @@
+---
+// Chat button of a sample site. The chat itself is downloaded when somebody opens it.
+import { chatLooks } from '../data/chatbots/looks';
+import { waLink, waMessages } from '../data/catalog';
+const { slug, name } = Astro.props as { slug: string; name: string };
+const base = import.meta.env.BASE_URL, l = chatLooks[slug];
+const vars = `--cb-head:${l.head};--cb-head-ink:${l.headInk};--cb-accent:${l.accent};--cb-accent-ink:${l.accentInk};--cb-paper:${l.paper};--cb-ink:${l.ink};--cb-bubble:${l.bubble};--cb-line:${l.line};--cb-muted:${l.muted};--cb-title:${l.title};--cb-body:${l.body};--cb-r:${l.radius}`;
+---
+<div class:list={['cb', l.upper && 'is-upper']} style={vars} data-cb hidden>
+  <button class="cb-fab" type="button" aria-haspopup="dialog" aria-expanded="false" aria-controls="cb-chat"><span class="cb-tip">¿Dudas? Pregúntame</span><span class="cb-ico" aria-hidden="true"><svg viewBox="0 0 48 48" width="34" height="34"><path fill="currentColor" d="M24 7C13.5 7 5 14 5 22.8c0 5 2.8 9.5 7.2 12.4-.2 2.3-1.2 4.5-2.9 6.3 3.6-.3 6.9-1.5 9.6-3.5 1.6.3 3.3.5 5.1.5 10.5 0 19-7 19-15.700S34.5 7 24 7z"/><g class="cb-eyes"><circle cx="16.5" cy="23" r="2.7"/><circle cx="24" cy="23" r="2.7"/><circle cx="31.5" cy="23" r="2.7"/></g></svg></span><span class="cb-sr">Abrir el chat de {name}</span></button>
+  <dialog class="cb-chat" id="cb-chat" aria-labelledby="cb-title" data-slug={slug} data-base={base}>
+    <header class="cb-head"><span class="cb-logo"><img src={`${base}marcas/${slug}/logo-simbolo.svg`} alt="" width="40" height="40" loading="lazy" /></span>
+      <div><h2 id="cb-title">{name}</h2><p>Asistente automático</p></div>
+      <button type="button" data-cb-restart aria-label="Empezar de nuevo" title="Empezar de nuevo"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12a8 8 0 1 0 2.6-5.900M4 4v5h5"/></svg></button>
+      <button type="button" data-cb-close aria-label="Cerrar el chat"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></header>
+    <div class="cb-log" data-cb-log role="log" aria-label="Conversación" tabindex="0"></div>
+    <form class="cb-form" novalidate><label class="cb-sr" for="cb-input">Escribe tu pregunta</label><input id="cb-input" maxlength="300" autocomplete="off" enterkeyhint="send" placeholder="Escribe tu pregunta" /><button type="submit" aria-label="Enviar"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button></form>
+    <p class="cb-note">Muestra con respuestas preparadas. Nada de lo que escribes se envía. <a href={waLink(waMessages.chatbot(name, 'es'))} target="_blank" rel="noopener noreferrer">Quiero un chatbot así ↗</a></p>
+  </dialog>
+</div>
+<script>
+  const root = document.querySelector<HTMLElement>('[data-cb]');
+  // Not inside the store preview of the panel, which is the page in a frame or a draft.
+  if (root && self === top && !new URLSearchParams(location.search).has('borrador')) {
+    const fab = root.querySelector<HTMLButtonElement>('.cb-fab')!, chat = root.querySelector<HTMLDialogElement>('dialog')!, phone = matchMedia('(max-width:640px),(max-height:480px)');
+    let ready: Promise<unknown> | undefined;
+    root.hidden = false;
+    fab.addEventListener('click', async () => {
+      if (chat.open) { chat.close(); return; }
+      // On phones it covers the screen, so the page behind must not take the focus.
+      if (phone.matches) chat.showModal(); else chat.show();
+      fab.setAttribute('aria-expanded', 'true'); root.classList.add('is-open');
+      ready ??= import('../scripts/chatbot/widget').then(m => m.startChat(chat)).catch(() => {
+        ready = undefined; chat.querySelector('[data-cb-log]')!.textContent = 'No se pudo abrir el chat. Revisa tu conexión, ciérralo y vuelve a intentarlo.';
+      });
+      await ready; if (chat.open) chat.querySelector('input')!.focus({ preventScroll: true });
+    });
+    chat.addEventListener('close', () => { fab.setAttribute('aria-expanded', 'false'); root.classList.remove('is-open'); fab.focus({ preventScroll: true }); });
+    chat.addEventListener('keydown', e => { if (e.key === 'Escape') { e.preventDefault(); chat.close(); } });
+    chat.querySelector('[data-cb-close]')!.addEventListener('click', () => chat.close());
+    // A window that changes to phone size, or back, keeps the conversation and takes the right form.
+    phone.addEventListener('change', () => { if (chat.open) chat.close(); });
+  }
+</script>
+<style is:global>
+  .cb[hidden]{display:none}
+  .cb{position:relative;z-index:85;font:500 16px/1.5 var(--cb-body)}
+  .cb *,.cb *::before{box-sizing:border-box}
+  .cb-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+  .cb-fab{position:fixed;right:max(20px,env(safe-area-inset-right));bottom:max(20px,env(safe-area-inset-bottom));display:flex;align-items:center;gap:0;padding:0;border:0;border-radius:40px;background:var(--cb-accent);color:var(--cb-accent-ink);font:700 1rem/1.2 var(--cb-body);cursor:pointer;box-shadow:0 0 0 3px var(--cb-paper),0 14px 34px #0006;transition:transform .25s cubic-bezier(.2,.9,.3,1.3);animation:cb-land .7s .6s cubic-bezier(.2,.9,.3,1.2) backwards}
+  .cb-fab:hover{transform:translateY(-3px)}
+  .cb-tip{max-width:0;overflow:hidden;white-space:nowrap;opacity:0;transition:max-width .45s cubic-bezier(.16,1,.3,1),opacity .25s,padding .45s}
+  .cb-fab:is(:hover,:focus-visible) .cb-tip{max-width:14em;opacity:1;padding-left:22px}
+  .cb-ico{display:grid;place-items:center;width:64px;height:64px;flex:none}
+  .cb-eyes{fill:var(--cb-accent)}.cb-eyes circle{transform-box:fill-box;transform-origin:center;animation:cb-blink 6s infinite}.cb-eyes circle:nth-child(2){animation-delay:.12s}.cb-eyes circle:nth-child(3){animation-delay:.24s}
+  .cb.is-open .cb-fab{visibility:hidden}
+  .cb :is(button,a,input,[tabindex]):focus-visible{outline:3px solid var(--cb-ink);outline-offset:2px}
+  .cb-fab:focus-visible{outline:3px solid var(--cb-paper)!important;box-shadow:0 0 0 7px var(--cb-accent)}
+  .cb-chat{position:fixed;inset:auto max(20px,env(safe-area-inset-right)) max(20px,env(safe-area-inset-bottom)) auto;margin:0;padding:0;width:400px;max-width:calc(100vw - 40px);height:min(660px,calc(100dvh - 40px));max-height:none;border:0;border-radius:var(--cb-r);background:var(--cb-paper);color:var(--cb-ink);box-shadow:0 0 0 1px var(--cb-line),0 30px 80px #0007;overflow:hidden}
+  .cb-chat[open]{display:flex;flex-direction:column;animation:cb-open .5s cubic-bezier(.16,1,.3,1)}
+  .cb-chat::backdrop{background:#0000}
+  .cb-head{display:flex;align-items:center;gap:6px;padding:16px 12px 16px 18px;background:var(--cb-head);color:var(--cb-head-ink)}
+  .cb-head div{flex:1;min-width:0;padding-left:8px}.cb-head h2{margin:0;font:800 min(1.35rem,6.2vw)/1.1 var(--cb-title);letter-spacing:0;color:inherit;overflow-wrap:anywhere}.is-upper .cb-head h2{font-weight:400;font-size:min(1.5rem,6.2vw);letter-spacing:.03em;text-transform:uppercase}
+  .cb-head p{margin:3px 0 0;font:600 .88rem/1.3 var(--cb-body);color:inherit}
+  .cb-logo{display:grid;place-items:center;flex:none;width:52px;height:52px;border-radius:calc(var(--cb-r)*.75);background:#fff}.cb-logo img{width:38px;height:38px;object-fit:contain}
+  .cb-head button{display:grid;place-items:center;flex:none;width:44px;height:44px;border:0;border-radius:calc(var(--cb-r)*.6);background:#0000;color:inherit;cursor:pointer}.cb-head button:hover{background:color-mix(in srgb,currentColor 16%,#0000)}.cb-head button:focus-visible{outline-color:currentColor}
+  .cb-head [data-cb-restart]:active svg{transform:rotate(-90deg)}.cb-head svg{transition:transform .3s}
+  .cb-log{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;display:flex;flex-direction:column;gap:10px;padding:20px 18px;scrollbar-width:thin;scrollbar-color:var(--cb-line) #0000}.cb-log:focus-visible{outline-offset:-4px!important}
+  .cb-log::before{content:"";margin-top:auto}
+  .cb-log>*{flex:none}
+  .cb-msg{max-width:88%;border-radius:var(--cb-r);overflow-wrap:anywhere;animation:cb-pop .42s cubic-bezier(.16,1,.3,1)}.cb-msg p{margin:0}
+  .cb-bot{align-self:flex-start;transform-origin:0 100%;border:1px solid var(--cb-line);border-bottom-left-radius:4px;background:var(--cb-bubble);overflow:hidden}
+  .cb-me{align-self:flex-end;transform-origin:100% 100%;padding:10px 16px;border-bottom-right-radius:4px;background:var(--cb-accent);color:var(--cb-accent-ink);font-weight:600}
+  .cb-bot>img{display:block;width:100%;height:auto;aspect-ratio:8/5;object-fit:cover}
+  .cb-text{display:grid;gap:8px;padding:12px 16px}
+  .cb-text ul{display:grid;margin:2px 0;padding:0;list-style:none}.cb-text li{display:flex;flex-wrap:wrap;justify-content:space-between;gap:0 12px;padding:7px 0;border-top:1px solid var(--cb-line)}.cb-text li:last-child{border-bottom:1px solid var(--cb-line)}.cb-text b{font-weight:700}
+  .cb-actions{display:flex;flex-wrap:wrap;gap:8px;padding:0 16px 14px}
+  .cb :is(.cb-actions,.cb-options) button{min-height:44px;padding:8px 15px;border:1.5px solid var(--cb-line);border-radius:calc(var(--cb-r)*.8);background:#0000;color:var(--cb-ink);font:700 .94rem/1.25 var(--cb-body);text-align:left;cursor:pointer;transition:background .2s,transform .2s}
+  .cb-actions .cb-main{border-color:var(--cb-ink)!important}.cb :is(.cb-actions,.cb-options) button:hover{background:color-mix(in srgb,var(--cb-ink) 10%,#0000)}
+  .cb-options{display:flex;flex-wrap:wrap;gap:8px;padding-top:2px}.cb .cb-options button{border-color:var(--cb-muted);animation:cb-pop .4s calc(.12s + var(--i)*70ms) cubic-bezier(.16,1,.3,1) backwards}.cb-options button:hover{transform:translateY(-2px)}
+  .cb-dots{display:flex;gap:6px;padding:17px 18px}.cb-dots i{width:8px;height:8px;border-radius:50%;background:var(--cb-muted);animation:cb-dot 1s infinite}.cb-dots i:nth-child(2){animation-delay:.14s}.cb-dots i:nth-child(3){animation-delay:.28s}
+  .cb-form{display:flex;gap:8px;padding:12px 14px 8px;border-top:1px solid var(--cb-line)}
+  .cb-form input{flex:1;min-width:0;min-height:50px;padding:10px 16px;border:1.5px solid var(--cb-muted);border-radius:calc(var(--cb-r)*.9);background:var(--cb-bubble);color:var(--cb-ink);font:500 1rem var(--cb-body)}.cb .cb-form input:focus-visible{outline-width:2px;outline-offset:0}.cb-form input::placeholder{color:var(--cb-muted);opacity:1}
+  .cb-form button{display:grid;place-items:center;flex:none;width:50px;border:0;border-radius:calc(var(--cb-r)*.9);background:var(--cb-accent);color:var(--cb-accent-ink);cursor:pointer}.cb-form button:hover svg{transform:translateX(3px)}.cb-form svg{transition:transform .25s}
+  .cb-note{margin:0;padding:0 16px 14px;color:var(--cb-muted);font:500 .82rem/1.45 var(--cb-body)}.cb-note a{color:var(--cb-ink);font-weight:700}
+  body:has(.cb:not([hidden])) .sd-foot{padding-bottom:100px}
+  html:has(.cb-chat:modal){overflow:hidden}
+  @media(max-width:640px),(max-height:480px){.cb-chat{inset:0;width:100%;max-width:none;height:100dvh;border-radius:0}.cb-ico{width:58px;height:58px}}
+  @media(hover:none){.cb-fab:focus-visible .cb-tip{max-width:0;opacity:0;padding:0}}
+  @keyframes cb-land{from{transform:translateY(120px) scale(.6)}}
+  @keyframes cb-open{from{opacity:0;transform:translateY(26px) scale(.96)}}
+  @keyframes cb-pop{from{opacity:0;transform:translateY(10px) scale(.94)}}
+  @keyframes cb-dot{0%,60%,100%{transform:none;opacity:.5}30%{transform:translateY(-5px);opacity:1}}
+  @keyframes cb-blink{0%,92%,100%{transform:none}95%{transform:scaleY(.15)}}
+  @media(prefers-reduced-motion:reduce){.cb *,.cb-fab,.cb-chat[open]{animation:none!important;transition:none!important}}
+</style>
