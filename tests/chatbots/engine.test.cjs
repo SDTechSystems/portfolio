@@ -50,7 +50,7 @@ for (const [slug, load] of Object.entries(businesses)) {
     const digits = facts.replace(/\./g, "");
     for (const { q } of [...require(`./frases/${slug}.json`).construir, ...load().topics.map((t) => ({ q: t.ask }))])
       for (const [amount] of ask(slug, q).text.matchAll(/\$[\d.]+\d/g))
-        assert.ok(digits.includes(amount.replace(/\D/g, "")) || q.includes("50 mil"), `${q}: ${amount}`);
+        assert.ok(digits.includes(amount.replace(/\D/g, "")) || words(q).includes(amount.replace(/\D/g, "")), `${q}: ${amount}`);
   });
 }
 

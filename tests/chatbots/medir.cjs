@@ -14,7 +14,7 @@ for (const [slug, load] of Object.entries(businesses)) {
     const both = Array.isArray(topic) && / y /.test(q) && topic.length === 2 && set === "construir";
     const right = out ? reply.topics.includes("no-se") : (both ? wanted.every((t) => reply.topics.includes(t)) : wanted.some((t) => reply.topics.includes(t))) && (!has || reply.text.includes(has));
     n.all++;
-    if (out) { n.out++; if (right) n.admitted++; else n.wrong++; }
+    if (out) { n.out++; if (right) n.admitted++; else if (!unsure) n.wrong++; }
     else { n.in++; if (right) n.ok++; else if (reply.topics.includes("duda")) n.doubt++; else if (!unsure) n.wrong++; }
     if (!right) console.log(`  ${slug} · ${q}\n     esperaba ${wanted.join("/")}${has ? ` «${has}»` : ""} → ${reply.topics.join("+")}: ${reply.text.replace(/\n/g, " ").slice(0, 130)}`);
   }

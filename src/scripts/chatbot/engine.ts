@@ -1,6 +1,6 @@
 // Chat engine without AI: finds which prepared topic a message is about and lets that topic answer
 // with the business data. It never guesses: with doubts it asks, and without a match it says so.
-import { clauses, matches, nearly, words } from './text';
+import { clauses, everyday, matches, nearly, words } from './text';
 
 export type Answer = { text: string; /** Questions offered as buttons. */ options?: string[]; link?: { label: string; href: string }; /** Message ready for a person of the business. */ person?: string };
 export type Read = { words: string[]; now: Date; has: (...patterns: string[]) => boolean };
@@ -31,6 +31,8 @@ export type Bot = { hello: () => Answer; reply: (text: string) => Reply; restart
 const filler = new Set(('el la los las lo le les un una unos unas uno de del al a en con sin por para y o u e que se me te nos mi mis tu tus su sus es son esta estan este ese esa eso esto estos esas esos hay ser era si no ya muy mas menos algo algun alguna algunos algunas cosa cosas favor saber ver tener poder pues parce amigo amiga senor senora buenas bueno buena hoy ahi aqui aca alla otro otra tambien tipo clase usted ustedes yo ella ellos').split(' '));
 const request = ['vend*', 'tiene*', 'tienes', 'hay', 'manej*', 'busco', 'necesit*', 'arregl*', 'arriend*', 'hacen', 'hace', 'haces', 'ofrec*', 'quiero', 'atiend*', 'sab*', 'consig*', 'vale', 'valen', 'cuesta', 'cuestan', 'precio', 'valor'];
 const cue = [...request, 'cuanto', 'que', 'cual*', 'donde', 'como', 'cuando', 'quien*', 'puedo', 'puede*', 'acept*', 'recib*', 'dan', 'llev*', 'abren', 'quisiera'];
+/** Words that shape a question but say little about its subject weigh less. */
+const light = new Set('precio precios valor que cual cuales cuanto como donde cuando quien quienes quiero quisiera puedo puede puedes hay tiene tienen tienes hacen hace venden vende ofrecen manejan una un su mi los no a en hoy ahora es esta estan son'.split(' '));
 const any = (word: string, list: string[]) => list.some(p => matches(word, p));
 const uid = (t: Topic) => `${t.id}:${t.key ?? ''}`;
 const strong = (t: Topic) => (t.weight ?? 1) >= 1;
@@ -46,7 +48,7 @@ export function createBot(load: () => Business, now: () => Date = () => new Date
     const hit = (p: string) => list.some(w => matches(w, p)) ? 1 : list.some(w => !exact.get(w) && nearly(w, p)) ? .7 : 0;
     const read: Read = { words: list, now: now(), has: (...ps) => ps.some(p => p.split(' ').every(part => part.split('|').some(hit))) };
     const phrase = (p: string) => {
-      const parts = p.split(' ').map(part => Math.max(...part.split('|').map(hit)));
+      const parts = p.split(' ').map(part => Math.max(...part.split('|').map(x => hit(x) * (light.has(x) ? .4 : 1))));
       return parts.every(Boolean) ? parts.reduce((a, b) => a + b, 0) : 0;
     };
     const found = business.topics.map(topic => {
@@ -66,14 +68,16 @@ export function createBot(load: () => Business, now: () => Date = () => new Date
   /** The topic of one question, several if they tie, or none. */
   function decide(business: Business, list: string[]) {
     const { read, found, known } = look(business, list);
-    if (strange(list, known) && (found[0]?.score ?? 0) < 2 && !found[0]?.topic.first) return { read, score: 0, topics: [] as Topic[] };
+    if (strange(list, known) && (found[0]?.score ?? 0) < 2 && !found[0]?.topic.first) return { read, loose: false, score: 0, topics: [] as Topic[] };
     // Greetings and generic questions only count when nothing clearer matches and little is left unread.
-    const unread = list.filter(w => !filler.has(w) && !any(w, request) && (/^\d/.test(w) || (w.length > 3 && !known(w)))).length;
-    const clear = found.some(f => strong(f.topic)) ? found.filter(f => strong(f.topic)) : found.filter(f => unread <= (f.topic.bare ? 0 : 1));
+    const unread = list.filter(w => !filler.has(w) && !any(w, request) && w.length > 3 && !/^\d/.test(w) && !everyday.has(w) && !known(w)).length, numbers = list.some(w => /^\d/.test(w));
+    const clear = found.some(f => strong(f.topic)) ? found.filter(f => strong(f.topic)) : found.filter(f => unread <= (f.topic.bare ? 0 : 1) && !(f.topic.bare && numbers));
     const top = clear[0]?.score ?? 0;
+    // One loose word next to unknown ones is not enough to be sure: "¿qué película recomiendas?".
+    const loose = clear.length > 0 && strong(clear[0].topic) && !clear[0].topic.first && !clear[0].topic.also?.(read) && unread > 0 && top < 1.5;
     const safe = clear.find(f => f.topic.first && f.score >= top - 1);
-    if (safe) return { read, score: safe.score, topics: [safe.topic] };
-    return { read, score: top, topics: clear.filter(f => top - f.score < .05).map(f => f.topic) };
+    if (safe) return { read, loose: false, score: safe.score, topics: [safe.topic] };
+    return { read, loose, score: top, topics: loose && unread > 1 ? [] : clear.filter(f => top - f.score < .05).map(f => f.topic) };
   }
   /** One answer out of several, without offering again what was just answered. */
   const merge = (topics: Topic[], answers: Answer[]): Answer => ({
@@ -98,7 +102,7 @@ export function createBot(load: () => Business, now: () => Date = () => new Date
       const whole = decide(business, list);
       const parts = clauses(text).map(c => words(c)).filter(c => c.length);
       if (parts.length > 1 && !whole.topics[0]?.first) {
-        const clear = parts.map((p, i) => ({ ...decide(business, p), asks: i === 0 || p.some(w => any(w, cue)) })).filter(d => d.topics.length === 1 && (d.asks || uid(d.topics[0]) === uid(whole.topics[0] ?? d.topics[0])) && d.score >= .7 && strong(d.topics[0]));
+        const clear = parts.map((p, i) => ({ ...decide(business, p), asks: i === 0 || p.some(w => any(w, cue)) })).filter(d => d.topics.length === 1 && !d.loose && (d.asks || uid(d.topics[0]) === uid(whole.topics[0] ?? d.topics[0])) && d.score >= .7 && strong(d.topics[0]));
         // "Tiene 2 meses, ¿qué talla usa?" is one question: its parts only make sense together.
         const [one] = whole.topics, data = (t: Topic | undefined, read: Read) => t?.also?.(read) ?? 0;
         const own = clear.find(d => uid(d.topics[0]) === uid(one ?? d.topics[0]));
@@ -113,10 +117,10 @@ export function createBot(load: () => Business, now: () => Date = () => new Date
         }
         if (whole.topics.length !== 1 && different.length === 1) return answer(different[0].topics, different[0].read);
       }
-      if (whole.topics.length === 1) return answer(whole.topics, whole.read);
-      if (whole.topics.length > 1) {
+      if (whole.topics.length === 1 && !whole.loose) return answer(whole.topics, whole.read);
+      if (whole.topics.length) {
         misses = 0;
-        return { text: '¿Te refieres a alguna de estas?', options: whole.topics.slice(0, 3).map(t => t.ask), topics: ['duda'] };
+        return { text: whole.topics.length > 1 ? '¿Te refieres a alguna de estas?' : 'No estoy seguro de haberte entendido. ¿Te refieres a esto?', options: whole.topics.slice(0, 3).map(t => t.ask), topics: ['duda'] };
       }
       misses++;
       return {

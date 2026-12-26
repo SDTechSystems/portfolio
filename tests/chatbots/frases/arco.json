@@ -64,9 +64,7 @@
     { "q": "venden gafas?", "topic": "no-se" },
     { "q": "cómo saco la visa americana", "topic": "no-se" },
     { "q": "atienden perros y gatos", "topic": "no-se" },
-    { "q": "quién ganó las elecciones", "topic": "no-se" }
-  ],
-  "reserva": [
+    { "q": "quién ganó las elecciones", "topic": "no-se" },
     { "q": "cuanto me cuesta arreglarme los dientes torcidos", "topic": "producto", "has": "180.000" },
     { "q": "qué valor tiene el aparato para los dientes", "topic": ["producto", "duda"], "has": "180.000" },
     { "q": "manejan implantes dentales?", "topic": "producto", "has": "3.200.000" },
@@ -92,5 +90,32 @@
     { "q": "me hacen un tatuaje", "topic": "no-se" },
     { "q": "cuál es el mejor celular", "topic": "no-se" },
     { "q": "ponen vacunas", "topic": "no-se" }
+  ],
+  "reserva": [
+    { "q": "información de ortodoncia invisible", "topic": "producto", "has": "180.000" },
+    { "q": "cuánto vale cada carilla", "topic": "producto", "has": "450.000" },
+    { "q": "me quiero poner un implante, precio", "topic": "producto", "has": "3.200.000" },
+    { "q": "tengo los dientes amarillos por el café", "topic": "producto", "has": "690.000" },
+    { "q": "cada cuánto debo hacerme limpieza y cuánto cuesta", "topic": "producto", "has": "ratis" },
+    { "q": "a qué edad puedo llevar a mi bebé", "topic": "producto", "has": "90.000" },
+    { "q": "tienen precios de todo?", "topic": "servicios" },
+    { "q": "se me cayó una corona", "topic": "urgencia" },
+    { "q": "tengo la encía inflamada", "topic": "urgencia", "has": "315" },
+    { "q": "atienden urgencias de noche?", "topic": "urgencia", "has": "315" },
+    { "q": "necesito reprogramar mi cita", "topic": "cita" },
+    { "q": "puedo ir sin cita previa", "topic": "cita" },
+    { "q": "trabajan los festivos?", "topic": "horario" },
+    { "q": "cuál es la dirección exacta", "topic": "ubicacion", "has": "16-20" },
+    { "q": "dan crédito?", "topic": "pagos", "has": "24" },
+    { "q": "me cubre la póliza?", "topic": "seguros", "has": "prepagada" },
+    { "q": "quién es la directora", "topic": "equipo", "has": "Salazar" },
+    { "q": "me pongo muy nerviosa donde el dentista", "topic": "miedo" },
+    { "q": "me toman radiografía ese día?", "topic": "tecnologia", "has": "digital" },
+    { "q": "estoy embarazada, puedo hacerme el blanqueamiento?", "topic": ["medico", "producto"] },
+    { "q": "hacen lentes de contacto", "topic": "no-se" },
+    { "q": "tienen servicio de peluquería", "topic": "no-se" },
+    { "q": "qué me pongo para una boda", "topic": "no-se" },
+    { "q": "cuánto cuesta una cirugía de nariz", "topic": "no-se" },
+    { "q": "dónde queda el aeropuerto", "topic": "no-se" }
   ]
 }

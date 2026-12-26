@@ -22,11 +22,15 @@ export const clauses = (text: string): string[] => fold(text.slice(0, 400)).spli
 
 /** How a word sounds in Latin American Spanish, so "embio" and "envío" agree. */
 const sound = (w: string) => w.replace(/h/g, '').replace(/v/g, 'b').replace(/qu(?=[ei])/g, 'k').replace(/c(?=[ei])|z/g, 's').replace(/ck|c|q/g, 'k').replace(/ll/g, 'y').replace(/m(?=[bp])/g, 'n').replace(/x/g, 's').replace(/ge/g, 'je').replace(/gi/g, 'ji').replace(/w/g, 'gu');
-/** The word itself plus its singular and the word behind a diminutive ("gorrito", "baratico"). */
+/** The word itself plus its infinitive, its other gender, its singular and the word behind a diminutive ("gorrito", "baratico"). */
 const forms = (w: string): string[] => {
   const out = [w];
   if (w.length > 3 && w.endsWith('s')) out.push(w.slice(0, -1));
   if (w.length > 4 && w.endsWith('es')) out.push(w.slice(0, -2));
+  // "lavarlo", "cambiarla" and "comprarme" are their infinitives; "pequeña" is "pequeño".
+  const verb = w.match(/^(.{2,}[aei]r)(?:me|te|se)?(?:l[aoe]s?|me|te|se|nos)$/);
+  if (verb) out.push(verb[1]);
+  if (w.length > 4) for (const x of [...out]) if (/[oa]$/.test(x)) out.push(x.slice(0, -1) + (x.endsWith('a') ? 'o' : 'a'));
   const small = w.match(/^(.{3,}?)(?:ec|c)?(?:it|ic)([oa])s?$/);
   if (small) for (const root of new Set([small[1], small[1].replace(/qu$/, 'c').replace(/gu$/, 'g')])) out.push(root + small[2], root + 'e', root);
   return out;
@@ -34,8 +38,8 @@ const forms = (w: string): string[] => {
 /** "envi*" is a prefix; anything else is a whole word (plural and diminutive included). */
 export const matches = (word: string, pattern: string): boolean => {
   if (/^\d/.test(word)) return word === pattern;
-  const prefix = pattern.endsWith('*'), p = sound(prefix ? pattern.slice(0, -1) : pattern);
-  return forms(word).some(f => { const s = sound(f); return prefix ? f.startsWith(pattern.slice(0, -1)) || s.startsWith(p) : s === p; });
+  const prefix = pattern.endsWith('*'), p = sound(prefix ? pattern.slice(0, -1) : pattern), one = !prefix && p.length > 3 ? p.replace(/s$/, '') : p;
+  return forms(word).some(f => { const s = sound(f); return prefix ? f.startsWith(pattern.slice(0, -1)) || s.startsWith(p) : s === p || s === one; });
 };
 function distance(a: string, b: string): number {
   let before: number[] = [], last = Array.from({ length: b.length + 1 }, (_, i) => i);
@@ -49,12 +53,19 @@ function distance(a: string, b: string): number {
   }
   return last[b.length];
 }
-/** Everyday words that look like a typo of another one but are not. */
-const real = new Set('medias media medio casas casado carta cartas cara caro cuenta cuentas cuento parte partes partido horno hombre hombro pasta paste pastel tarea tareas tienda tiendas cambio camino ventana vestir rosa mesas messi corea tarta piso precioso colorado'.split(' '));
+/** Everyday words. They are never read as a typo, and they do not count as something the bot failed to understand. */
+export const everyday = new Set(`medias media medio casas casado carta cartas cara caro cuenta cuentas cuento parte partes partido horno hombre hombro pasta paste pastel tarea tareas tienda tiendas cambio camino ventana vestir rosa mesas messi corea tarta piso precioso colorado
+quiero quiere quieres quieren queremos quisiera quisieramos queria necesito necesita necesitamos necesitaba busco busca buscamos buscando puedo puede puedes pueden podemos podria podrian podrias tengo tiene tienes tienen tenemos tendran tendra tenia tuve hago hace hacen haces hacemos haria hacer hecho voy vas van vamos iba fui fue fueron estoy estas estamos estaba estaria seria serian soy eres somos sera seran sido
+digo dice dicen dime digame decir diga diganme cuentame cuenteme cuentan explica explicame explicar muestra muestrame muestreme mostrar mandame mandar mande enviame regala regalame regaleme pasame paseme pase dame deme den dan dar doy dejo deja dejar dejan ponen pone poner pongo ponerse ponerme ponga pongan saco saca sacar traen trae traer trajo trajeron llevan lleva llevar llevo llevaria llego llega llegan llegar llegue llegaron viene vienen venir vino
+sale salen salir salio queda quedan quedar quedo quede sirve sirven servir gusta gustan gustaria gusto encanta parece creo pienso conviene alcanza alcance usa usan usar uso cobran cobra cobrar cobrarian vale valen valdria cuesta cuestan costaria manejan maneja reciben recibe aceptan acepta atienden atiende atender abren abre cierran cierra ofrecen ofrece venden vende consigo consigue conseguir encuentro encontrar compre comprado compro compramos pedi pido pague pagado pago mire mirar veo vi viendo ver miro sabe saben sabes entiendo entender funciona funcionan escribir escribo llame espero esperar esperando ayudar
+hoy manana ayer tarde noche dia dias semana semanas mes meses ano anos hora horas minuto minutos lunes martes miercoles jueves viernes sabado domingo ahora ahorita ahorita luego pronto despues antes siempre nunca todavia aun apenas ultimo ultima primera primero vez veces rato
+hijo hija hijos hijas nino nina ninos ninas bebe mama papa mami papi esposo esposa novio novia hermano hermana sobrino sobrina nieto nieta abuela abuelo primo prima familia amigos amigas gente persona personas senora senor
+bien mal mejor peor bueno bonito bonita lindo linda rico rica grande pequeno pequena chiquito nuevo nueva mismo misma cada todo toda todos todas nada nadie poco mucho mucha muchos muchas tanto tan solo sola solamente casi igual diferente tambien ademas entonces pero porque cuando donde como cual cuales quien quienes cuanto que sobre entre hasta desde segun tal vez quizas claro cierto verdad exacto real aqui adentro afuera cerca lejos plata dinero pesos barato barata caros cara economico mil total maximo minimo tope antoje antoja antojan antojo provoca celebramos toca tocaria ando andamos vengo iria
+hola epa listo gracias favor disculpe disculpa perdon pena duda dudas pregunta preguntas preguntar informacion interesa interesado interesada quedaria vivo vivimos ciudad pais colombia zona lado nombre numero`.split(/\s+/));
 /** A typo of `pattern`: one slip in words of five letters or more, two from nine. The first sound must agree. */
 export const nearly = (word: string, pattern: string): boolean => {
   const prefix = pattern.endsWith('*'), p = sound(prefix ? pattern.slice(0, -1) : pattern), w = sound(word);
-  if (real.has(word) || w.length < 5 || p.length < (prefix ? 6 : 5) || w[0] !== p[0]) return false;
+  if (everyday.has(word) || w.length < 5 || p.length < (prefix ? 6 : 5) || w[0] !== p[0]) return false;
   const limit = Math.min(w.length, p.length) >= 9 ? 2 : 1;
   const tries = prefix ? [p.length - 1, p.length, p.length + 1].map(n => w.slice(0, n)) : [w, w.replace(/s$/, '')];
   return tries.some(t => distance(t, p) <= limit);

@@ -64,9 +64,7 @@
     { "q": "necesitan meseros?", "topic": "no-se" },
     { "q": "quién escribió cien años de soledad", "topic": "no-se" },
     { "q": "cómo está el clima mañana", "topic": "no-se" },
-    { "q": "me vendes un repuesto de moto", "topic": "no-se" }
-  ],
-  "reserva": [
+    { "q": "me vendes un repuesto de moto", "topic": "no-se" },
     { "q": "qué tienen de comer", "topic": "menu" },
     { "q": "precio de la hamburguesa con jalapeños", "topic": "producto", "has": "27.900" },
     { "q": "cuanto cuesta la de garbanzos", "topic": "producto", "has": "23.900" },
@@ -92,5 +90,32 @@
     { "q": "qué película me recomiendas ver", "topic": "no-se" },
     { "q": "me ayudas a traducir un texto", "topic": "no-se" },
     { "q": "quién inventó el teléfono", "topic": "no-se" }
+  ],
+  "reserva": [
+    { "q": "muéstrame los precios por favor", "topic": "menu", "has": "21.900" },
+    { "q": "la hamburguesa ahumada qué lleva", "topic": "producto", "has": "29.900" },
+    { "q": "cuánto cuestan dos clásicas", "topic": "producto", "has": "21.900" },
+    { "q": "quiero una limonada", "topic": "producto", "has": "9.900" },
+    { "q": "maduros con queso hay?", "topic": "producto", "has": "8.900" },
+    { "q": "los combos incluyen bebida?", "topic": "combos" },
+    { "q": "soy vegetariana, tienen algo?", "topic": "vegetariano", "has": "La Verde" },
+    { "q": "cual hamburguesa es la que más pica", "topic": "picante", "has": "La Brava" },
+    { "q": "hay porción infantil?", "topic": "ninos", "has": "17.900" },
+    { "q": "cierran tarde los sábados?", "topic": "horario", "has": "1 a. m." },
+    { "q": "abren el 25 de diciembre?", "topic": "horario" },
+    { "q": "dónde está el local de el poblado", "topic": "ubicacion", "has": "Calle 10" },
+    { "q": "me lo pueden traer a la casa?", "topic": "domicilio" },
+    { "q": "cuál es el mínimo para domicilio gratis", "topic": "domicilio", "has": "60.000" },
+    { "q": "llevo una hora esperando mi pedido", "topic": "pedido" },
+    { "q": "puedo pagar con daviplata", "topic": "pagos", "has": "ransferencia" },
+    { "q": "hoy tienen alguna promoción", "topic": "promo", "has": "2×1" },
+    { "q": "mi hijo es alérgico al huevo", "topic": "alergenos" },
+    { "q": "quiero celebrar mi cumpleaños allá", "topic": "reserva" },
+    { "q": "es mi primera vez, qué pido", "topic": "recomendar" },
+    { "q": "venden perros calientes", "topic": "no-se" },
+    { "q": "tienen vacantes para cocinero", "topic": "no-se" },
+    { "q": "cómo se hace la salsa bbq en casa", "topic": "no-se" },
+    { "q": "quién va ganando el partido", "topic": "no-se" },
+    { "q": "reparan neveras", "topic": "no-se" }
   ]
 }
