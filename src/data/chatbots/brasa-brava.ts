@@ -1,0 +1,101 @@
+// What the Brasa Brava chatbot knows. Prices, addresses and hours come from the page's own data.
+import type { Answer, Topic } from '../../scripts/chatbot/engine';
+import { cop } from '../../scripts/sample-db';
+import { combos, DELIVERY_MINUTES, FREE_FROM, menu, openSites, sites } from '../samples/brasa-brava';
+import { business, colombia, list, PERSON } from './comun';
+
+const [laureles, poblado, delivery] = sites;
+const price = Object.fromEntries(Object.values(menu).flat().map(([name, , value]) => [name, value]));
+const lines = (group: string) => menu[group].map(([name, , value]) => `• ${name}: ${cop(value)}`).join('\n');
+const toMenu = { label: 'Ver el menú', href: '#menu' }, toCombos = { label: 'Ver los combos', href: '#combos' }, toSites = { label: 'Ver las sedes', href: '#sedes' };
+const order = (item: string) => `¡Hola Brasa Brava! Quiero pedir:\n1 × ${item} (${cop(price[item])})\nDirección: \nPago: efectivo o transferencia`;
+const COMBOS = '¿Qué combos hay?', SENT = '¿Hacen domicilios?', HOURS = '¿A qué hora abren?', MENU = 'Ver el menú', PAY = '¿Cómo puedo pagar?';
+
+/** Words people use for each dish. */
+const names: Record<string, string[]> = {
+  'La Clásica': ['clasica', 'hamburguesa clasica|sencilla|normal|basica|tradicional', 'smash'],
+  'La Brava': ['brava', 'hamburguesa brava|picante', 'doble carne', 'jalapeno', 'chipotle'],
+  'La Ahumada': ['ahumada', 'hamburguesa ahumada', 'bbq|barbacoa', 'tocineta|tocino'],
+  'La Verde': ['verde', 'hamburguesa verde', 'garbanzo', 'aguacate'],
+  Brasita: ['brasita', 'hamburguesa brasita'],
+  'Papas rústicas': ['papas', 'papas rusticas|fritas|francesa|ajo|sencillas'],
+  'Papas Brava': ['papas brava', 'papas queso|tocineta|jalapeno|fundido|cargadas'],
+  'Aros de cebolla': ['aros', 'aros cebolla'],
+  Maduritos: ['madurito', 'maduro', 'platano', 'queso costeno'],
+  'Limonada de coco': ['limonada', 'limonada coco', 'limonada natural'],
+  Gaseosa: ['gaseosa', 'coca cola', 'cocacola', 'coca', 'refresco', 'soda'],
+  'Malteada de arequipe': ['malteada', 'malteada arequipe', 'batido', 'arequipe'],
+  'Cerveza artesanal': ['cerveza', 'cerveza artesanal|rubia|roja', 'pola', 'birra'],
+};
+const follow = ['cuanto', 'precio', 'vale', 'valen', 'cuesta', 'valor', 'trae', 'tiene', 'viene', 'lleva', 'combo', 'sola', 'ingrediente*', 'incluye'];
+const dishes: Topic[] = Object.entries(menu).flatMap(([group, rows]) => rows.map(([name, about, value]): Topic => {
+  const combo = group === 'Hamburguesas' ? combos.find(c => c.name === name) : undefined;
+  return {
+    id: 'producto', key: name, ask: `¿Cuánto vale ${name.startsWith('La ') ? name.replace('La ', 'la ') : name}?`, when: names[name], follow,
+    say: read => combo && read.has('combo')
+      ? { text: `El combo ${name} vale ${cop(combo.price)}. ${combo.desc}`, options: [COMBOS, SENT], link: toCombos, person: `¡Hola Brasa Brava! Quiero pedir:\n1 × Combo ${name} (${cop(combo.price)})\nDirección: \nPago: efectivo o transferencia` }
+      : { text: `${name} vale ${cop(value)}: ${about.charAt(0).toLowerCase()}${about.slice(1)}.${combo ? ` En combo queda en ${cop(combo.price)}.` : ''}`, options: combo ? [`¿Qué trae el combo ${name}?`, SENT] : [MENU, SENT], link: toMenu, person: order(name) },
+  };
+}));
+const comboTopics: Topic[] = combos.map(c => ({
+  id: 'producto', key: `combo ${c.name}`, weight: 1.2, ask: `¿Qué trae el combo ${c.name}?`, follow, when: names[c.name].map(p => `combo ${p}`),
+  say: () => ({ text: `El combo ${c.name} vale ${cop(c.price)}. ${c.desc}`, options: [SENT, PAY], link: toCombos, person: `¡Hola Brasa Brava! Quiero pedir:\n1 × Combo ${c.name} (${cop(c.price)})\nDirección: \nPago: efectivo o transferencia` }),
+}));
+const group = (id: string, name: string, ask: string, when: string[]): Topic => ({ id, ask, when, say: () => ({ text: `${name}:\n${lines(name)}`, options: [COMBOS, SENT], link: toMenu }) });
+const covered = delivery.place.replace(/^Toda /, 'toda ').replace(/\.$/, '');
+
+const topics: Topic[] = [
+  ...dishes, ...comboTopics,
+  { id: 'menu', ask: MENU, when: ['menu', 'carta', 'hamburguesa', 'hamburguesa que|cual*|cuanto', 'que hay|tienen comer', 'que venden', 'que ofrecen', 'comida', 'precios', 'lista precios', 'platos'],
+    say: () => ({ text: `Estas son las hamburguesas:\n${lines('Hamburguesas')}\nTambién hay acompañantes y bebidas.`, options: [COMBOS, '¿Qué acompañantes tienen?', '¿Qué bebidas tienen?'], link: toMenu }) },
+  group('acompanantes', 'Acompañantes', '¿Qué acompañantes tienen?', ['acompana*', 'que acompana*', 'entrada', 'adicion*', 'para picar']),
+  group('bebidas', 'Bebidas', '¿Qué bebidas tienen?', ['bebida', 'que bebida', 'tomar', 'que tomar', 'jugo', 'algo de beber', 'postre']),
+  { id: 'combos', ask: COMBOS, when: ['combo', 'combo que|cual*|cuanto|hay', 'promedio combo'], say: () => ({ text: `Hay ${combos.length} combos:\n${combos.map(c => `• ${c.name}: ${cop(c.price)}`).join('\n')}`, options: combos.map(c => `¿Qué trae el combo ${c.name}?`), link: toCombos }) },
+  { id: 'vegetariano', ask: '¿Tienen opción sin carne?', when: ['vegetarian*', 'vegan*', 'sin carne', 'sin carne algo', 'no come carne', 'no como carne', 'plant based'],
+    say: () => ({ text: `Sí: La Verde, hamburguesa de garbanzo y aguacate, por ${cop(price['La Verde'])}. No tengo confirmado si es vegana; si lo necesitas, pregúntale al equipo antes de pedir.`, options: [PERSON, '¿Qué acompañantes tienen?'], link: toMenu, person: `¡Hola Brasa Brava! ¿La Verde es apta para veganos?` }) },
+  { id: 'picante', ask: '¿Cuál es la más picante?', when: ['picante', 'mas picante', 'cual* picante', 'pica', 'pica mucho', 'aji', 'que pique'],
+    say: () => ({ text: `La Brava: doble carne, jalapeños y chipotle, por ${cop(price['La Brava'])}. En combo queda en ${cop(combos[1].price)}. Si prefieres sin picante, ve por La Clásica.`, options: ['¿Qué trae el combo La Brava?', '¿Cuánto vale la Clásica?'], link: toCombos }) },
+  { id: 'ninos', ask: '¿Tienen menú para niños?', when: ['nino', 'infantil', 'menu nino|infantil', 'hijo', 'para hijo|nino|hija|nina', 'peque*', 'nieto'],
+    say: () => ({ text: `Brasita es la hamburguesa para niños: viene con papas y jugo, y vale ${cop(price.Brasita)}.`, options: [MENU, SENT], link: toMenu, person: order('Brasita') }) },
+  { id: 'carne', ask: '¿De qué es la carne?', when: ['carne', 'carne res|cerdo|pollo|que|tipo', 'es res', 'pollo', 'cerdo', 'gramos carne'],
+    say: () => ({ text: 'La carne es 100 % de res madurada. No tenemos hamburguesa de pollo ni de cerdo en la carta. La Ahumada y las Papas Brava llevan tocineta.', options: ['¿Tienen opción sin carne?', MENU], link: toMenu }) },
+  { id: 'horario', ask: HOURS, when: ['horario*', 'hora abr*|cierr*|cerr*|atiend*|atend*', 'abiert*', 'abiert* ahora|hora', 'atendiendo', 'atend* ahora|hora|domingo|sabado|festivo|lunes', 'abre*|abri*', 'cierr*|cerrad*|cerrar', 'trabaj* domingo|sabado|festivo|lunes|hoy', 'domingo|festivo'],
+    say: read => {
+      const { day, hour } = colombia(read.now), open = openSites(day, hour);
+      const state = open.length > 1 ? 'Ahora mismo estamos abiertos.' : open.length ? 'A esta hora solo está abierta la sede de Laureles.' : 'En este momento estamos cerrados.';
+      return { text: `${state}\n• ${laureles.name}: ${laureles.note}\n• ${poblado.name}: ${poblado.note}`, options: ['¿Dónde quedan?', SENT], link: toSites };
+    } },
+  { id: 'ubicacion', ask: '¿Dónde quedan?', when: ['donde quedan|queda|estan|ubicados|es|encuentro', 'ubicac*|ubicad*', 'direccion', 'direccion laureles|poblado', 'sede', 'sede laureles|poblado|cual*', 'como llego', 'laureles', 'poblado', 'local'],
+    say: () => ({ text: `Estamos en Medellín:\n• ${laureles.name}: ${laureles.place.split(' · ')[0]}\n• ${poblado.name}: ${poblado.place.split(' · ')[0]}`, options: [HOURS, SENT], link: toSites }) },
+  { id: 'parqueadero', ask: '¿Tienen parqueadero?', when: ['parque*', 'carro|moto dejar|parquear|guardar', 'mascota*|perro', 'wifi', 'terraza', 'silla ruedas', 'accesib*'], say: () => ({ text: 'Ese detalle de las sedes no lo tengo. Te dejo el mensaje listo para que el equipo te confirme.', options: ['¿Dónde quedan?', HOURS], person: '¡Hola Brasa Brava! Tengo una pregunta sobre una sede: ' }) },
+  { id: 'domicilio', ask: SENT, when: ['domicilio*', 'domicilio cuanto|gratis|vale|costo', 'envi*', 'envio gratis', 'llevan a|hasta', 'traen a|hasta', 'reparten', 'cobertura', 'envigado|sabaneta|itagui|bello|medellin|belen|estrella|rionegro', 'llegan a|hasta', 'rappi|didi'],
+    say: read => {
+      const out = read.has('itagui|bello|estrella|rionegro|caldas|copacabana');
+      return { text: `${out ? 'Por ahora no llegamos hasta allá. ' : ''}Llevamos domicilios a ${covered}. Es gratis desde ${cop(FREE_FROM)}; por debajo de ese valor, el equipo te confirma el costo según tu dirección.`, options: ['¿Cuánto se demora?', PAY], link: toSites };
+    } },
+  { id: 'demora', ask: '¿Cuánto se demora?', when: ['demor*', 'cuanto demor*|tard*|llega', 'tiempo entrega|llega', 'cuanto tiempo', 'minutos', 'rapido'],
+    say: () => ({ text: `En promedio, ${DELIVERY_MINUTES} minutos desde que confirmas el pedido.`, options: [SENT, 'Quiero pedir'] }) },
+  { id: 'pagos', ask: PAY, when: ['pag*', 'pag* como|con|puedo', 'efectivo', 'transferencia', 'nequi|daviplata|bancolombia', 'tarjeta', 'recib*|acept* tarjeta|nequi|efectivo|datafono', 'datafono', 'medios pago', 'formas pago'],
+    say: read => ({ text: `${read.has('tarjeta|datafono') ? 'No tengo confirmado el pago con tarjeta. ' : ''}Puedes pagar en efectivo o por transferencia.${read.has('nequi|daviplata') ? ' Las cuentas disponibles te las da el equipo al confirmar el pedido.' : ''}`, options: ['Quiero pedir', SENT] }) },
+  { id: 'promo', ask: '¿Qué promociones tienen?', when: ['promo*', 'oferta', 'descuento', '2x1', '2x1 hoy|martes|hay', 'martes', 'martes promo*|que', 'cupon', 'barato'],
+    say: read => {
+      const today = colombia(read.now).day === 2;
+      return { text: `${today ? '¡Hoy es martes de 2×1!' : 'Los martes hay 2×1.'} Las condiciones te las confirma el equipo al pedir.`, options: [COMBOS, 'Quiero pedir'], person: '¡Hola Brasa Brava! Quiero saber qué incluye el 2×1 de los martes.' };
+    } },
+  { id: 'comprar', ask: 'Quiero pedir', when: ['quiero|quisiera|como|puedo|hago pedir|ordenar|pedido', 'hacer pedido', 'pedir', 'ordenar', 'comprar'],
+    say: () => ({ text: 'Dime qué se te antoja, o toca «Pedir» en el plato que quieras. Se arma un mensaje de WhatsApp con tu pedido y tú solo agregas la dirección.', options: [COMBOS, MENU, '¿Qué me recomiendas?'], link: toMenu }) },
+  { id: 'alergenos', ask: 'Tengo una alergia', first: true, when: ['alerg*', 'gluten', 'celiac*', 'mani', 'lactosa', 'intoleran*', 'contiene|tiene mani|gluten|lactosa|nueces|huevo|soya', 'trazas'],
+    say: () => ({ text: 'Con las alergias no me arriesgo: no puedo garantizar que un plato esté libre de alérgenos. Cuéntale tu caso al equipo antes de pedir.', options: [PERSON], person: '¡Hola Brasa Brava! Tengo una alergia y quiero confirmar qué puedo pedir. Soy alérgico a: ' }) },
+  { id: 'reserva', ask: '¿Puedo reservar una mesa?', when: ['reserv*', 'reserv* mesa', 'mesa', 'mesa para', 'separar mesa', 'cumpleanos', 'grupo', 'evento'],
+    say: () => ({ text: 'No tengo la disponibilidad de mesas. Te dejo el mensaje listo para que el equipo te confirme.', options: ['¿Dónde quedan?', HOURS], person: '¡Hola Brasa Brava! Quiero reservar una mesa.\nSede: \nDía y hora: \nPersonas: ' }) },
+  { id: 'pedido', ask: 'Tengo un problema con mi pedido', when: ['pedido frio|mal|incompleto|falta*|equivocado|problema|danado|demorado', 'pedido llego|llega|donde', 'llego mal|frio|incompleto|tarde', 'no llega|llego|llegado pedido', 'problema pedido', 'reembolso'],
+    say: () => ({ text: 'Siento que haya pasado eso. Yo no puedo ver los pedidos, pero el equipo sí: te dejo el mensaje listo para que lo resuelvan.', options: [PERSON], person: '¡Hola Brasa Brava! Tuve un problema con mi pedido.\nA nombre de: \nQué pasó: ' }) },
+  { id: 'recomendar', ask: '¿Qué me recomiendas?', when: ['recomiend*', 'recomendacion', 'cual* mejor|rica|vendida|popular|pedida|piden', 'mas vendida|pedida|popular|piden', 'favorita', 'que me sugier*', 'antoj*', 'hambre'],
+    say: (): Answer => ({ text: `${combos[0].name} es la más pedida: en combo vale ${cop(combos[0].price)}. Si te gusta el picante, La Brava; si quieres algo más grande, La Ahumada, con carne de 200 g.`, options: combos.map(c => `¿Qué trae el combo ${c.name}?`), link: toCombos }) },
+  { id: 'precio', ask: '¿Cuánto vale?', weight: .5, bare: true, when: ['cuanto vale|cuesta|es|valen|cuestan|sale', 'precio', 'valor', 'cuanto'], say: () => ({ text: '¿El precio de qué? Elige o escríbeme el nombre del plato.', options: [MENU, COMBOS, '¿Qué bebidas tienen?'] }) },
+];
+export const brasaBrava = () => business({
+  name: 'Brasa Brava', topics, start: [COMBOS, SENT, HOURS], person: '¡Hola Brasa Brava! Quiero hablar con una persona del equipo.',
+  hello: '¡Quiubo! Soy el asistente de Brasa Brava. Pregúntame por la carta, los domicilios o los horarios.',
+  voice: { hi: '¡Quiubo! ¿Con hambre? Pregúntame por la carta, los domicilios o los horarios.', thanks: '¡Con todo el gusto! Aquí sigue la brasa prendida.', bye: '¡Nos vemos! Que no se enfríe la brasa.' },
+});
