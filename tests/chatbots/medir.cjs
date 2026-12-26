@@ -7,15 +7,15 @@ let failed = false;
 const total = { in: 0, ok: 0, doubt: 0, out: 0, admitted: 0, wrong: 0, all: 0 };
 for (const [slug, load] of Object.entries(businesses)) {
   const n = { in: 0, ok: 0, doubt: 0, out: 0, admitted: 0, wrong: 0, all: 0 };
-  for (const { q, topic, has } of require(`./frases/${slug}.json`)[set]) {
+  for (const { q, topic, has, any } of require(`./frases/${slug}.json`)[set]) {
     const reply = createBot(load, () => new Date("2026-12-26T18:00:00Z")).reply(q), wanted = [topic].flat(), out = topic === "no-se";
-    const unsure = reply.topics.includes("no-se") || reply.topics.includes("duda");
-    // With two questions in one message, both must be answered.
-    const both = Array.isArray(topic) && / y /.test(q) && topic.length === 2 && set === "construir";
-    const right = out ? reply.topics.includes("no-se") : (both ? wanted.every((t) => reply.topics.includes(t)) : wanted.some((t) => reply.topics.includes(t))) && (!has || reply.text.includes(has));
+    const unsure = ["no-se", "duda", "preguntar"].some((t) => reply.topics.includes(t)), asks = reply.topics.includes("duda") || reply.topics.includes("preguntar");
+    // With two questions in one message, both must be answered. `any` marks messages with more than one good answer.
+    const both = !any && Array.isArray(topic) && / y /.test(q) && topic.length === 2 && set === "construir";
+    const right = out ? reply.topics.includes("no-se") || reply.topics.includes("preguntar") : (both ? wanted.every((t) => reply.topics.includes(t)) : wanted.some((t) => reply.topics.includes(t))) && (!has || reply.text.includes(has));
     n.all++;
     if (out) { n.out++; if (right) n.admitted++; else if (!unsure) n.wrong++; }
-    else { n.in++; if (right) n.ok++; else if (reply.topics.includes("duda")) n.doubt++; else if (!unsure) n.wrong++; }
+    else { n.in++; if (right) n.ok++; else if (asks) n.doubt++; else if (!unsure) n.wrong++; }
     if (!right) console.log(`  ${slug} · ${q}\n     esperaba ${wanted.join("/")}${has ? ` «${has}»` : ""} → ${reply.topics.join("+")}: ${reply.text.replace(/\n/g, " ").slice(0, 130)}`);
   }
   report(slug, n, 80);

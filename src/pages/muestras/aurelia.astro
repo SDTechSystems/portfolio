@@ -2,12 +2,8 @@
 import SampleLayout from '../../components/samples/SampleLayout.astro';
 import Photo from '../../components/samples/Photo.astro';
 import Logo from '../../components/samples/Logo.astro';
+import { EXTRA_GUEST, suites, address, mail, phone } from '../../data/samples/aurelia';
 const S = 'aurelia';
-const suites = [
-  { id: 'jardin', name: 'Suite Jardín', rate: 690000, size: '42 m²', d: 'Terraza privada hacia el jardín de orquídeas y tina de piedra.' },
-  { id: 'montana', name: 'Suite Montaña', rate: 890000, size: '55 m²', d: 'Balcón con vista a la cordillera, chimenea y sala de lectura.' },
-  { id: 'villa', name: 'Villa Aurelia', rate: 1450000, size: '110 m²', d: 'Dos habitaciones, piscina privada climatizada y mayordomo.' },
-];
 const cop = (n: number) => '$' + n.toLocaleString('es-CO');
 ---
 <SampleLayout slug={S} title="Aurelia Hotel & Spa — Donde el tiempo descansa" description="Hotel boutique y spa en el Eje Cafetero. Suites, gastronomía de autor y experiencias entre montañas." theme="#0F3B32"
@@ -55,7 +51,7 @@ const cop = (n: number) => '$' + n.toLocaleString('es-CO');
       <section class="au-quote" data-reveal><p>“No recordaba la última vez que dormí con el sonido de la lluvia y desperté con el olor a café.”</p><span>— Isabela y Martín, aniversario de bodas</span></section>
 
       <section class="au-book" id="reservar" aria-labelledby="book-t">
-        <div class="au-book-copy" data-reveal><p class="au-over">Reservas</p><h2 id="book-t">Planea tu estadía</h2><p>Elige las fechas y la suite. Calculamos el valor al instante y un anfitrión confirma la disponibilidad contigo en menos de una hora.</p><p class="au-fine">Tarifas por noche para dos personas, con desayuno, impuestos incluidos. Huésped adicional $180.000 por noche.</p></div>
+        <div class="au-book-copy" data-reveal><p class="au-over">Reservas</p><h2 id="book-t">Planea tu estadía</h2><p>Elige las fechas y la suite. Calculamos el valor al instante y un anfitrión confirma la disponibilidad contigo en menos de una hora.</p><p class="au-fine">Tarifas por noche para dos personas, con desayuno, impuestos incluidos. Huésped adicional {cop(EXTRA_GUEST)} por noche.</p></div>
         <form class="au-form" data-stay novalidate>
           <div class="au-row"><label>Llegada<input type="date" name="in" required /></label><label>Salida<input type="date" name="out" required /></label></div>
           <div class="au-row"><label>Huéspedes<select name="guests"><option>1</option><option selected>2</option><option>3</option><option>4</option></select></label>
@@ -65,11 +61,12 @@ const cop = (n: number) => '$' + n.toLocaleString('es-CO');
         </form>
       </section>
     </main>
-    <footer class="au-foot"><Logo brand={S} variant="logo-blanco" height={36} /><p>Vereda La Esmeralda, km 7 · Salento, Quindío</p><p>reservas@aureliahotel.co · +57 606 000 0000</p></footer>
+    <footer class="au-foot"><Logo brand={S} variant="logo-blanco" height={36} /><p>{address}</p><p>{mail} · {phone}</p></footer>
   </div>
 </SampleLayout>
 
 <script>
+  import { EXTRA_GUEST } from '../../data/samples/aurelia';
   const form = document.querySelector<HTMLFormElement>('[data-stay]')!;
   const $ = (n: string) => form.elements.namedItem(n) as HTMLInputElement & HTMLSelectElement;
   const cop = (n: number) => '$' + n.toLocaleString('es-CO');
@@ -80,7 +77,7 @@ const cop = (n: number) => '$' + n.toLocaleString('es-CO');
     const nights = Math.round((new Date($('out').value).getTime() - new Date($('in').value).getTime()) / 864e5);
     const opt = $('suite').selectedOptions[0];
     if (!nights || nights < 1) { form.querySelector('[data-nights]')!.textContent = 'La salida debe ser después de la llegada'; form.querySelector('[data-total]')!.textContent = '—'; return null; }
-    const extra = Math.max(0, Number($('guests').value) - 2) * 180000;
+    const extra = Math.max(0, Number($('guests').value) - 2) * EXTRA_GUEST;
     const total = nights * (Number(opt.dataset.rate) + extra);
     form.querySelector('[data-nights]')!.textContent = `${nights} ${nights === 1 ? 'noche' : 'noches'} · ${opt.textContent}`;
     form.querySelector('[data-total]')!.textContent = cop(total);
