@@ -1,6 +1,7 @@
 ---
 // AuditorTech tutorials: one short video per function, with the same steps in writing. Content lives in src/data/tutoriales.ts.
-// Each tutorial keeps its id: the app links to /auditortech/tutoriales/#id.
+// Each tutorial keeps its id: the app links to /auditortech/tutoriales/?app#id. With ?app the page leaves out the site's
+// menu, footer, sales assistant and links to the product page, because whoever opens it already uses the app.
 import SiteLayout from './SiteLayout.astro';
 import SiteHeader from './SiteHeader.astro';
 import WhatsAppFab from './WhatsAppFab.astro';
@@ -33,6 +34,8 @@ const c = es ? {
 };
 ---
 <SiteLayout locale={locale} title={c.title} description={c.description} path="auditortech/tutoriales/" frame="https://www.youtube-nocookie.com">
+  {/* Before the menu, so it is never painted when the page opens inside the app. */}
+  <script is:inline>if (new URLSearchParams(location.search).has('app')) document.documentElement.setAttribute('data-app', '');</script>
   <SiteHeader locale={locale} section="proyecto" path="auditortech/tutoriales/" />
   <main id="contenido" class="tu">
     <div class="tu-hero">
@@ -76,7 +79,7 @@ const c = es ? {
       ))}
       <p class="tu-none" role="status" data-tutorial-none data-text={c.none}></p>
 
-      <div class="tu-foot"><p>{c.note}</p><div>{playlistUrl && <a href={playlistUrl} target="_blank" rel="noopener">{c.list} ↗</a>}<a href={product}>{c.back} →</a></div></div>
+      <div class="tu-foot"><p>{c.note}</p><div>{playlistUrl && <a href={playlistUrl} target="_blank" rel="noopener">{c.list} ↗</a>}<a class="tu-out" href={product}>{c.back} →</a></div></div>
     </div>
     <WhatsAppFab href={waLink(waMessages.auditortechHelp[locale])} label={c.fab} />
 
@@ -100,6 +103,7 @@ const c = es ? {
     const search = root.querySelector<HTMLInputElement>('[data-tutorial-search]')!;
     const none = root.querySelector<HTMLElement>('[data-tutorial-none]')!;
     root.querySelector<HTMLElement>('[data-tutorial-tools]')!.hidden = false;
+    if (document.documentElement.hasAttribute('data-app')) document.querySelector('.tu-logo')?.removeAttribute('href');
 
     // Search and filter. Accents and capital letters do not matter.
     const plain = (s: string) => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
@@ -177,6 +181,7 @@ const c = es ? {
   .tu-hero{position:relative;isolation:isolate;padding:56px 0 44px}
   .tu-grid-bg{position:absolute;inset:0;z-index:-1;background-image:linear-gradient(#ffffff0a 1px,transparent 1px),linear-gradient(90deg,#ffffff0a 1px,transparent 1px);background-size:44px 44px;mask-image:radial-gradient(ellipse at 75% 30%,#000 0%,transparent 70%)}
   .tu-logo{display:inline-block;margin-bottom:30px}
+  :global(html[data-app]) :global(:is(.topbar,body > footer,[data-sa],.tu-out)){display:none!important}
   .tu-logo img{display:block;width:min(250px,64vw);height:auto}
   .tu h1{font-size:clamp(2.2rem,5vw,4rem);line-height:1.04;letter-spacing:-.03em;margin:0 0 20px}
   .tu h1 span{color:#999}

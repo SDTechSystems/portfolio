@@ -627,6 +627,22 @@ async function testTutorials() {
     }
     await page.goto(`${base}${lang}/auditortech/tutoriales/?app#fiados`);
     assert.ok(await page.locator("[data-tutorial-dialog]").isVisible(), `${lang}: a link with #id opens that tutorial`);
+    // Opened from the AuditorTech app: without the site's menu, footer, sales assistant or links to the product page.
+    const site = [".topbar", "body > footer", ".sa-fab"];
+    await page.keyboard.press("Escape");
+    await page.locator("iframe").waitFor({ state: "detached", timeout: 2000 });
+    for (const part of site) assert.ok(!(await page.locator(part).isVisible()), `${lang}: ${part} is hidden inside the app`);
+    assert.equal(await page.locator('main a[href$="/auditortech/"]:visible').count(), 0, `${lang}: no links to the product page inside the app`);
+    assert.ok(await page.locator(".wa-fab").isVisible(), `${lang}: help by WhatsApp inside the app`);
+    assert.ok(new URL(page.url()).searchParams.has("app"), `${lang}: closing a video stays in the app version`);
+    await page.setViewportSize({ width: 360, height: 780 });
+    assert.ok(!(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth)), `${lang}: no horizontal scroll inside the app`);
+    await page.goto("about:blank");
+    await page.goto(`${base}${lang}/auditortech/tutoriales/?app#otro`);
+    assert.equal(await page.locator("[data-tutorial]:visible").count(), ids[lang].length, `${lang}: an unknown #id shows the whole list`);
+    assert.ok(!(await page.locator("[data-tutorial-dialog]").isVisible()), `${lang}: an unknown #id opens nothing`);
+    await page.goto(`${base}${lang}/auditortech/tutoriales/`);
+    for (const part of site) assert.ok(await page.locator(part).isVisible(), `${lang}: ${part} stays on the website`);
     assert.deepEqual(errors, [], `${lang}/tutoriales: browser errors`);
     await context.close();
     const plain = await browser.newContext({ javaScriptEnabled: false });
@@ -638,6 +654,9 @@ async function testTutorials() {
     console.log(`PASS ${lang}/auditortech/tutoriales: search, filters, player, accessibility, reflow and no-JavaScript`);
   }
   assert.deepEqual(ids.en, ids.es, "both languages list the same tutorials");
+  // The AuditorTech app already installed on phones opens these ids. New ones can be added; never rename or remove one.
+  const usedByApp = ["que-es-auditortech", "como-empezar", "vender", "recibo-whatsapp", "fiados", "apartar", "ofertas", "devoluciones", "citas", "cierre-de-caja", "gastos", "calculadora-y-kits", "inventario", "lista-de-compras", "colecciones-y-notas", "excel", "puntos-de-venta", "empleados", "copias-y-papelera", "asistente"];
+  assert.deepEqual(usedByApp.filter((id) => !ids.es.includes(id)), [], "the ids used by the app still exist");
 }
 
 // AuditorTech roadmap: links, dates, filters, accessibility, reflow and no-JavaScript. Content is free to change.
