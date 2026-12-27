@@ -1,5 +1,6 @@
 // Movement of /es/chatbots/: the conversations of the top, the chats to try, the comparison and the calculator.
 import { calm, clock, play, stopped, whole } from './chat-talk';
+import { holdForm } from './chatbot/early';
 
 const $ = <T extends HTMLElement>(s: string, root: ParentNode = document) => root.querySelector<T>(s)!;
 const all = <T extends HTMLElement>(s: string, root: ParentNode = document) => [...root.querySelectorAll<T>(s)];
@@ -54,6 +55,7 @@ const again = (el: HTMLElement, cls: string) => { el.classList.remove(cls); void
     pressed(buttons, b => b.dataset.shop === slug);
     // A new window for each business, so nothing of the last conversation stays.
     const chat = blank.cloneNode(true) as HTMLElement;
+    const release = holdForm($<HTMLFormElement>('form', chat));
     chat.dataset.slug = slug; chat.classList.toggle('is-upper', shop.upper);
     $<HTMLImageElement>('.cb-logo img', chat).src = `${base}marcas/${slug}/logo-simbolo.svg`; $('h2', chat).textContent = shop.name;
     const ask = $<HTMLAnchorElement>('.cb-note a', chat), link = new URL(ask.href), text = link.searchParams.get('text')!;
@@ -67,7 +69,7 @@ const again = (el: HTMLElement, cls: string) => { el.classList.remove(cls); void
         follow: ({ href }) => { location.href = new URL(href, new URL(page, location.href)).href; },
       });
       if (mine !== turn) return;
-      wait.textContent = '';
+      wait.textContent = ''; release();
       ideas.replaceChildren(...shop.ideas.map(([es, en]) => {
         const b = document.createElement('button'); b.type = 'button'; b.lang = 'es'; b.textContent = es;
         if (english) { const s = document.createElement('small'); s.lang = 'en'; s.textContent = en; b.append(s); }

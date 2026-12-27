@@ -24,16 +24,18 @@ const icon = { width: 20, height: 20, viewBox: '0 0 24 24', fill: 'none', stroke
   </dialog>
 </div>
 <script>
+  import { holdForm } from '../scripts/chatbot/early';
   const root = document.querySelector<HTMLElement>('[data-sa]');
   if (root) {
     const fab = root.querySelector<HTMLButtonElement>('.sa-fab')!, chat = root.querySelector<HTMLDialogElement>('dialog')!, phone = matchMedia('(max-width:640px),(max-height:480px)');
+    const release = holdForm(chat.querySelector('form')!);
     let ready: Promise<{ ask: (text: string) => void }> | undefined;
     root.hidden = false;
     const open = async (text = '') => {
       // On phones it covers the screen, so the page behind must not take the focus.
       if (!chat.open) { if (phone.matches) chat.showModal(); else chat.show(); }
       fab.setAttribute('aria-expanded', 'true'); root.classList.add('is-open');
-      ready ??= import('../scripts/assistant').then(m => m.startAssistant(chat));
+      ready ??= import('../scripts/assistant').then(m => { const started = m.startAssistant(chat); release(); return started; });
       try { const { ask } = await ready; if (text) ask(text); }
       catch { ready = undefined; chat.querySelector('[data-sa-log]')!.textContent = chat.dataset.failed!; }
       if (chat.open) chat.querySelector('input')!.focus({ preventScroll: true });

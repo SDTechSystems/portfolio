@@ -86,10 +86,10 @@ export async function startChat(dialog: HTMLElement, hooks: Hooks = {}) {
       show(answer);
     });
   }
-  function restart() { round++; before = ''; bot.restart(); log.replaceChildren(); show(bot.hello()); input.value = ''; }
+  function restart() { round++; before = ''; bot.restart(); log.replaceChildren(); show(bot.hello()); }
 
   form.addEventListener('submit', e => { e.preventDefault(); send(input.value); input.value = ''; });
-  $('[data-cb-restart]').addEventListener('click', () => { restart(); input.focus(); });
+  $('[data-cb-restart]').addEventListener('click', () => { restart(); input.value = ''; input.focus(); });
   restart();
   return { send };
 }
