@@ -1,0 +1,14 @@
+// Content of the sample law firm Castelar. General, made-up articles: not legal advice.
+export const areas = [
+  { id: 'Empresas', text: 'Contratos, socios y decisiones que conviene dejar por escrito.' },
+  { id: 'Laboral', text: 'Contratación, retiros y acuerdos entre empresa y trabajador.' },
+  { id: 'Familia', text: 'Separaciones, custodia y sucesiones con trato cuidadoso.' },
+  { id: 'Inmobiliario', text: 'Compraventas, arriendos y estudio de documentos.' },
+];
+export const posts = [
+  { id: 'primera-consulta', topic: 'Familia', title: 'Cómo preparar tu primera consulta', min: 3, body: ['Una consulta rinde más cuando llegas con la historia en orden. Escribe en una hoja qué pasó, cuándo y quiénes participaron. No tiene que ser un texto elegante: basta con fechas y hechos.', 'Reúne los documentos que mencionas en esa hoja: contratos, correos, recibos o mensajes. Si no encuentras alguno, anótalo también. Saber qué falta ayuda tanto como tener lo que existe.', 'Por último, piensa qué resultado te dejaría tranquilo. A veces hay varios caminos y el mejor depende de lo que más te importa: el tiempo, el costo o la relación con la otra persona.'] },
+  { id: 'socios', topic: 'Empresas', title: 'Cinco conversaciones antes de tener un socio', min: 4, body: ['Los desacuerdos entre socios casi nunca empiezan por mala fe. Empiezan por temas que nadie quiso hablar cuando todo iba bien.', 'Antes de firmar, conversen sobre cuánto tiempo dedica cada uno, cómo se reparten las ganancias, quién decide qué, qué pasa si alguien se quiere ir y qué ocurre si hace falta más dinero.', 'Las respuestas pueden cambiar con los años. Lo importante es dejarlas por escrito y acordar cada cuánto se revisan.'] },
+  { id: 'arriendo', topic: 'Inmobiliario', title: 'Qué leer dos veces en un contrato de arriendo', min: 3, body: ['Empieza por la duración y la forma de terminarlo: cuánto dura, cómo se renueva y con cuánta anticipación se avisa la salida.', 'Sigue con el dinero: canon, incrementos, administración, servicios y qué se entrega como respaldo. Si un valor se menciona en una conversación, debe estar también en el papel.', 'Cierra con el inventario. Fotos con fecha del estado del inmueble evitan la mayoría de las discusiones al momento de entregarlo.'] },
+  { id: 'primer-empleado', topic: 'Laboral', title: 'Tu primer empleado: lo que conviene definir', min: 4, body: ['Contratar por primera vez cambia la forma de trabajar. Antes de publicar la oferta, define las funciones, el horario, la remuneración y a quién le reporta la persona.', 'Con eso claro, revisa el tipo de contrato y las obligaciones que asumes como empleador. Es más sencillo presupuestarlas desde el principio que corregirlas después.', 'Guarda una carpeta por persona con su contrato, sus soportes de pago y los acuerdos que cambien en el camino.'] },
+];
+export const slots = ['Mañana, de 8 a 12', 'Tarde, de 2 a 6'];

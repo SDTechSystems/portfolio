@@ -1,0 +1,13 @@
+---
+// What is inside the chat window: header, conversation and form. The script is src/scripts/chatbot/widget.ts.
+import { waLink, waMessages } from '../data/catalog';
+const { slug, name, closable = false } = Astro.props as { slug: string; name: string; closable?: boolean };
+const base = import.meta.env.BASE_URL;
+---
+<header class="cb-head"><span class="cb-logo"><img src={`${base}marcas/${slug}/logo-simbolo.svg`} alt="" width="40" height="40" loading="lazy" /></span>
+  <div><h2 id="cb-title">{name}</h2><p>Asistente automático</p></div>
+  <button type="button" data-cb-restart aria-label="Empezar de nuevo" title="Empezar de nuevo"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12a8 8 0 1 0 2.6-5.900M4 4v5h5"/></svg></button>
+  {closable && <button type="button" data-cb-close aria-label="Cerrar el chat"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>}</header>
+<div class="cb-log" data-cb-log role="log" aria-label="Conversación" tabindex="0"></div>
+<form class="cb-form" novalidate><label class="cb-sr" for="cb-input">Escribe tu pregunta</label><input id="cb-input" maxlength="300" autocomplete="off" enterkeyhint="send" placeholder="Escribe tu pregunta" /><button type="submit" aria-label="Enviar"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button></form>
+<p class="cb-note">Negocio ficticio. Una IA interpreta lo que escribes y no guardamos la conversación. <a href={waLink(waMessages.chatbot(name, 'es'))} target="_blank" rel="noopener noreferrer">Quiero un chatbot así ↗</a></p>

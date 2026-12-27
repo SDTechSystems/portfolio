@@ -1,0 +1,34 @@
+---
+import DemoApp from './DemoApp.astro';
+const {locale}=Astro.props,l=(a:string,b:string)=>locale==='es'?a:b;
+---
+<DemoApp theme="restaurante" brand="Fósforo" mark="flame" place={l('Pizzería Fósforo · Salón','Fósforo Pizzeria · Dining room')} badge={l('Negocio ficticio','Fictional business')} navLabel={l('Secciones del restaurante','Restaurant sections')}
+ nav={[{id:'salon',icon:'table',label:l('Salón','Tables')},{id:'cocina',icon:'flame',label:l('Cocina','Kitchen')},{id:'caja',icon:'chart',label:l('Caja del día','Today’s sales')}]}
+ person={{initials:'NC',name:'Nico Cano',role:l('Mesero','Server')}}>
+ <section data-screen="salon">
+  <div class="screen-heading"><div><p class="overline">{l('TOMA DE PEDIDOS','TAKING ORDERS')}</p><h1>{l('Mesas','Tables')}</h1><p class="muted">{l('Toca una mesa para tomar el pedido.','Tap a table to take the order.')}</p></div></div>
+  <div class="rs-layout">
+   <div><div class="rs-tables" id="rs-tables"></div><div class="rs-menu surface"><div class="chip-row" id="rs-cats" role="group" aria-label={l('Categorías del menú','Menu categories')}></div><div class="rs-items" id="rs-items"></div></div></div>
+   <section class="surface rs-order" aria-labelledby="rs-order-title"><div class="section-title"><h2 id="rs-order-title"></h2><span class="pill" id="rs-order-state"></span></div><div id="rs-lines"></div><dl id="rs-total"></dl><div class="ex-actions" id="rs-actions"></div></section>
+  </div>
+ </section>
+ <section data-screen="cocina" hidden>
+  <div class="screen-heading"><div><p class="overline">{l('COMANDAS','KITCHEN TICKETS')}</p><h1>{l('Cocina','Kitchen')}</h1><p class="muted">{l('Cada pedido llega con sus notas, en orden de llegada.','Every order arrives with its notes, in order of arrival.')}</p></div></div>
+  <div class="rs-tickets" id="rs-tickets"></div>
+ </section>
+ <section data-screen="caja" hidden>
+  <div class="screen-heading"><div><p class="overline">{l('CIERRE','CLOSING')}</p><h1>{l('Caja del día','Today’s sales')}</h1></div></div>
+  <div class="metrics ex-metrics"><article class="metric metric-featured"><span>{l('Ventas sin propina','Sales without tips')}</span><strong id="rs-sales"></strong></article><article class="metric"><span>{l('Propinas','Tips')}</span><strong id="rs-tips"></strong></article><article class="metric"><span>{l('Cuentas cerradas','Closed bills')}</span><strong id="rs-bills"></strong></article></div>
+  <div class="business-columns"><section class="surface"><h2>{l('Lo más pedido hoy (unidades)','Most ordered today (units)')}</h2><ul class="ex-bars" id="rs-top"></ul></section><section class="surface"><h2>{l('Cuentas cerradas','Closed bills')}</h2><div id="rs-history"></div></section></div>
+ </section>
+ <Fragment slot="dialogs">
+  <dialog class="demo-dialog" id="rs-bill" data-demo-dialog aria-labelledby="rs-bill-title"><div class="dialog-heading"><h2 id="rs-bill-title"></h2><button class="icon-button" data-close type="button" aria-label={l('Cerrar','Close')}>✕</button></div>
+   <form id="rs-bill-form" novalidate>
+    <label class="ex-check"><input type="checkbox" name="tip" checked/>{l('Propina voluntaria del 10 %','Optional 10% tip')}</label>
+    <div class="ex-two"><label>{l('Dividir entre','Split between')}<input name="split" type="number" inputmode="numeric" min="1" max="20" value="1"/></label><label>{l('Medio de pago','Payment method')}<select name="method"><option value="cash">{l('Efectivo','Cash')}</option><option value="card">{l('Tarjeta','Card')}</option><option value="transfer">{l('Transferencia','Bank transfer')}</option></select></label></div>
+    <dl id="rs-bill-total"></dl><p class="ex-error" data-error role="alert" hidden></p>
+    <button class="primary" type="submit" disabled>{l('Cobrar y liberar la mesa','Charge and free the table')}</button>
+   </form></dialog>
+ </Fragment>
+</DemoApp>
+<script>import '../../scripts/restaurant-demo';</script>

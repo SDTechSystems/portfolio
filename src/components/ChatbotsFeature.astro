@@ -1,0 +1,51 @@
+---
+// Chatbots on the home page: a sample conversation that writes itself, and the way to try the thirteen bots.
+import WhatsAppIcon from './WhatsAppIcon.astro';
+import ChatTalk from './ChatTalk.astro';
+import '../styles/chat.css';
+import { waLink, type Locale } from '../data/catalog';
+import { chatLooks, lookFonts, lookVars } from '../data/chatbots/looks';
+import { talks } from '../data/chatbots/demo';
+import { chatbotsCopy } from '../data/chatbots-page';
+import { sites } from '../data/sites';
+const { locale } = Astro.props as { locale: Locale };
+const es = locale === 'es', base = import.meta.env.BASE_URL, c = chatbotsCopy[locale], shops = sites.filter(s => chatLooks[s.slug]);
+---
+<style is:global is:inline set:html={lookFonts(base)}></style>
+<section id="chatbots" class="cf wrap" aria-labelledby="cf-title">
+  <div class="section-heading"><div><p class="eyebrow">{es ? '04 / CHATBOTS PARA TU NEGOCIO' : '04 / CHATBOTS FOR YOUR BUSINESS'}</p><h2 id="cf-title">{es ? 'Responden' : 'They answer'}<br />{es ? 'mientras trabajas' : 'while you work'}<span>.</span></h2></div><div class="section-heading-side"><p>{es ? `${shops.length} chatbots de ejemplo que conocen precios, horarios y políticas de su negocio. Pruébalos y mira cuánto cuesta tener el tuyo, con IA o sin ella.` : `${shops.length} sample chatbots that know the prices, hours and policies of their business. Try them and see what yours would cost, with or without AI.`}</p><a class="wa-pill" href={waLink(c.waMessage)} target="_blank" rel="noopener noreferrer"><WhatsAppIcon />{es ? '¿Quieres uno? Escríbeme' : 'Want one? Message me'}</a></div></div>
+  <div class="cf-box" style={lookVars('pompon')}>
+    <div class="cf-copy">
+      <h3>{es ? 'Tú le das la información. Él habla con tus clientes.' : 'You give it the information. It talks to your customers.'}</h3>
+      <ul aria-label={es ? 'Negocios de ejemplo' : 'Sample businesses'}>{shops.map(s => <li><img src={`${base}marcas/${s.slug}/logo-simbolo.svg`} alt={s.name} width="44" height="44" loading="lazy" /></li>)}</ul>
+      <a class="cf-btn" href={`${base}${locale}/chatbots/`}>{es ? 'Probar los chatbots' : 'Try the chatbots'}</a>
+      {c.spanish && <p>{c.spanish}</p>}
+    </div>
+    <div class="cf-phone" data-cf><ChatTalk talk={talks[0]} label={c.phone(talks[0].name)} /></div>
+  </div>
+</section>
+<script>
+  import { calm, clock, play, stopped } from '../scripts/chat-talk';
+  // It is written once, when it reaches the screen.
+  const box = document.querySelector<HTMLElement>('[data-cf]');
+  if (box && !calm()) {
+    const state = { run: 0, paused: () => document.hidden };
+    const seen = new IntersectionObserver(([e]) => { if (!e.isIntersecting) return; seen.disconnect(); play(box.querySelector<HTMLElement>('[data-talk]')!, clock(state)).catch(e => { if (e !== stopped) throw e; }); }, { threshold: .35 });
+    seen.observe(box);
+  }
+</script>
+<style>
+  .cf{padding-top:100px;padding-bottom:100px}
+  .cf-box{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);gap:24px clamp(24px,5vw,80px);margin-top:44px;padding:0 clamp(22px,5vw,72px);border-radius:34px;overflow:hidden;color:#2b1d5c;background:radial-gradient(circle at 104% 0,#FFE066 0 170px,#0000 171px),radial-gradient(circle at 38% 122%,#5BB8EC 0 210px,#0000 211px),#FF8FB1}
+  .cf-copy{align-self:center;padding:56px 0}
+  .cf h3{max-width:11em;font:800 clamp(2rem,3.9vw,3.5rem)/1.02 var(--cb-title);letter-spacing:-.02em;text-wrap:balance}
+  .cf ul{display:flex;flex-wrap:wrap;gap:8px;max-width:440px;margin:28px 0;padding:0;list-style:none}.cf li{display:grid;place-items:center;width:52px;height:52px;border-radius:14px;background:#fff}.cf li img{width:36px;height:36px;object-fit:contain}
+  .cf-btn{display:inline-flex;align-items:center;min-height:56px;padding:12px 30px;border-radius:24px;background:#4E3A8E;color:#fff;font:700 1.1rem/1.2 var(--cb-body);transition:transform .25s cubic-bezier(.16,1,.3,1)}.cf-btn:hover{transform:translateY(-3px)}.cf-btn:focus-visible{outline-color:#2b1d5c}
+  .cf-copy p{margin-top:18px;font:500 1rem/1.5 var(--cb-body)}
+  /* The phone comes out of the bottom edge. */
+  .cf-phone{display:grid;justify-items:center;height:560px;padding-top:44px}
+  .cf-phone :global(.ct-screen){height:560px;padding-bottom:44px}
+  @media(max-width:860px){.cf-box{grid-template-columns:minmax(0,1fr)}.cf-copy{padding:40px 0 0}.cf-phone{padding-top:8px}}
+  @media(max-width:600px){.cf{padding-top:72px;padding-bottom:72px}.cf-btn{display:flex;justify-content:center}}
+  @media(prefers-reduced-motion:reduce){.cf-btn{transition:none}}
+</style>

@@ -1,0 +1,11 @@
+---
+// "What the business sees": a small admin panel on the sample database of the page.
+const { title, intro } = Astro.props as { title: string; intro: string };
+---
+<section class="sa-panel" id="panel" aria-labelledby="panel-t">
+  <div class="sa-panel-in">
+    <div class="sa-panel-head"><div><p class="sa-tag">Así lo ve el negocio</p><h2 id="panel-t">{title}</h2><p>{intro}</p></div><button type="button" class="sa-line-btn" data-reset-data>Volver a los datos de ejemplo</button></div>
+    <slot />
+    <p class="sa-panel-note">Base de datos de ejemplo: lo que hagas aquí se guarda solo en este navegador y no se envía a nadie. No escribas datos reales.</p>
+  </div>
+</section>

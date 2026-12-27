@@ -1,5 +1,5 @@
 {
-  "about": "Photos for the 8 fictional sample websites of SD Tech Systems (/muestras/<site>/). Save each image as PNG at tools/sample-sites/images-src/<site>/<slot>.png with the exact aspect ratio. tools/sample-sites/convert.mjs turns them into WebP for public/muestras/<site>/.",
+  "about": "Photos for the fictional sample websites of SD Tech Systems (/muestras/<site>/). Save each image as PNG at tools/sample-sites/images-src/<site>/<slot>.png with the exact aspect ratio. tools/sample-sites/convert.mjs turns them into WebP for public/muestras/<site>/.",
   "rules": [
     "Photorealistic commercial photography unless the prompt says otherwise. Colombian setting and people where people appear (diverse Latin American adults).",
     "NO text, letters, numbers, logos, watermarks or brand names anywhere in the image (signs, packaging, labels and screens stay blank or abstract).",
@@ -91,6 +91,66 @@
         { "slot": "aretes-aro", "ratio": "1:1", "prompt": "Pair of small sculptural gold hoop earrings, plain ivory background, macro jewelry photography" },
         { "slot": "dije-luna", "ratio": "1:1", "prompt": "Delicate gold crescent moon pendant on a thin chain, plain ivory background, macro jewelry photography" },
         { "slot": "taller", "ratio": "3:2", "prompt": "Jeweler's hands setting a stone into a gold ring at a wooden workbench with fine tools, warm lamp light, dark background, artisan craft, shallow depth of field" }
+      ]
+    },
+    {
+      "site": "pompon", "style": "Sweet, soft kids' clothing shop. Palette: bubblegum #FF8FB1, sky #5BB8EC, lemon #FFE066, grape #4E3A8E, vanilla #FFF8EC.",
+      "images": [
+        {"slot": "hero", "ratio": "16:9", "prompt": "Website hero photo for a children's clothing shop. Overhead flat lay on a vanilla-cream background (#FFF8EC): a folded bubblegum-pink knit cardigan, sky-blue dungarees, a lemon-yellow striped t-shirt, tiny white canvas shoes and a fluffy cream teddy bear, loosely arranged along the right half; the left half is empty background. Soft diffused daylight, gentle shadows, real cotton and wool textures. No children, no text, no letters, no logos."},
+        {"slot": "body-nube", "ratio": "1:1", "prompt": "Online shop product photo: a baby romper in soft sky-blue cotton with a tiny embroidered white cloud on the chest, laid flat and centered, overhead view, plain pale-pink background (#FFE3EC), soft daylight, gentle shadow. No people, no text, no logos."},
+        {"slot": "vestido-limon", "ratio": "1:1", "prompt": "Online shop product photo: a toddler's lemon-yellow cotton dress with small white daisies and short puffed sleeves, laid flat and centered, overhead view, plain pale-blue background (#DDF1FC), soft daylight, gentle shadow. No people, no text, no logos."},
+        {"slot": "camiseta-rayas", "ratio": "1:1", "prompt": "Online shop product photo: a small kids' long-sleeve t-shirt with wide pink and cream horizontal stripes, laid flat and centered, overhead view, plain pale lemon background (#FFF6CF), soft daylight, gentle shadow. No people, no text, no logos."},
+        {"slot": "overol-osito", "ratio": "1:1", "prompt": "Online shop product photo: small kids' light-wash denim dungarees with a teddy-bear shaped front pocket and wooden buttons, laid flat and centered, overhead view, plain vanilla background (#FFF3DC), soft daylight, gentle shadow. No people, no text, no logos."},
+        {"slot": "pijama-estrellas", "ratio": "1:1", "prompt": "Online shop product photo: a two-piece kids' pajama set in grape purple cotton with small cream stars, folded neatly and centered, overhead view, plain pale lilac background (#EAE4FA), soft daylight, gentle shadow. No people, no text, no logos."},
+        {"slot": "gorro-pompon", "ratio": "1:1", "prompt": "Online shop product photo: a chunky cream knitted kids' beanie with a big fluffy bubblegum-pink pompom on top, standing and centered, eye-level view, plain pale-pink background (#FFE3EC), soft daylight, gentle shadow, visible wool texture. No people, no text, no logos."},
+        {"slot": "tenis-mini", "ratio": "1:1", "prompt": "Online shop product photo: a pair of tiny toddler canvas sneakers in sky blue with white rubber soles and velcro straps, three-quarter view, centered, plain pale-blue background (#DDF1FC), soft daylight, gentle shadow. No people, no text, no logos."},
+        {"slot": "oso-peluche", "ratio": "1:1", "prompt": "Online shop product photo: a soft honey-brown plush teddy bear with a small pink scarf, sitting upright and centered, eye-level view, plain pale lemon background (#FFF6CF), soft daylight, gentle shadow, fluffy texture. No people, no text, no logos."}
+      ]
+    },
+    {
+      "site": "villa-serena", "style": "Understated premium real estate. Palette: sand #E9E2D6, slate blue #2F3E4E, bronze #86683F, lime white #FAF8F4.",
+      "images": [
+        {"slot": "hero", "ratio": "16:9", "prompt": "Architectural photo for a real estate website: a contemporary white and warm-stone country house with a gabled roof and tall windows on a green hillside near Medellín, Colombia, at dusk; interior lights on, long narrow pool reflecting a slate-blue sky, native trees around. Wide lens at eye level, calm and realistic. No people, no text, no signs."},
+        {"slot": "casa", "ratio": "4:3", "prompt": "Real estate listing photo: exterior of a two-storey family house with white walls, wooden garage door and a tidy front garden in a quiet gated community in Colombia, late morning light, wide lens at eye level, realistic. No people, no text, no house numbers."},
+        {"slot": "apartamento", "ratio": "4:3", "prompt": "Real estate listing photo: bright living room of a modern city apartment with a balcony overlooking green mountains and brick buildings in Medellín, linen sofa, oak floor, one large plant, morning light, wide lens, realistic. No people, no text, no artwork with letters."},
+        {"slot": "penthouse", "ratio": "4:3", "prompt": "Real estate listing photo: penthouse terrace at sunset above Bogotá with low outdoor sofas, a stone fire pit, glass railing and the city and eastern hills in the background, warm and blue tones, wide lens, realistic. No people, no text."},
+        {"slot": "finca", "ratio": "4:3", "prompt": "Real estate listing photo: traditional Colombian coffee-region farmhouse with white walls, dark-green wooden railings, flowering balconies and coffee hills behind, soft cloudy morning, wide lens, realistic. No people, no text."},
+        {"slot": "loft", "ratio": "4:3", "prompt": "Real estate listing photo: compact loft studio with double-height ceiling, exposed concrete wall, mezzanine bed, black steel window frames and a small kitchen, afternoon light, wide lens, realistic. No people, no text."},
+        {"slot": "playa", "ratio": "4:3", "prompt": "Real estate listing photo: a beachfront apartment balcony in Cartagena, Colombia, with two rattan chairs, white curtains moving and the turquoise Caribbean sea beyond, midday light, wide lens, realistic. No people, no text."},
+        {"slot": "cocina", "ratio": "4:3", "prompt": "Real estate listing photo: open kitchen with a pale stone island, bronze pendant lamps, light oak cabinets and three stools, soft window light, sand and slate-blue palette, wide lens, realistic. No people, no text, no appliance brands."},
+        {"slot": "habitacion", "ratio": "4:3", "prompt": "Real estate listing photo: main bedroom with a linen bed, sand-colored walls, bronze reading lamps and a wide window facing trees, soft morning light, wide lens, realistic. No people, no text."}
+      ]
+    },
+    {
+      "site": "fosforo", "style": "Mischievous wood-fired pizzeria. Palette: aubergine #4A203D, dough #FFEDCA, ember #DE452A, oven #FFAA55.",
+      "images": [
+        {"slot": "hero", "ratio": "4:5", "prompt": "Restaurant website hero photo: a blistered wood-fired pizza with melted mozzarella and basil on a wooden peel coming out of a glowing brick oven, orange flames behind, a stretch of cheese on one slice, dark aubergine shadows, warm rim light, close three-quarter view. No people, no text."},
+        {"slot": "margarita", "ratio": "1:1", "prompt": "Menu photo, overhead: a whole margherita pizza with tomato sauce, melted buffalo mozzarella and fresh basil, blistered crust, centered on a plain cream background (#FFEDCA), warm hard light, crisp shadow. No text."},
+        {"slot": "pepperoni", "ratio": "1:1", "prompt": "Menu photo, overhead: a whole pepperoni pizza with curled crispy pepperoni cups and a drizzle of honey, blistered crust, centered on a plain orange background (#FFAA55), warm hard light, crisp shadow. No text."},
+        {"slot": "hawaiana", "ratio": "1:1", "prompt": "Menu photo, overhead: a whole pizza with roasted pineapple, smoked ham and toasted coconut flakes, blistered crust, centered on a plain cream background (#FFEDCA), warm hard light, crisp shadow. No text."},
+        {"slot": "huerta", "ratio": "1:1", "prompt": "Menu photo, overhead: a whole vegetable pizza with roasted mushrooms, zucchini ribbons, cherry tomatoes and rocket, blistered crust, centered on a plain orange background (#FFAA55), warm hard light, crisp shadow. No text."},
+        {"slot": "cuatro-quesos", "ratio": "1:1", "prompt": "Menu photo, overhead: a whole four-cheese white pizza with golden bubbling cheese, blue cheese crumbs and thin pear slices, blistered crust, centered on a plain cream background (#FFEDCA), warm hard light, crisp shadow. No text."},
+        {"slot": "calzone-chocolate", "ratio": "1:1", "prompt": "Menu photo: a small calzone-shaped dessert pizza folded and cut open with melted chocolate and strawberries, dusted with sugar, on a plain aubergine plate, plain orange background (#FFAA55), warm hard light, three-quarter overhead view. No text."}
+      ]
+    },
+    {
+      "site": "hacienda-magnolia", "style": "Classic, calm country hotel. Palette: estate green #23392F, brass #B48A4A, magnolia #F2EBDF, petal #D9B8B0.",
+      "images": [
+        {"slot": "hero", "ratio": "16:9", "prompt": "Boutique hotel website hero: a restored Colombian colonial hacienda with white walls, dark-green wooden balconies and a stone courtyard with a blooming white magnolia tree, early golden light, light mist over green mountains behind, wide view. Estate green, brass and cream palette, realistic. No people, no text."},
+        {"slot": "patio", "ratio": "4:3", "prompt": "Hotel room photo: cosy double room in a colonial hacienda, wooden beams, cream linen bed, dark-green shutters open to a garden, brass bedside lamp, terracotta floor, morning light, realistic. No people, no text."},
+        {"slot": "suite", "ratio": "4:3", "prompt": "Hotel suite photo: large hacienda suite with a four-poster bed in white linen, a freestanding bathtub near a tall window, petal-pink armchair, dark wood floor, soft afternoon light, realistic. No people, no text."},
+        {"slot": "cabana", "ratio": "4:3", "prompt": "Hotel photo: private wooden garden cabin with a hammock on its porch, surrounded by ferns and magnolia trees in the Colombian mountains, warm lamp inside, late afternoon, realistic. No people, no text."},
+        {"slot": "eventos", "ratio": "16:9", "prompt": "Event photo: a long wedding dinner table set outdoors under trees with string lights at a colonial hacienda, white magnolias and brass candle holders, green linen, blue hour, nobody seated, realistic. No people, no text, no place cards with writing."},
+        {"slot": "desayuno", "ratio": "4:3", "prompt": "Hotel breakfast photo: a Colombian breakfast on a wooden table in a courtyard, arepas, fresh cheese, papaya, eggs in a small clay pan and a cup of black coffee, cream napkin, morning light, overhead three-quarter view, realistic. No people, no text."}
+      ]
+    },
+    {
+      "site": "castelar", "style": "Solid, discreet law firm. Palette: midnight #13233F, antique gold #B39158, ivory #F3EFE6, slate #5A6272.",
+      "images": [
+        {"slot": "hero", "ratio": "16:9", "prompt": "Law firm website photo: a quiet meeting room with a long dark walnut table, midnight-blue leather chairs, brass lamp, shelves of plain unlabeled bound books and tall windows with a blurred view of Bogotá, late afternoon light, realistic. No people, no text on the books."},
+        {"slot": "socia", "ratio": "4:5", "prompt": "Professional portrait of a fictional Latin American woman lawyer in her late forties, short dark wavy hair with some grey, midnight-blue suit, calm confident expression, standing in an office with blurred bookshelves, soft window light, 85mm look, natural skin. No text."},
+        {"slot": "socio", "ratio": "4:5", "prompt": "Professional portrait of a fictional Afro-Colombian man lawyer in his late thirties, close-cropped hair and trimmed beard, charcoal suit with an ivory shirt and no tie, relaxed half smile, standing in an office with blurred bookshelves, soft window light, 85mm look, natural skin. No text."},
+        {"slot": "contrato", "ratio": "4:3", "prompt": "Editorial photo for a legal blog: close-up of two adults' hands reviewing a blank-looking printed contract on a dark walnut desk with a brass fountain pen, midnight-blue sleeve, soft side light, the page content is out of focus and unreadable, realistic. No legible text."}
       ]
     }
   ]

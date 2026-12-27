@@ -1,0 +1,35 @@
+---
+import DemoApp from './DemoApp.astro';
+import Icon from '../DemoIcon.astro';
+const {locale}=Astro.props,l=(a:string,b:string)=>locale==='es'?a:b;
+---
+<DemoApp theme="finanzas" brand="Mi bolsillo" mark="wallet" place={l('Finanzas personales','Personal finance')} badge={l('Movimientos ficticios','Fictional transactions')} navLabel={l('Secciones de finanzas','Finance sections')}
+ nav={[{id:'resumen',icon:'home',label:l('Resumen','Overview')},{id:'movimientos',icon:'list',label:l('Movimientos','Transactions')},{id:'metas',icon:'target',label:l('Metas','Goals')}]}
+ person={{initials:'YO',name:l('Mi cuenta','My account'),role:l('Uso personal','Personal use')}}>
+ <section data-screen="resumen">
+  <div class="screen-heading"><div><p class="overline" id="fn-month"></p><h1>{l('¿En qué se va la plata?','Where does the money go?')}</h1></div><button class="primary" type="button" data-fn-add><Icon name="plus" size={18}/>{l('Registrar movimiento','Add transaction')}</button></div>
+  <div class="metrics ex-metrics"><article class="metric metric-featured"><span>{l('Te queda este mes','Left this month')}</span><strong id="fn-left"></strong></article><article class="metric"><span>{l('Ingresos','Income')}</span><strong id="fn-in"></strong></article><article class="metric"><span>{l('Gastos','Expenses')}</span><strong id="fn-out"></strong></article></div>
+  <div class="business-columns">
+   <section class="surface"><div class="section-title"><h2>{l('Topes por categoría','Category limits')}</h2></div><ul class="fn-budget" id="fn-budget"></ul></section>
+   <section class="surface"><h2>{l('Gastos por mes (COP)','Expenses by month (COP)')}</h2><div class="fn-chart" id="fn-chart"></div><details class="fn-table"><summary>{l('Ver como tabla','View as a table')}</summary><div class="table-scroll"><table><thead><tr><th scope="col">{l('Mes','Month')}</th><th scope="col">{l('Gastos','Expenses')}</th></tr></thead><tbody id="fn-rows"></tbody></table></div></details></section>
+  </div>
+ </section>
+ <section data-screen="movimientos" hidden>
+  <div class="screen-heading"><div><p class="overline">{l('ESTE MES','THIS MONTH')}</p><h1>{l('Movimientos','Transactions')}</h1></div><button class="primary" type="button" data-fn-add><Icon name="plus" size={18}/>{l('Registrar movimiento','Add transaction')}</button></div>
+  <label class="fn-filter">{l('Categoría','Category')}<select id="fn-filter"></select></label>
+  <div class="surface" id="fn-list"></div>
+ </section>
+ <section data-screen="metas" hidden>
+  <div class="screen-heading"><div><p class="overline">{l('AHORRO CON NOMBRE','SAVINGS WITH A NAME')}</p><h1>{l('Metas','Goals')}</h1></div><button class="primary" type="button" id="fn-goal-new"><Icon name="plus" size={18}/>{l('Nueva meta','New goal')}</button></div>
+  <div class="ex-cards" id="fn-goals"></div>
+ </section>
+ <Fragment slot="dialogs">
+  <dialog class="demo-dialog" id="fn-dialog" data-demo-dialog aria-labelledby="fn-dialog-title"><div class="dialog-heading"><h2 id="fn-dialog-title">{l('Registrar movimiento','Add transaction')}</h2><button class="icon-button" data-close type="button" aria-label={l('Cerrar','Close')}>✕</button></div>
+   <form id="fn-form" novalidate><fieldset class="fn-type"><legend class="sr-only">{l('Tipo','Type')}</legend><label class="ex-check"><input type="radio" name="type" value="out" checked/>{l('Gasto','Expense')}</label><label class="ex-check"><input type="radio" name="type" value="in"/>{l('Ingreso','Income')}</label></fieldset>
+    <label>{l('Valor (COP)','Amount (COP)')}<input name="amount" type="number" inputmode="numeric" min="1"/></label><label>{l('En qué','What for')}<input name="text" maxlength="60" autocomplete="off"/></label><label id="fn-cat-label">{l('Categoría','Category')}<select name="cat"></select></label>
+    <p class="ex-error" data-error role="alert" hidden></p><button class="primary" type="submit" disabled>{l('Guardar','Save')}</button></form></dialog>
+  <dialog class="demo-dialog" id="fn-goal" data-demo-dialog aria-labelledby="fn-goal-title"><div class="dialog-heading"><h2 id="fn-goal-title"></h2><button class="icon-button" data-close type="button" aria-label={l('Cerrar','Close')}>✕</button></div>
+   <form id="fn-goal-form" novalidate><label id="fn-goal-name">{l('Nombre de la meta','Goal name')}<input name="name" maxlength="40" autocomplete="off"/></label><label><span id="fn-goal-label"></span><input name="amount" type="number" inputmode="numeric" min="1"/></label><p class="ex-error" data-error role="alert" hidden></p><button class="primary" type="submit" disabled>{l('Guardar','Save')}</button></form></dialog>
+ </Fragment>
+</DemoApp>
+<script>import '../../scripts/finance-demo';</script>

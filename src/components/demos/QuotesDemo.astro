@@ -1,0 +1,40 @@
+---
+import DemoApp from './DemoApp.astro';
+import Icon from '../DemoIcon.astro';
+const {locale}=Astro.props,l=(a:string,b:string)=>locale==='es'?a:b;
+---
+<DemoApp theme="cotizaciones" brand="Umbral" mark="receipt" place={l('Estudio Umbral · Diseño interior','Umbral Studio · Interior design')} badge={l('Negocio ficticio','Fictional business')} navLabel={l('Secciones de ventas','Sales sections')}
+ nav={[{id:'cotizaciones',icon:'list',label:l('Cotizaciones','Quotes')},{id:'nueva',icon:'pen',label:l('Nueva','New')},{id:'cobros',icon:'wallet',label:l('Cobros','Payments')}]}
+ person={{initials:'VA',name:'Valeria Arce',role:l('Dirección','Management')}}>
+ <section data-screen="cotizaciones">
+  <div class="screen-heading"><div><p class="overline">{l('PROPUESTAS','PROPOSALS')}</p><h1>{l('Cotizaciones','Quotes')}</h1></div><a class="primary" href="#nueva"><Icon name="plus" size={18}/>{l('Nueva cotización','New quote')}</a></div>
+  <div class="metrics ex-metrics"><article class="metric metric-featured"><span>{l('Por responder','Waiting for an answer')}</span><strong id="qt-open"></strong></article><article class="metric"><span>{l('Aprobado','Approved')}</span><strong id="qt-won"></strong></article><article class="metric"><span>{l('Por cobrar','To collect')}</span><strong id="qt-due"></strong></article></div>
+  <div class="chip-row" id="qt-filters" role="group" aria-label={l('Filtrar por estado','Filter by status')}></div>
+  <div class="ex-list" id="qt-list"></div>
+ </section>
+ <section data-screen="nueva" hidden>
+  <div class="screen-heading"><div><p class="overline">{l('ARMA LA PROPUESTA','BUILD THE PROPOSAL')}</p><h1>{l('Nueva cotización','New quote')}</h1><p class="muted">{l('La vista previa cambia mientras escribes.','The preview changes as you type.')}</p></div></div>
+  <div class="qt-editor">
+   <form class="surface" id="qt-form" novalidate>
+    <label>{l('Cliente','Client')}<input name="client" maxlength="60" autocomplete="off"/></label>
+    <label>{l('Proyecto','Project')}<input name="title" maxlength="80" autocomplete="off"/></label>
+    <fieldset><legend>{l('Ítems','Items')}</legend><div id="qt-items"></div><button class="secondary" type="button" id="qt-add"><Icon name="plus" size={16}/>{l('Agregar ítem','Add item')}</button></fieldset>
+    <div class="ex-two"><label>{l('Descuento (%)','Discount (%)')}<input name="discount" type="number" inputmode="numeric" min="0" max="100" value="0"/></label><label>{l('Válida por (días)','Valid for (days)')}<input name="valid" type="number" inputmode="numeric" min="1" max="180" value="15"/></label></div>
+    <label class="ex-check"><input type="checkbox" name="vat"/>{l('Sumar IVA del 19 %','Add 19% VAT')}</label>
+    <p class="ex-error" data-error role="alert" hidden></p>
+    <button class="primary full-width" type="submit" disabled>{l('Guardar borrador','Save draft')}</button>
+   </form>
+   <article class="qt-paper" id="qt-preview" aria-label={l('Vista previa','Preview')}></article>
+  </div>
+ </section>
+ <section data-screen="cobros" hidden>
+  <div class="screen-heading"><div><p class="overline">{l('ABONOS Y SALDOS','PAYMENTS AND BALANCES')}</p><h1>{l('Cobros','Payments')}</h1><p class="muted">{l('Nacen de las cotizaciones aprobadas.','They come from approved quotes.')}</p></div></div>
+  <div class="ex-list" id="qt-invoices"></div>
+ </section>
+ <Fragment slot="dialogs">
+  <dialog class="demo-dialog qt-dialog" id="qt-dialog" data-demo-dialog aria-labelledby="qt-dialog-title"><div class="dialog-heading"><h2 id="qt-dialog-title"></h2><button class="icon-button" data-close type="button" aria-label={l('Cerrar','Close')}>✕</button></div><div class="ex-actions" id="qt-actions"></div><article class="qt-paper" id="qt-doc"></article></dialog>
+  <dialog class="demo-dialog" id="qt-pay" data-demo-dialog aria-labelledby="qt-pay-title"><div class="dialog-heading"><h2 id="qt-pay-title">{l('Registrar abono','Record a payment')}</h2><button class="icon-button" data-close type="button" aria-label={l('Cerrar','Close')}>✕</button></div><p id="qt-pay-info"></p>
+   <form id="qt-pay-form" novalidate><label>{l('Valor recibido (COP)','Amount received (COP)')}<input name="amount" type="number" inputmode="numeric" min="1" step="1"/></label><p class="ex-error" data-error role="alert" hidden></p><button class="primary" type="submit" disabled>{l('Guardar abono','Save payment')}</button></form></dialog>
+ </Fragment>
+</DemoApp>
+<script>import '../../scripts/quotes-demo';</script>

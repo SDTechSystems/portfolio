@@ -2,17 +2,8 @@
 import SampleLayout from '../../components/samples/SampleLayout.astro';
 import Photo from '../../components/samples/Photo.astro';
 import Logo from '../../components/samples/Logo.astro';
+import { combos, DELIVERY_MINUTES, menu, sites } from '../../data/samples/brasa-brava';
 const S = 'brasa-brava';
-const combos = [
-  { slot: 'combo-clasica', name: 'La Clásica', desc: 'Carne smash de 150 g, cheddar, lechuga, tomate, pepinillos y salsa de la casa. Con papas rústicas y bebida.', price: 28900, tag: 'La más pedida' },
-  { slot: 'combo-picante', name: 'La Brava', desc: 'Doble carne, jalapeños, cebolla asada, queso pepper jack y chipotle ahumado. Solo para valientes.', price: 34900, tag: 'Picante 🌶🌶' },
-  { slot: 'combo-bbq', name: 'La Ahumada', desc: 'Carne de 200 g, tocineta crocante, aros de cebolla y salsa BBQ de panela. Con papas y bebida.', price: 36900, tag: 'Nueva' },
-];
-const menu = {
-  Hamburguesas: [['La Clásica', 'Smash de 150 g, cheddar y salsa de la casa', 21900], ['La Brava', 'Doble carne, jalapeños y chipotle', 27900], ['La Ahumada', 'Tocineta, aros de cebolla y BBQ', 29900], ['La Verde', 'Hamburguesa de garbanzo y aguacate', 23900], ['Brasita', 'Para niños, con papas y jugo', 17900]],
-  Acompañantes: [['Papas rústicas', 'Con sal de ajo y perejil', 8900], ['Papas Brava', 'Con queso fundido, tocineta y jalapeño', 14900], ['Aros de cebolla', 'Apanados en cerveza', 10900], ['Maduritos', 'Con queso costeño', 8900]],
-  Bebidas: [['Limonada de coco', '400 ml', 9900], ['Gaseosa', '400 ml', 5900], ['Malteada de arequipe', '350 ml', 13900], ['Cerveza artesanal', 'Rubia o roja, 330 ml', 12900]],
-} as Record<string, [string, string, number][]>;
 const cop = (n: number) => '$' + n.toLocaleString('es-CO');
 const order = (item: string, price: number) => `¡Hola Brasa Brava! 🔥 Quiero pedir:\n1 × ${item} (${cop(price)})\nDirección: \nPago: efectivo o transferencia`;
 ---
@@ -70,7 +61,7 @@ const order = (item: string, price: number) => `¡Hola Brasa Brava! 🔥 Quiero 
 
       <section class="bb-facts" aria-label="Por qué Brasa Brava">
         <div data-reveal><b>100 %</b><span>carne de res madurada</span></div>
-        <div data-reveal><b>25 min</b><span>tiempo promedio de entrega</span></div>
+        <div data-reveal><b>{DELIVERY_MINUTES} min</b><span>tiempo promedio de entrega</span></div>
         <div data-reveal><b>4,8 ★</b><span>en más de 2.300 reseñas</span></div>
       </section>
 
@@ -79,9 +70,7 @@ const order = (item: string, price: number) => `¡Hola Brasa Brava! 🔥 Quiero 
         <div class="bb-places">
           <Photo site={S} slot="local" ratio="16/9" alt="Interior del restaurante con la parrilla encendida" class="bb-place-img" sizes="(max-width: 860px) 100vw, 55vw" />
           <div class="bb-place-list">
-            <article data-reveal><h3>Laureles</h3><p>Circular 4 # 70-12 · Medellín</p><p>Lun a jue 12 m. – 11 p. m. · Vie y sáb hasta la 1 a. m.</p></article>
-            <article data-reveal><h3>El Poblado</h3><p>Calle 10 # 38-25 · Medellín</p><p>Todos los días 12 m. – 11 p. m.</p></article>
-            <article data-reveal><h3>Domicilios</h3><p>Toda Medellín, Envigado y Sabaneta.</p><p>Domicilio gratis desde $60.000.</p></article>
+            {sites.map(x => <article data-reveal><h3>{x.name}</h3><p>{x.place}</p><p>{x.note}</p></article>)}
           </div>
         </div>
       </section>
@@ -96,12 +85,12 @@ const order = (item: string, price: number) => `¡Hola Brasa Brava! 🔥 Quiero 
 </SampleLayout>
 
 <script>
-  // Open / closed badge from the visitor's clock (Fri and Sat until 1 a.m.).
+  import { openSites } from '../../data/samples/brasa-brava';
+  import { colombia } from '../../data/chatbots/comun';
+  // Open / closed badge, always in Colombian time (Fri and Sat until 1 a.m.).
   const badge = document.querySelector<HTMLElement>('[data-status]');
   if (badge) {
-    const now = new Date(), h = now.getHours() + now.getMinutes() / 60, d = now.getDay();
-    const late = (d === 6 || d === 0) && h < 1;
-    const open = (h >= 12 && h < 23) || late || ((d === 5 || d === 6) && h >= 23);
+    const { day, hour } = colombia(new Date()), open = openSites(day, hour).length > 0;
     badge.textContent = open ? 'Abierto ahora' : 'Cerrado · abrimos a las 12 m.';
     badge.classList.toggle('is-closed', !open);
   }

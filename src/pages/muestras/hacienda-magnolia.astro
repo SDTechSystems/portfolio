@@ -1,0 +1,51 @@
+---
+import SampleLayout from '../../components/samples/SampleLayout.astro';
+import Photo from '../../components/samples/Photo.astro';
+import Logo from '../../components/samples/Logo.astro';
+import Panel from '../../components/samples/Panel.astro';
+import '../../styles/sample-app.css';
+import { cop } from '../../scripts/sample-db';
+import { EXTRA_GUEST, rooms } from '../../data/samples/magnolia';
+const S = 'hacienda-magnolia';
+const alts: Record<string, string> = { patio: 'Habitación con puertas abiertas al patio', suite: 'Suite con cama con dosel', cabana: 'Cabaña de madera entre árboles' };
+---
+<SampleLayout slug={S} title="Hacienda Magnolia — Hotel campestre" description="Hotel campestre en una casona colonial: consulta disponibilidad y reserva tus noches en línea." theme="#23392F"
+  fonts={[{ family: 'Cormorant Garamond', file: 'cormorant-garamond-latin-600-normal.woff2', weight: 600 }, { family: 'Montserrat', file: 'montserrat-latin-400-normal.woff2', weight: 400 }, { family: 'Montserrat', file: 'montserrat-latin-600-normal.woff2', weight: 700 }]}>
+  <div class="sa hm">
+    <main id="inicio">
+      <section class="hm-hero"><Photo site={S} slot="hero" ratio="16/9" eager alt="Patio colonial con fuente y corredores al atardecer" class="hm-hero-img" sizes="100vw" />
+        <header class="hm-head sa-wrap"><a href="#inicio" aria-label="Hacienda Magnolia, inicio"><Logo brand={S} variant="logo-blanco" height={62} /></a><nav aria-label="Secciones"><a href="#habitaciones">Habitaciones</a><a href="#eventos">Celebraciones</a><a href="#reservar">Reservar</a></nav></header>
+        <div class="sa-wrap hm-hero-copy"><h1>Quédate un poco más</h1><a class="sa-btn" href="#reservar">Ver fechas libres</a></div></section>
+      <section class="sa-wrap hm-intro"><p>Una casona de 1890 con siete corredores, un magnolio centenario y ningún afán. Aquí el desayuno se sirve hasta que se acabe la conversación.</p></section>
+      <section class="hm-rooms sa-wrap" id="habitaciones" aria-label="Habitaciones">{rooms.map(r => <article><Photo site={S} slot={r.id} ratio="4/3" alt={alts[r.id]} sizes="(max-width: 800px) 100vw, 60vw" /><div><h2>{r.name}</h2><p>{r.text}</p><p>Hasta {r.max} personas · desayuno incluido</p><p class="hm-price">{cop(r.price)} <small>por noche</small></p><button class="sa-line-btn" type="button" data-room={r.id}>Ver sus fechas</button></div></article>)}</section>
+      <section class="hm-book" id="reservar" aria-labelledby="res-t"><div class="sa-wrap hm-book-in">
+        <div><h2 id="res-t">Elige tus noches</h2><div class="sa-chips" role="group" aria-label="Habitación">{rooms.map((r, i) => <button class="sa-chip" type="button" data-pick={r.id} aria-pressed={i ? 'false' : 'true'}>{r.name}</button>)}</div>
+          <div class="hm-cal"><div class="hm-cal-head"><button type="button" id="hm-prev" aria-label="Mes anterior">‹</button><h3 id="hm-month" aria-live="polite"></h3><button type="button" id="hm-next" aria-label="Mes siguiente">›</button></div><div class="hm-week" aria-hidden="true">{['L', 'M', 'M', 'J', 'V', 'S', 'D'].map(d => <span>{d}</span>)}</div><div class="hm-days" id="hm-days" role="group" aria-labelledby="hm-month"></div>
+            <p class="hm-legend"><span class="is-free">Libre</span><span class="is-busy">Ocupada</span><span class="is-mine">Tu estadía</span></p></div></div>
+        <form class="sa-form hm-form" id="hm-form" novalidate><h3>Tu reserva</h3><p id="hm-hint" role="status"></p>
+          <label>Huéspedes<select name="guests"></select></label><label>Nombre<input name="name" maxlength="60" autocomplete="off" placeholder="Usa un nombre inventado" /></label>
+          <dl class="sa-sum" id="hm-sum"></dl><p class="sa-muted hm-extra">La tarifa cubre dos personas. Huésped adicional: {cop(EXTRA_GUEST)} por noche.</p>
+          <p class="sa-error" data-error role="alert" hidden></p><button class="sa-btn" type="submit">Reservar (simulado)</button></form></div></section>
+      <section class="hm-events" id="eventos"><Photo site={S} slot="eventos" ratio="16/9" alt="Mesa larga decorada para una celebración al aire libre" class="hm-events-img" sizes="100vw" /><div><h2>Bodas y celebraciones</h2><p>El patio completo para ustedes, con espacio para 120 invitados.</p><button class="sa-btn" type="button" data-order={'Hola Hacienda Magnolia, quiero cotizar una celebración.\n\nFecha:\nNúmero de invitados:'}>Pedir información</button></div></section>
+    </main>
+    <Panel title="Las reservas, en un solo libro" intro="Cada reserva bloquea sus noches en el calendario. Si cancelas una aquí, las fechas vuelven a quedar libres."><div class="sa-board"><h3>Próximas reservas</h3><ul class="sa-rows" id="hm-rows"></ul></div></Panel>
+    <footer class="sa-foot"><Logo brand={S} height={64} /><p>Vereda El Rosal, Villa de Leyva · Entrada desde las 3 p. m., salida hasta las 12 m.</p></footer>
+    <dialog class="sa-dialog" id="hm-done" aria-labelledby="hm-done-t"><div class="sa-dialog-head"><h2 id="hm-done-t">Te esperamos</h2><button class="sa-x" type="button" data-close aria-label="Cerrar">✕</button></div><div class="sa-form"><p id="hm-done-text"></p><p>La reserva quedó en la base de datos de ejemplo y sus noches ya aparecen ocupadas. No se hizo ningún cobro.</p><a class="sa-btn" href="#panel" data-close>Verla en el panel</a></div></dialog>
+    <div id="demo-notice" class="sa-toast" role="status" aria-live="polite"></div>
+  </div>
+</SampleLayout>
+<script>import '../../scripts/sample-magnolia';</script>
+<style is:global>
+  .hm{--bg:#F2EBDF;--card:#fffaf1;--ink:#23392F;--muted:#52635a;--line:#d5c9b3;--accent:#c79d5c;--on-accent:#14231c;--soft:#E6D9C3;--title:"Cormorant Garamond",serif;--tw:600;--body:Montserrat,sans-serif;--radius:2px;--panel:#23392F;font-size:15px}
+  .hm h2{font-size:clamp(2.6rem,5.4vw,4.4rem);line-height:.98}.hm dialog h2{font-size:2.2rem}.hm h3{font-size:1.9rem}
+  .hm-hero{position:relative;color:#fff;--focus:#fff}.hm .hm-hero-img{height:min(100vh,860px);object-fit:cover}.hm-hero::after{content:"";position:absolute;inset:0;background:linear-gradient(#0f1d16b8,#0f1d1633 34%,#0f1d1633 55%,#0f1d16d1)}.hm-head,.hm-hero-copy{position:absolute;z-index:1;left:0;right:0}.hm-head{top:22px;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px 30px}.hm-head nav{display:flex;flex-wrap:wrap;gap:0 30px}.hm-head nav a{text-decoration:none;padding:12px 0}.hm-head nav a:hover{box-shadow:inset 0 -1px #fff}
+  .hm-hero-copy{bottom:54px;display:flex;flex-wrap:wrap;gap:24px;justify-content:space-between;align-items:end}.hm-hero h1{font-size:clamp(3.6rem,10vw,9rem);line-height:.84;max-width:6em}
+  .hm-intro{padding:90px 0}.hm-intro p{font:600 clamp(1.7rem,3.3vw,2.7rem)/1.25 var(--title);max-width:25em}
+  .hm-rooms{display:grid;gap:80px;padding-bottom:100px}.hm-rooms article{display:grid;grid-template-columns:1.5fr 1fr;gap:56px;align-items:end}.hm-rooms article:nth-child(even){grid-template-columns:1fr 1.5fr}.hm-rooms article:nth-child(even) img{order:2}.hm-rooms article>div{display:grid;gap:14px;justify-items:start}.hm-price{font:600 1.9rem/1.2 var(--title)}.hm-price small{font:400 .95rem var(--body)}
+  .hm-book{background:#D9B8B0;padding:90px 0}.hm-book-in{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:50px;align-items:start}.hm-book h2{margin-bottom:22px}.hm-cal,.hm-form{background:var(--card);padding:24px}.hm-cal{margin-top:18px}
+  .hm-cal-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}.hm-cal-head button{width:48px;height:48px;border:1px solid var(--line);background:none;font-size:1.6rem;line-height:1}.hm-week,.hm-days{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;text-align:center}.hm-week{color:var(--muted);margin-bottom:6px}
+  .hm-days button{aspect-ratio:1;min-height:40px;width:100%;padding:0;border:1px solid transparent;background:#e3eadf;font-size:1rem}.hm-days button:hover:not([aria-disabled=true]){border-color:var(--ink)}.hm-days button.is-past{background:none;color:#6b736e}.hm-days button.is-busy{background:repeating-linear-gradient(135deg,#ece2d2 0 6px,#ddcfb8 6px 12px);color:#574b38;text-decoration:line-through}.hm-days button.is-mine{background:#23392F;color:#fff}.hm-days button[aria-disabled=true]{cursor:not-allowed}
+  .hm-legend{display:flex;flex-wrap:wrap;gap:6px 20px;margin-top:16px!important;font-size:.9rem}.hm-legend span::before{content:"";display:inline-block;width:14px;height:14px;margin-right:8px;vertical-align:-2px;background:#e3eadf;border:1px solid #b9c6b4}.hm-legend .is-busy::before{background:repeating-linear-gradient(135deg,#ece2d2 0 4px,#c9b594 4px 8px)}.hm-legend .is-mine::before{background:#23392F}.hm-extra{font-size:.88rem}
+  .hm-events{position:relative;color:#fff;--focus:#fff}.hm .hm-events-img{height:620px;object-fit:cover}.hm-events::before{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#0f1d16d9,#0f1d1633 75%)}.hm-events>div{position:absolute;inset:0;width:min(1200px,100% - 40px);margin:auto;display:grid;gap:18px;align-content:center;justify-items:start}.hm-events p{max-width:26em;font-size:1.1rem}
+  @media(max-width:860px){.hm-rooms article,.hm-rooms article:nth-child(even),.hm-book-in{grid-template-columns:minmax(0,1fr);gap:22px}.hm-rooms article:nth-child(even) img{order:0}.hm-intro{padding:60px 0}.hm-book{padding:60px 0}.hm-cal,.hm-form{padding:16px}.hm .hm-hero-img{height:640px}.hm .hm-events-img{height:480px}.hm-head nav{gap:0 20px}}
+</style>

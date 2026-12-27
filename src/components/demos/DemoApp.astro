@@ -1,0 +1,26 @@
+---
+// Shell shared by the example demos: side menu, top bar and main area. Each demo adds its screens,
+// its theme (src/styles/example-demos.css, .ex-<theme>) and its dialogs (slot "dialogs").
+import Icon from '../DemoIcon.astro';
+import '../../styles/example-demos.css';
+type Item={id:string;icon:string;label:string};
+const {theme,brand,mark,place,badge,nav,person,navLabel}=Astro.props as {theme:string;brand:string;mark:string;place:string;badge:string;nav:Item[];person:{initials:string;name:string;role:string};navLabel:string};
+---
+<div class={`business-app example-app ex-${theme}`}>
+ <aside class="business-sidebar">
+  <a class="business-brand" href={`#${nav[0].id}`}><span class="ex-mark"><Icon name={mark} size={20}/></span>{brand}</a>
+  <nav class="business-nav" aria-label={navLabel}>{nav.map(n=><a href={`#${n.id}`} data-nav={n.id}><Icon name={n.icon}/>{n.label}</a>)}</nav>
+  <div class="business-profile"><span class="avatar" aria-hidden="true">{person.initials}</span><div><strong>{person.name}</strong><small>{person.role}</small></div></div>
+ </aside>
+ <div class="business-shell">
+  <header class="business-topbar"><p class="ex-place"><strong>{place}</strong><span id="ex-today"></span></p><p class="workspace-badge"><span class="demo-dot" aria-hidden="true"></span>{badge}</p></header>
+  <main id="demo-main" class="business-main"><slot/></main>
+ </div>
+</div>
+<slot name="dialogs"/>
+<script>
+ // Submit buttons start disabled so a form does nothing without JavaScript.
+ document.querySelectorAll<HTMLButtonElement>('button[type=submit]').forEach(b=>{b.disabled=false;});
+ const today=document.querySelector('#ex-today');
+ if(today)today.textContent=new Intl.DateTimeFormat(document.documentElement.lang==='es'?'es-CO':'en-US',{weekday:'long',day:'numeric',month:'long'}).format(new Date());
+</script>

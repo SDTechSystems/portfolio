@@ -1,0 +1,28 @@
+---
+import SampleLayout from '../../../components/samples/SampleLayout.astro';
+import Logo from '../../../components/samples/Logo.astro';
+import '../../../styles/pompon-panel.css';
+const base = import.meta.env.BASE_URL, store = `${base}muestras/pompon/`;
+const menu = [['resumen', 'Resumen'], ['productos', 'Productos'], ['banners', 'Banners'], ['paginas', 'Páginas'], ['pedidos', 'Pedidos'], ['apariencia', 'Apariencia']];
+---
+<SampleLayout slug="pompon-panel" frames title="Panel de la tienda Pompón — Ejemplo de SD Tech Systems" description="Panel de ejemplo para manejar una tienda: productos, banners, páginas, pedidos y apariencia, con vista previa y publicación." theme="#33246B"
+  fonts={[{ family: 'Quicksand', file: 'quicksand-latin-500-normal.woff2', weight: 500 }, { family: 'Quicksand', file: 'quicksand-latin-700-normal.woff2', weight: 700 }, { family: 'Baloo 2', file: 'baloo-2-latin-800-normal.woff2', weight: 800 }]}>
+  <div class="pn" id="pn" data-base={base}>
+    <header class="pn-top"><span class="pn-brand"><Logo brand="pompon" height={36} alt="Pompón" /><b>Panel</b></span><p id="pn-status" role="status">Cargando…</p>
+      <button class="pn-btn" type="button" id="pn-undo" disabled>Deshacer</button><button class="pn-btn is-main" type="button" id="pn-publish" disabled>Publicar</button></header>
+    <div class="pn-body" id="inicio">
+      <div class="pn-side"><nav id="pn-nav" aria-label="Panel">{menu.map(([id, name]) => <a href={`#${id}`}>{name}</a>)}</nav>
+        <div class="pn-about"><p>Panel de ejemplo: todo se guarda solo en este navegador. No uses datos reales.</p><button class="pn-btn is-small" type="button" id="pn-reset-open">Volver al ejemplo</button></div></div>
+      <main id="pn-main"><h1>Panel de la tienda</h1><noscript><p>Este panel necesita JavaScript para funcionar.</p></noscript></main>
+      <section class="pn-preview" id="pn-preview" aria-label="Vista previa de la tienda">
+        <div class="pn-preview-bar"><div class="pn-chips" role="group" aria-label="Tamaño de la vista previa"><button class="pn-chip" type="button" data-width="390" aria-pressed="true">Celular</button><button class="pn-chip" type="button" data-width="1280" aria-pressed="false">Computador</button></div><a class="pn-btn is-small" id="pn-store" href={store} target="_blank" rel="noopener">Tienda publicada ↗</a><button class="pn-btn is-small" type="button" id="pn-peek-close">Cerrar</button></div>
+        <div class="pn-stage" id="pn-stage"><iframe id="pn-frame" src={`${store}?borrador=1`} title="Vista previa del borrador de la tienda"></iframe></div>
+      </section>
+    </div>
+    <button class="pn-btn is-main" type="button" id="pn-peek" aria-controls="pn-preview" aria-expanded="false">Ver tienda</button>
+    <dialog class="sa-dialog pn-dialog" id="pn-dialog" aria-labelledby="pn-dialog-t"><h2 id="pn-dialog-t">Publicar los cambios</h2><ul id="pn-dialog-list"></ul><div class="pn-end"><button class="pn-btn is-main" type="button" id="pn-confirm">Publicar ahora</button><button class="pn-btn" type="button" data-close>Seguir editando</button><button class="pn-btn is-danger" type="button" id="pn-discard">Descartar cambios</button></div></dialog>
+    <dialog class="sa-dialog pn-dialog" id="pn-reset" aria-labelledby="pn-reset-t"><h2 id="pn-reset-t">¿Volver al ejemplo inicial?</h2><p>Se borran tus productos, fotos, páginas y pedidos de prueba en este navegador. Esto no se puede deshacer.</p><div class="pn-end"><button class="pn-btn is-danger" type="button" id="pn-reset-yes">Sí, borrar y empezar de nuevo</button><button class="pn-btn" type="button" data-close>Cancelar</button></div></dialog>
+    <div id="demo-notice" class="pn-toast" role="status" aria-live="polite"></div>
+  </div>
+</SampleLayout>
+<script>import '../../../scripts/pompon-panel/index';</script>

@@ -14,11 +14,11 @@ const form = `${base}es/formularios/pagina-web/`;
 const wa = waLink(waMessages.sites[locale]);
 const title = es ? 'Páginas web, landing pages y tiendas online' : 'Websites, landing pages and online stores';
 const description = es
-  ? `${sites.length} páginas de ejemplo: landing pages, tiendas online y sitios a medida, listas para recorrer desde el celular.`
-  : `${sites.length} sample websites: landing pages, online stores and custom sites, ready to explore on your phone.`;
+  ? `${sites.length} páginas de ejemplo: landing pages, tiendas online, reservas y sitios a medida, listas para recorrer desde el celular.`
+  : `${sites.length} sample websites: landing pages, online stores, bookings and custom sites, ready to explore on your phone.`;
 const included = {
-  es: ['Diseño a la medida de tu marca', 'Adaptada a celulares y computadores', 'Botón y pedidos por WhatsApp', 'Textos y fotos optimizados para cargar rápido', 'Dominio, publicación y certificado de seguridad', 'Capacitación para actualizar contenidos'],
-  en: ['Design tailored to your brand', 'Works on phones and computers', 'WhatsApp button and orders', 'Copy and photos optimized to load fast', 'Domain, publishing and security certificate', 'Training to update content'],
+  es: ['Diseño a la medida de tu marca', 'Adaptada a celulares y computadores', 'Botón y pedidos por WhatsApp', 'Textos y fotos optimizados para cargar rápido', 'Dominio, publicación y certificado de seguridad', 'Capacitación para actualizar contenidos', 'Carrito, reservas o panel de administración, según lo que necesites'],
+  en: ['Design tailored to your brand', 'Works on phones and computers', 'WhatsApp button and orders', 'Copy and photos optimized to load fast', 'Domain, publishing and security certificate', 'Training to update content', 'Cart, bookings or an admin panel, depending on what you need'],
 };
 ---
 <SiteLayout locale={locale} title={`${title} — SD Tech Systems`} description={description} path="paginas/">
@@ -29,13 +29,13 @@ const included = {
       <TerminalTitle id="paginas-titulo" first={es ? 'Páginas que venden' : 'Websites that sell'} second={es ? 'desde el celular.' : 'from the phone.'} />
       <div class="brands-lead">
         <p>{es
-          ? 'Landing pages llamativas, minimalistas, de lujo, tecnológicas, sobrias y retro, dos tiendas online con carrito y una web a medida ya entregada. Ábrelas, navégalas y elige el estilo que más se parezca a tu negocio.'
-          : 'Bold, minimal, luxury, tech, professional and retro landing pages, two online stores with a cart and a delivered custom website. Open them, explore them and pick the style closest to your business.'}</p>
+          ? 'Tiendas online con carrito e inventario, reservas con calendario, buscador de inmuebles, menú con código QR, sitio corporativo con blog y landing pages de todos los estilos. Ábrelas, pruébalas y elige la que más se parezca a tu negocio.'
+          : 'Online stores with a cart and stock, bookings with a calendar, property search, a QR menu, a corporate site with a blog and landing pages in every style. Open them, try them out and pick the one closest to your business.'}</p>
         <div class="brand-actions"><a class="brand-btn" href={wa} target="_blank" rel="noopener noreferrer"><WhatsAppIcon />{es ? 'Cotizar por WhatsApp' : 'Get a quote on WhatsApp'}</a><a class="brand-btn" href={form}>{es ? 'Llenar el brief de página web' : 'Fill in the website brief'}{!es && <small> · ES</small>} ↗</a></div>
       </div>
       <p class="brands-note">{es
-        ? 'Los negocios de las muestras son ficticios y usan las marcas de ejemplo de la sección Marcas. Productos, precios y datos son ilustrativos; los formularios no envían información.'
-        : 'The businesses in the samples are fictional and use the sample brands from the Brands section. Products, prices and details are illustrative; forms do not send any data. Sample content is in Spanish.'}</p>
+        ? 'Los negocios de las muestras son ficticios y usan las marcas de ejemplo de la sección Marcas. Productos, precios y datos son ilustrativos; los formularios no envían información y las bases de datos de ejemplo se guardan solo en tu navegador.'
+        : 'The businesses in the samples are fictional and use the sample brands from the Brands section. Products, prices and details are illustrative; forms do not send any data and the sample databases are stored only in your browser. Sample content is in Spanish.'}</p>
     </section>
 
     <section class="wrap" aria-label={es ? 'Galería de páginas web' : 'Website gallery'}>

@@ -1810,11 +1810,6 @@ body.demo-easy-drink .wa-fab {
   background: var(--soft);
   border-color: var(--line);
 }
-.tv-alpha {
-  font-size: 0.6rem;
-  color: var(--muted);
-  letter-spacing: 0.1em;
-}
 .tv-main {
   padding: 44px 4vw 90px;
   max-width: 1900px;
@@ -2286,15 +2281,6 @@ body.demo-easy-drink .wa-fab {
   border-radius: 10px;
   display: grid;
   place-items: center;
-}
-.tt-prototype {
-  font-size: 0.6rem;
-  letter-spacing: 0;
-  color: var(--muted);
-  background: #f1f3f7;
-  border-radius: 5px;
-  padding: 5px 8px;
-  margin-left: 8px;
 }
 .tt-header nav {
   display: flex;
@@ -2958,9 +2944,6 @@ html[data-contrast] .pill {
   }
   .tv-posters {
     gap: 18px;
-  }
-  .tv-alpha {
-    display: none;
   }
 }
 @media (max-width: 1000px) {

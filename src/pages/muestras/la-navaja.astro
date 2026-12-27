@@ -2,10 +2,8 @@
 import SampleLayout from '../../components/samples/SampleLayout.astro';
 import Photo from '../../components/samples/Photo.astro';
 import Logo from '../../components/samples/Logo.astro';
+import { prices, barbers, cuts, address, hours, offer } from '../../data/samples/la-navaja';
 const S = 'la-navaja';
-const prices = [['Corte clásico', 'Tijera y máquina, lavado y peinado', 35000], ['Fade / degradado', 'Con navaja en los contornos', 40000], ['Barba completa', 'Toalla caliente, perfilado y bálsamo', 30000], ['Afeitado tradicional', 'Navaja libre, espuma de brocha y loción', 38000], ['Corte + barba', 'El ritual completo', 60000], ['Corte niño', 'Hasta 12 años', 25000]] as [string, string, number][];
-const barbers = [['Don Ernesto', 'ER', 'Maestro barbero desde 1987. Especialista en afeitado con navaja.'], ['Mateo', 'MA', 'Degradados y diseños. Paciencia infinita con los primerizos.'], ['Jhon Fredy', 'JF', 'Barbas largas, perfilado y cortes clásicos de tijera.']];
-const cuts = [['corte-clasico', 'Raya al lado'], ['fade', 'Skin fade'], ['barba', 'Barba perfilada']];
 const cop = (n: number) => '$' + n.toLocaleString('es-CO');
 ---
 <SampleLayout slug={S} title="La Navaja Barbería — El corte de siempre" description="Barbería clásica en Bogotá desde 1987. Cortes, barba y afeitado con navaja. Reserva tu turno en línea." theme="#1E2A3A"
@@ -32,7 +30,7 @@ const cop = (n: number) => '$' + n.toLocaleString('es-CO');
         <div class="nv-board-inner" data-reveal>
           <h2 id="precios-t">Lista de precios</h2>
           <ul>{prices.map(([n, d, p]) => <li><div><b>{n}</b><span>{d}</span></div><i aria-hidden="true"></i><strong>{cop(p)}</strong></li>)}</ul>
-          <p class="nv-board-note">Martes de abuelos y nietos: 20 % menos en el segundo corte.</p>
+          <p class="nv-board-note">{offer}</p>
         </div>
       </section>
 
@@ -60,8 +58,8 @@ const cop = (n: number) => '$' + n.toLocaleString('es-CO');
         <div class="nv-visit" data-reveal>
           <Photo site={S} slot="local" ratio="3/2" alt="Interior de la barbería con sillas de cuero vino y piso ajedrezado" sizes="(max-width: 860px) 100vw, 45vw" />
           <h3>Visítanos</h3>
-          <p>Calle 57 # 9-21, Chapinero · Bogotá</p>
-          <p>Mar a sáb 9 a. m. – 8 p. m. · Dom 10 a. m. – 3 p. m.</p>
+          <p>{address}</p>
+          <p>{hours}</p>
           <p>Tinto o cerveza de cortesía mientras esperas.</p>
         </div>
       </section>

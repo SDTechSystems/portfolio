@@ -1,0 +1,28 @@
+---
+import DemoApp from './DemoApp.astro';
+import Icon from '../DemoIcon.astro';
+const {locale}=Astro.props,l=(a:string,b:string)=>locale==='es'?a:b;
+---
+<DemoApp theme="ordenes" brand="Giro Sur" mark="wrench" place={l('Taller de bicicletas Giro Sur','Giro Sur bicycle workshop')} badge={l('Negocio ficticio','Fictional business')} navLabel={l('Secciones del taller','Workshop sections')}
+ nav={[{id:'tablero',icon:'columns',label:l('Tablero','Board')},{id:'repuestos',icon:'box',label:l('Repuestos','Parts')},{id:'seguimiento',icon:'search',label:l('Vista del cliente','Customer view')}]}
+ person={{initials:'DL',name:'Dani Lozano',role:l('Jefe de taller','Workshop lead')}}>
+ <section data-screen="tablero">
+  <div class="screen-heading"><div><p class="overline">{l('ÓRDENES DE SERVICIO','SERVICE ORDERS')}</p><h1>{l('Tablero del taller','Workshop board')}</h1></div><button class="primary" type="button" id="sv-new"><Icon name="plus" size={18}/>{l('Recibir equipo','New drop-off')}</button></div>
+  <div class="sv-board" id="sv-board"></div>
+ </section>
+ <section data-screen="repuestos" hidden>
+  <div class="screen-heading"><div><p class="overline">{l('INVENTARIO','STOCK')}</p><h1>{l('Repuestos','Parts')}</h1><p class="muted">{l('Bajan solos al usarlos en una orden.','They go down when used in an order.')}</p></div><p class="pill" id="sv-low"></p></div>
+  <div class="ex-list" id="sv-parts"></div>
+ </section>
+ <section data-screen="seguimiento" hidden>
+  <div class="screen-heading"><div><p class="overline">{l('LO QUE VE TU CLIENTE','WHAT YOUR CUSTOMER SEES')}</p><h1>{l('¿Cómo va mi bici?','How is my bike doing?')}</h1><p class="muted">{l('Escribe un número de orden, por ejemplo GS-204.','Enter an order number, for example GS-204.')}</p></div></div>
+  <form class="sv-search" id="sv-search" novalidate><label class="search-field"><Icon name="search"/><span class="sr-only">{l('Número de orden','Order number')}</span><input name="code" maxlength="12" autocomplete="off" placeholder="GS-204"/></label><button class="primary" type="submit" disabled>{l('Consultar','Check')}</button></form>
+  <div id="sv-track" aria-live="polite"></div>
+ </section>
+ <Fragment slot="dialogs">
+  <dialog class="demo-dialog" id="sv-dialog" data-demo-dialog aria-labelledby="sv-dialog-title"><div class="dialog-heading"><h2 id="sv-dialog-title"></h2><button class="icon-button" data-close type="button" aria-label={l('Cerrar','Close')}>✕</button></div><div id="sv-body"></div></dialog>
+  <dialog class="demo-dialog" id="sv-form-dialog" data-demo-dialog aria-labelledby="sv-form-title"><div class="dialog-heading"><h2 id="sv-form-title">{l('Recibir equipo','New drop-off')}</h2><button class="icon-button" data-close type="button" aria-label={l('Cerrar','Close')}>✕</button></div>
+   <form id="sv-form" novalidate><label>{l('Cliente','Customer')}<input name="client" maxlength="60" autocomplete="off"/></label><label>{l('Equipo','Item')}<input name="item" maxlength="60" autocomplete="off" placeholder={l('Bicicleta de ruta roja','Red road bike')}/></label><label>{l('Qué le pasa','What’s wrong')}<textarea name="problem" rows="3" maxlength="240"></textarea></label><p class="ex-error" data-error role="alert" hidden></p><button class="primary" type="submit" disabled>{l('Crear orden','Create order')}</button></form></dialog>
+ </Fragment>
+</DemoApp>
+<script>import '../../scripts/service-demo';</script>

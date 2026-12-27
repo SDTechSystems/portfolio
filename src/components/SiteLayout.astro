@@ -2,6 +2,8 @@
 import Accessibility from './Accessibility.astro';
 import Motion from './Motion.astro';
 import Brand from './Brand.astro';
+import Assistant from './Assistant.astro';
+import { chatService } from '../data/chatbots/service';
 import { siteConfig, type Locale } from '../data/catalog';
 import { words } from '../i18n';
 import '../styles.css';
@@ -12,9 +14,11 @@ const t=words[locale], base=import.meta.env.BASE_URL;
 const suffix=path??(projectId?`proyectos/${projectId}/`:'');
 const url=(lang:string)=>new URL(`${base}${lang}/${suffix}`,Astro.site).href;
 // Pages may only connect to their own origin (Cloudflare's visitor statistics report to /cdn-cgi/rum);
-// intake forms may also reach Google Forms. Only the tutorials page may show a frame (the YouTube player).
+// the assistant reaches its service, and intake forms, which do not have it, reach Google Forms.
+const assistant=!single;
+const connectSrc=`connect-src 'self' ${connect??(assistant?chatService:'')}`.trim();
+// Only the tutorials page may show a frame (the YouTube player).
 const frameSrc=`frame-src ${frame??"'none'"}`;
-const connectSrc=`connect-src 'self'${connect?` ${connect}`:''}`;
 // Structured data (schema.org) so search engines and AI answers identify the business correctly.
 const home=new URL(base,Astro.site).href;
 const structuredData={
@@ -55,6 +59,6 @@ const structuredData={
   <a class="skip" href="#contenido">{t.skip}</a>
   <slot />
   <footer class="wrap"><Brand href={`${base}${locale}/`}/><div class="footer-signature"><span>{t.signature}</span><span>© {new Date().getFullYear()} {siteConfig.author}</span></div><a href="#">{t.top} ↑</a></footer>
-  <Accessibility locale={locale}/><Motion />
+  <Accessibility locale={locale}/><Motion />{assistant&&<Assistant locale={locale}/>}
 </body>
 </html>

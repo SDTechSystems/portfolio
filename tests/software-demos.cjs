@@ -4,10 +4,11 @@ const assert = require("node:assert/strict");
 const fs = require("node:fs");
 const { spawn } = require("node:child_process");
 const path = require("node:path");
+const flows = require("./example-flows.cjs");
 const base = process.env.DEMO_TEST_BASE || "http://127.0.0.1:4455/";
 const ids = (
   process.env.DEMO_TEST_IDS ||
-  "akashic-vault,openmultipos,easy-drink,akashic-tv,tasktone"
+  "akashic-vault,openmultipos,easy-drink,akashic-tv,tasktone,agenda,restaurante,cotizaciones,ordenes,finanzas"
 ).split(",");
 const shotDir = process.env.DEMO_SCREENSHOT_DIR;
 const stored = (page) =>
@@ -369,8 +370,13 @@ async function run() {
     args: ["--no-sandbox"],
     headless: true,
   });
-  if (process.env.DEMO_TEST_ONLY === "roadmap") return testRoadmap();
-  if (process.env.DEMO_TEST_ONLY === "tutoriales") return testTutorials();
+  // DEMO_TEST_ONLY runs one part: demos, home, forms, brands, sites, roadmap or tutoriales. Without it, all of them.
+  const parts = { demos: testDemos, home: testHome, forms: testIntakeForms, brands: testBrandShowcase, sites: testSampleSites, roadmap: testRoadmap, tutoriales: testTutorials };
+  const only = process.env.DEMO_TEST_ONLY;
+  if (only && !parts[only]) throw new Error(`Unknown DEMO_TEST_ONLY: ${only}`);
+  for (const [name, part] of Object.entries(parts)) if (!only || only === name) await part();
+}
+async function testDemos() {
   for (const lang of (process.env.DEMO_TEST_LANGS || "es,en").split(","))
     for (const id of ids) {
       const context = await browser.newContext({
@@ -426,6 +432,7 @@ async function run() {
         await business(page, id);
       else if (id === "akashic-vault") await vault(page);
       else if (id === "akashic-tv") await tv(page);
+      else if (flows.demos[id]) await flows.demos[id](page);
       else await tasktone(page);
       assert.deepEqual(
         await stored(page),
@@ -503,7 +510,7 @@ async function run() {
       assert.ok(page.url().includes(`/${other}/demos/${id}/`));
       await page.locator(".demo-back").click();
       assert.ok(page.url().includes(`/${other}/proyectos/${id}/`));
-      assert.equal(await page.locator("form").count(), 0);
+      assert.equal(await page.locator("form:not(.cb-form)").count(), 0); // the assistant has its own
       assert.equal(await page.locator(".open-demo").count(), 1);
       await page.locator(".demo-image-link").click();
       assert.ok(page.url().includes(`/${other}/demos/${id}/`));
@@ -540,15 +547,43 @@ async function run() {
     );
   }
   await nojs.close();
-  console.log("PASS: all five bilingual demos and no-JavaScript form safety");
-  await testIntakeForms();
-  await testBrandShowcase();
-  await testSampleSites();
-  await testRoadmap();
-  await testTutorials();
+  console.log(`PASS: ${ids.length} bilingual demos and no-JavaScript form safety`);
 }
 
-// AuditorTech roadmap: links, dates, filters, accessibility, reflow and no-JavaScript. Content is free to change.
+// Home page: websites, brands and software in that order, and software shown as examples without a status.
+async function testHome() {
+  for (const lang of ["es", "en"]) {
+    const context = await browser.newContext({ reducedMotion: "reduce" });
+    const page = await context.newPage();
+    const errors = [];
+    page.on("pageerror", (e) => errors.push(e.message));
+    page.on("response", (r) => { if (r.status() >= 400) errors.push(`${r.status()} ${r.url()}`); });
+    await page.goto(`${base}${lang}/`, { waitUntil: "networkidle" });
+    const tops = await page.evaluate(() => ["#paginas", "#marcas", "#software"].map((s) => document.querySelector(s).getBoundingClientRect().top));
+    assert.deepEqual(tops, [...tops].sort((a, b) => a - b), `${lang}: websites, brands, software`);
+    const menu = await page.locator(".main-navigation > a").evaluateAll((els) => els.slice(0, 3).map((e) => e.getAttribute("href")));
+    assert.ok(menu[0].endsWith("/paginas/") && menu[1].endsWith("/marcas/") && menu[2].endsWith("#software"), `${lang}: the menu follows the same order`);
+    assert.equal(await page.locator("#software [data-project], #software .project-card").count(), 10, `${lang}: ten software examples`);
+    const status = /\b(alfa|alpha|beta|prototipo|prototype|en desarrollo|in development|en pruebas|candidat[ao]|release candidate|v?\d+\.\d+\.\d+)\b/i;
+    assert.ok(!status.test(await page.locator("#software").innerText()), `${lang}: no project status on the home page`);
+    for (const id of ids) {
+      await page.goto(`${base}${lang}/proyectos/${id}/`);
+      const found = (await page.locator("main").innerText()).match(status);
+      assert.ok(!found, `${lang}/${id}: shows a project status (${found?.[0]})`);
+      assert.ok((await page.locator(".adapt-list li").count()) >= 3, `${lang}/${id}: what can be adapted`);
+    }
+    for (const width of [360, 768, 1440]) {
+      await page.setViewportSize({ width, height: 900 });
+      await page.goto(`${base}${lang}/`);
+      assert.ok(!(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth)), `${lang}/home: no horizontal scroll at ${width}px`);
+    }
+    assert.deepEqual(errors, [], `${lang}/home: browser errors`);
+    await context.close();
+    console.log(`PASS ${lang}/home: order, menu, software as examples and reflow`);
+  }
+}
+
+// AuditorTech tutorials: links, search, filters, player, accessibility, reflow and no-JavaScript.
 async function testTutorials() {
   const ids = {};
   for (const lang of ["es", "en"]) {
@@ -605,6 +640,7 @@ async function testTutorials() {
   assert.deepEqual(ids.en, ids.es, "both languages list the same tutorials");
 }
 
+// AuditorTech roadmap: links, dates, filters, accessibility, reflow and no-JavaScript. Content is free to change.
 async function testRoadmap() {
   const ids = {};
   for (const lang of ["es", "en"]) {
@@ -630,10 +666,10 @@ async function testRoadmap() {
     assert.equal(await page.locator("[data-group]:visible").count(), 4, `${lang}: all groups`);
     const axe = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa"]).analyze();
     assert.deepEqual(axe.violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.target).join(" ")}`), [], `${lang}/roadmap: accessibility`);
-    for (const width of [320, 375, 768, 1024, 1041, 1100, 1200, 1201, 1280, 1360, 1361, 1440]) {
+    for (const width of [320, 375, 768, 1024, 1200, 1201, 1290, 1291, 1360, 1440, 1500, 1501, 1560, 1561]) {
       await page.setViewportSize({ width, height: 900 });
       assert.ok(!(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth)), `${lang}/roadmap: no horizontal scroll at ${width}px`);
-      if (width > 1040) {
+      if (width > 1200) {
         const fits = await page.evaluate(() => {
           const boxes = [...document.querySelectorAll(".site-header > *, .main-navigation > *")].filter((e) => e.getClientRects().length && !e.matches(".main-navigation")).map((e) => e.getBoundingClientRect()).sort((a, b) => a.left - b.left);
           return boxes.every((b, i) => b.right <= innerWidth && (!i || b.left >= boxes[i - 1].right - 1));
@@ -654,17 +690,17 @@ async function testRoadmap() {
   assert.deepEqual(ids.en, ids.es, "both languages list the same updates");
 }
 
-// Sample websites: /paginas/ gallery, the 8 sample sites, the top bar menu and the store carts.
+// Sample websites: /paginas/ gallery, the sample sites, the phone menu, the store carts and the sample databases.
 async function testSampleSites() {
-  const samples = ["brasa-brava", "sereno", "aurelia", "orbita", "arco", "la-navaja", "michi-firulais", "ebano"];
+  const samples = ["brasa-brava", "sereno", "aurelia", "orbita", "arco", "la-navaja", "michi-firulais", "ebano", ...Object.keys(flows.sites)];
   for (const lang of ["es", "en"]) {
     const context = await browser.newContext({ reducedMotion: "reduce" });
     const page = await context.newPage();
     const errors = [];
     page.on("pageerror", (e) => errors.push(e.message));
     await page.goto(`${base}${lang}/paginas/`);
-    assert.equal(await page.locator(".site-card").count(), 9, `${lang}: gallery lists 9 websites`);
-    for (const [kind, n] of [["landing", 6], ["store", 2], ["custom", 1]]) {
+    assert.equal(await page.locator(".site-card").count(), 15, `${lang}: gallery lists 15 websites`);
+    for (const [kind, n] of [["landing", 6], ["store", 4], ["system", 3], ["custom", 2]]) {
       await page.locator(`[data-site-filter="${kind}"]`).click();
       assert.equal(await page.locator(".site-card:not([hidden])").count(), n, `${lang}: filter ${kind}`);
     }
@@ -682,14 +718,16 @@ async function testSampleSites() {
     await context.close();
     console.log(`PASS ${lang}/paginas: gallery, filters, accessibility and phone menu`);
   }
-  for (const slug of samples) {
+  // DEMO_TEST_SITES limits the sample sites, to run them in parallel.
+  const wanted = process.env.DEMO_TEST_SITES?.split(",");
+  for (const slug of samples.filter((s) => !wanted || wanted.includes(s))) {
     const context = await browser.newContext({ reducedMotion: "reduce" });
     const page = await context.newPage();
     const errors = [], requests = [];
     page.on("pageerror", (e) => errors.push(e.message));
     page.on("request", (r) => requests.push(r.url()));
     page.on("response", (r) => { if (r.status() >= 400) errors.push(`${r.status()} ${r.url()}`); });
-    const response = await page.goto(`${base}muestras/${slug}/`, { waitUntil: "networkidle" });
+    const response = await page.goto(`${base}muestras/${slug === "pompon-panel" ? "pompon/panel" : slug}/`, { waitUntil: "networkidle" });
     assert.equal(response.status(), 200);
     assert.equal(await page.locator("html").getAttribute("lang"), "es");
     assert.equal(await page.evaluate(() => getComputedStyle(document.body).margin), "0px", `${slug}: page reaches the screen edges`);
@@ -699,7 +737,10 @@ async function testSampleSites() {
       await page.setViewportSize({ width, height: 900 });
       assert.ok(!(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth)), `${slug}: no horizontal scroll at ${width}px`);
     }
-    if (slug === "michi-firulais") {
+    if (flows.sites[slug]) {
+      await flows.sites[slug](page);
+      await damagedDataThenBigText(page, slug);
+    } else if (slug === "michi-firulais") {
       await page.locator('[data-add="pelota"]').click();
       await page.locator('[data-add="pelota"]').click();
       assert.equal(await page.locator("[data-cart-count]").first().innerText(), "2");
@@ -728,6 +769,13 @@ async function testSampleSites() {
     await context.close();
     console.log(`PASS muestras/${slug}: loads, accessibility, reflow, order flow and no external requests`);
   }
+}
+
+async function damagedDataThenBigText(page, slug) {
+  await flows.damagedData(page, slug);
+  await page.setViewportSize({ width: 360, height: 800 });
+  await page.evaluate(() => { document.documentElement.style.fontSize = "150%"; });
+  assert.ok(!(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth)), `${slug}: no horizontal scroll with 150% text`);
 }
 
 // Quote forms: answer on a phone, reload mid-way, resume, send and see the WhatsApp hand-off.

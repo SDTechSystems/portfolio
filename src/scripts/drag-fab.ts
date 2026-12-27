@@ -82,14 +82,12 @@ function setup(fab: HTMLElement) {
     fab.style.bottom = 'auto';
   };
 
-  // Keeps the button off the accessibility launcher when both end up on the same side.
+  // Keeps the button off the accessibility launcher and the assistant when they end up on the same side.
   const avoidLauncher = (left: number, top: number) => {
-    const launcher = document.querySelector<HTMLElement>('.accessibility-launcher');
-    if (!launcher) return top;
-    const a = launcher.getBoundingClientRect();
     const { width, height } = fab.getBoundingClientRect();
-    const overlaps = left < a.right && left + width > a.left && top < a.bottom && top + height > a.top;
-    return overlaps ? a.top - height - 10 : top;
+    const others = [...document.querySelectorAll<HTMLElement>('.accessibility-launcher,.sa-fab')].map(b => b.getBoundingClientRect()).sort((a, b) => b.top - a.top);
+    for (const a of others) if (a.width && left < a.right && left + width > a.left && top < a.bottom && top + height > a.top) top = a.top - height - 10;
+    return top;
   };
 
   const settle = (saved: Saved) => {
