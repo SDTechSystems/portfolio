@@ -67,6 +67,7 @@ test("the budget of the day ends for a visitor first, then for everybody, and a 
   assert.ok(BUDGET.bots + BUDGET.asistente < 10000, "it does not empty the free AI of the account");
   const broken = setup(() => { throw new Error("mensaje del cliente"); }), r = await broken.post("/interpretar", { slug: "pompon", text: "hola" });
   assert.equal(r.status, 503); assert.doesNotMatch(JSON.stringify(r.body), /cliente/); assert.equal(broken.spent("bots"), 0);
+  const empty = await setup(() => { throw new Error("4006: you have used up your daily free allocation"); }).post("/interpretar", { slug: "pompon", text: "hola" }); assert.deepEqual([empty.status, empty.body], [429, { error: "quota" }]);
   broken.env.PER_MINUTE.limit = async () => ({ success: false }); assert.equal((await broken.post("/interpretar", { slug: "pompon", text: "hola" })).status, 429);
 });
 

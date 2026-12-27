@@ -50,7 +50,8 @@ export default {
       let real = 0;
       try { return await work((answer, otherwise) => { real += Number(answer?.usage?.neurons) || otherwise; return answer; }); }
       // Without details: the error could repeat part of the message.
-      catch { return json({ error: 'ai' }, 503, allowed); }
+      // 4006: the free AI of the whole account is used up, so the pages should wait longer before asking again.
+      catch (e) { return /4006|daily free allocation/.test(String(e)) ? json({ error: 'quota' }, 429, allowed) : json({ error: 'ai' }, 503, allowed); }
       finally { await quota.settle(use!, ticket, real - hold); }
     }
 
