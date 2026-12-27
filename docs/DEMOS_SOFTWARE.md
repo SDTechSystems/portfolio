@@ -48,6 +48,6 @@ PAGES_BASE=/portfolio/ npm run build
 npm run test:demos
 ```
 
-El test inicia un preview temporal si no se define `DEMO_TEST_BASE`. Puede usar Chromium del sistema (`/usr/bin/chromium`) o `PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH`. Con `DEMO_SCREENSHOT_DIR` genera capturas fuera del sitio. `DEMO_TEST_ONLY` (`demos`, `home`, `forms`, `brands`, `sites` o `roadmap`), `DEMO_TEST_IDS`, `DEMO_TEST_SITES` y `DEMO_TEST_LANGS` restringen una revisión y permiten correr partes en paralelo contra un mismo preview. Los recorridos de las demos de ejemplo y de las páginas con base de datos están en `tests/example-flows.cjs`.
+El test inicia un preview temporal si no se define `DEMO_TEST_BASE`. Puede usar Chromium del sistema (`/usr/bin/chromium`) o `PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH`. Con `DEMO_SCREENSHOT_DIR` genera capturas fuera del sitio. `DEMO_TEST_ONLY` (`demos`, `home`, `forms`, `brands`, `sites`, `roadmap` o `tutoriales`), `DEMO_TEST_IDS`, `DEMO_TEST_SITES` y `DEMO_TEST_LANGS` restringen una revisión y permiten correr partes en paralelo contra un mismo preview. Los recorridos de las demos de ejemplo y de las páginas con base de datos están en `tests/example-flows.cjs`.
 
 Se prueban los recorridos ES/EN, validación y cancelación, entradas tratadas como texto, aislamiento de almacenamiento/red, reinicio, navegación por imagen/botón/idioma, diálogos, teclado, contraste mediante axe-core y reflow con texto al 150 % en cuatro anchos. La comprobación automática complementa la inspección visual; no constituye una certificación.

@@ -370,8 +370,8 @@ async function run() {
     args: ["--no-sandbox"],
     headless: true,
   });
-  // DEMO_TEST_ONLY runs one part: demos, home, forms, brands, sites or roadmap. Without it, all of them.
-  const parts = { demos: testDemos, home: testHome, forms: testIntakeForms, brands: testBrandShowcase, sites: testSampleSites, roadmap: testRoadmap };
+  // DEMO_TEST_ONLY runs one part: demos, home, forms, brands, sites, roadmap or tutoriales. Without it, all of them.
+  const parts = { demos: testDemos, home: testHome, forms: testIntakeForms, brands: testBrandShowcase, sites: testSampleSites, roadmap: testRoadmap, tutoriales: testTutorials };
   const only = process.env.DEMO_TEST_ONLY;
   if (only && !parts[only]) throw new Error(`Unknown DEMO_TEST_ONLY: ${only}`);
   for (const [name, part] of Object.entries(parts)) if (!only || only === name) await part();
@@ -581,6 +581,82 @@ async function testHome() {
     await context.close();
     console.log(`PASS ${lang}/home: order, menu, software as examples and reflow`);
   }
+}
+
+// AuditorTech tutorials: links, search, filters, player, accessibility, reflow and no-JavaScript.
+async function testTutorials() {
+  const ids = {};
+  for (const lang of ["es", "en"]) {
+    const context = await browser.newContext({ reducedMotion: "reduce" });
+    const page = await context.newPage();
+    const errors = [];
+    page.on("pageerror", (e) => errors.push(e.message));
+    await page.route(/youtube-nocookie\.com/, (route) => route.fulfill({ contentType: "text/html", body: "<title>video</title>" }));
+    await page.goto(`${base}${lang}/auditortech/`);
+    await page.locator(`main a[href$="/${lang}/auditortech/tutoriales/"]`).click();
+    await page.waitForURL(`**/${lang}/auditortech/tutoriales/`);
+    const cards = page.locator("[data-tutorial]");
+    ids[lang] = await cards.evaluateAll((els) => els.map((e) => e.id));
+    assert.ok(ids[lang].length > 0 && new Set(ids[lang]).size === ids[lang].length, `${lang}: every tutorial has its own id`);
+    const videos = await page.locator("[data-youtube]").evaluateAll((els) => els.map((e) => e.dataset.youtube));
+    assert.ok(videos.every((v) => /^[\w-]{11}$/.test(v)) && new Set(videos).size === videos.length, `${lang}: every video is used once`);
+    assert.ok(await page.locator("[data-tutorial]").evaluateAll((els) => els.every((e) => e.querySelectorAll("details li").length >= 3)), `${lang}: every tutorial has written steps`);
+    assert.equal(await page.locator("iframe").count(), 0, `${lang}: YouTube does not load before opening a video`);
+    const broken = await page.locator("[data-tutorial] img").evaluateAll(async (els) => (await Promise.all(els.map(async (e) => ((await fetch(e.src)).ok ? "" : e.src)))).filter(Boolean));
+    assert.deepEqual(broken, [], `${lang}: thumbnails exist`);
+    await page.locator("[data-tutorial-search]").fill(lang === "es" ? "FIAR" : "credit");
+    assert.ok(await page.locator("#fiados").isVisible(), `${lang}: search finds credit sales`);
+    assert.ok((await page.locator("[data-tutorial]:visible").count()) < ids[lang].length, `${lang}: search hides the rest`);
+    await page.locator("[data-tutorial-search]").fill("xyzxyz");
+    assert.notEqual(await page.locator("[data-tutorial-none]").textContent(), "", `${lang}: message when nothing matches`);
+    await page.locator("[data-tutorial-search]").fill("");
+    await page.locator('[data-tutorial-filter="plata"]').click();
+    assert.deepEqual(await page.locator("[data-group]:visible").evaluateAll((els) => els.map((e) => e.dataset.group)), ["plata"], `${lang}: filter`);
+    await page.locator('[data-tutorial-filter="all"]').click();
+    const axe = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa"]).analyze();
+    assert.deepEqual(axe.violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.target).join(" ")}`), [], `${lang}/tutoriales: accessibility`);
+    await page.locator("#fiados [data-youtube]").click();
+    assert.ok(await page.locator("[data-tutorial-dialog]").isVisible(), `${lang}: the video opens on the page`);
+    assert.match(await page.locator("[data-dialog-frame] iframe").getAttribute("src"), /^https:\/\/www\.youtube-nocookie\.com\/embed\//, `${lang}: private YouTube address`);
+    assert.ok(page.url().endsWith("#fiados"), `${lang}: address to share`);
+    await page.keyboard.press("Escape");
+    await page.locator("iframe").waitFor({ state: "detached", timeout: 2000 }); // closing stops the video (the close event arrives a moment later)
+    for (const width of [320, 375, 768, 1024, 1041, 1280, 1440]) {
+      await page.setViewportSize({ width, height: 900 });
+      assert.ok(!(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth)), `${lang}/tutoriales: no horizontal scroll at ${width}px`);
+    }
+    await page.goto(`${base}${lang}/auditortech/tutoriales/?app#fiados`);
+    assert.ok(await page.locator("[data-tutorial-dialog]").isVisible(), `${lang}: a link with #id opens that tutorial`);
+    // Opened from the AuditorTech app: without the site's menu, footer, sales assistant or links to the product page.
+    const site = [".topbar", "body > footer", ".sa-fab"];
+    await page.keyboard.press("Escape");
+    await page.locator("iframe").waitFor({ state: "detached", timeout: 2000 });
+    for (const part of site) assert.ok(!(await page.locator(part).isVisible()), `${lang}: ${part} is hidden inside the app`);
+    assert.equal(await page.locator('main a[href$="/auditortech/"]:visible').count(), 0, `${lang}: no links to the product page inside the app`);
+    assert.ok(await page.locator(".wa-fab").isVisible(), `${lang}: help by WhatsApp inside the app`);
+    assert.ok(new URL(page.url()).searchParams.has("app"), `${lang}: closing a video stays in the app version`);
+    await page.setViewportSize({ width: 360, height: 780 });
+    assert.ok(!(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth)), `${lang}: no horizontal scroll inside the app`);
+    await page.goto("about:blank");
+    await page.goto(`${base}${lang}/auditortech/tutoriales/?app#otro`);
+    assert.equal(await page.locator("[data-tutorial]:visible").count(), ids[lang].length, `${lang}: an unknown #id shows the whole list`);
+    assert.ok(!(await page.locator("[data-tutorial-dialog]").isVisible()), `${lang}: an unknown #id opens nothing`);
+    await page.goto(`${base}${lang}/auditortech/tutoriales/`);
+    for (const part of site) assert.ok(await page.locator(part).isVisible(), `${lang}: ${part} stays on the website`);
+    assert.deepEqual(errors, [], `${lang}/tutoriales: browser errors`);
+    await context.close();
+    const plain = await browser.newContext({ javaScriptEnabled: false });
+    const still = await plain.newPage();
+    await still.goto(`${base}${lang}/auditortech/tutoriales/`);
+    assert.equal(await still.locator("[data-tutorial]:visible").count(), ids[lang].length, `${lang}: everything visible without JavaScript`);
+    assert.ok(!(await still.locator("[data-tutorial-tools]").isVisible()), `${lang}: no dead search without JavaScript`);
+    await plain.close();
+    console.log(`PASS ${lang}/auditortech/tutoriales: search, filters, player, accessibility, reflow and no-JavaScript`);
+  }
+  assert.deepEqual(ids.en, ids.es, "both languages list the same tutorials");
+  // The AuditorTech app already installed on phones opens these ids. New ones can be added; never rename or remove one.
+  const usedByApp = ["que-es-auditortech", "como-empezar", "vender", "recibo-whatsapp", "fiados", "apartar", "ofertas", "devoluciones", "citas", "cierre-de-caja", "gastos", "calculadora-y-kits", "inventario", "lista-de-compras", "colecciones-y-notas", "excel", "puntos-de-venta", "empleados", "copias-y-papelera", "asistente"];
+  assert.deepEqual(usedByApp.filter((id) => !ids.es.includes(id)), [], "the ids used by the app still exist");
 }
 
 // AuditorTech roadmap: links, dates, filters, accessibility, reflow and no-JavaScript. Content is free to change.

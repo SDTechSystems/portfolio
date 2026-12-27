@@ -9,7 +9,7 @@ import { words } from '../i18n';
 import '../styles.css';
 import sansFont from '../assets/sd-sans.woff2?url';
 import sansBoldFont from '../assets/sd-sans-bold.woff2?url';
-const { locale, title, description, projectId, path, connect, single }=Astro.props as {locale:Locale;title:string;description:string;projectId?:string;path?:string;connect?:string;single?:boolean};
+const { locale, title, description, projectId, path, connect, frame, single }=Astro.props as {locale:Locale;title:string;description:string;projectId?:string;path?:string;connect?:string;frame?:string;single?:boolean};
 const t=words[locale], base=import.meta.env.BASE_URL;
 const suffix=path??(projectId?`proyectos/${projectId}/`:'');
 const url=(lang:string)=>new URL(`${base}${lang}/${suffix}`,Astro.site).href;
@@ -17,6 +17,8 @@ const url=(lang:string)=>new URL(`${base}${lang}/${suffix}`,Astro.site).href;
 // the assistant reaches its service, and intake forms, which do not have it, reach Google Forms.
 const assistant=!single;
 const connectSrc=`connect-src 'self' ${connect??(assistant?chatService:'')}`.trim();
+// Only the tutorials page may show a frame (the YouTube player).
+const frameSrc=`frame-src ${frame??"'none'"}`;
 // Structured data (schema.org) so search engines and AI answers identify the business correctly.
 const home=new URL(base,Astro.site).href;
 const structuredData={
@@ -36,7 +38,7 @@ const structuredData={
 <head>
   <meta charset="utf-8"/><meta name="viewport" content="width=device-width, initial-scale=1"/>
   <title>{title}</title><meta name="description" content={description}/><meta name="theme-color" content="#07111F"/>
-  <meta http-equiv="Content-Security-Policy" content={import.meta.env.PROD?`form-action 'none'; frame-src 'none'; ${connectSrc}; object-src 'none'; base-uri 'self'`:"form-action 'none'; frame-src 'none'; object-src 'none'; base-uri 'self'"}/>
+  <meta http-equiv="Content-Security-Policy" content={import.meta.env.PROD?`form-action 'none'; ${frameSrc}; ${connectSrc}; object-src 'none'; base-uri 'self'`:`form-action 'none'; ${frameSrc}; object-src 'none'; base-uri 'self'`}/>
   <link rel="preload" href={sansFont} as="font" type="font/woff2" crossorigin/><link rel="preload" href={sansBoldFont} as="font" type="font/woff2" crossorigin/>
   <link rel="canonical" href={url(locale)}/>{!single&&<><link rel="alternate" hreflang="es" href={url('es')}/><link rel="alternate" hreflang="en" href={url('en')}/><link rel="alternate" hreflang="x-default" href={url('es')}/></>}
   <meta property="og:type" content="website"/><meta property="og:site_name" content={siteConfig.name}/><meta property="og:title" content={title}/><meta property="og:description" content={description}/><meta property="og:url" content={url(locale)}/><meta property="og:locale" content={locale==='es'?'es_CO':'en_US'}/><meta property="og:image" content={new URL(`${base}brand/og-card.png`,Astro.site).href}/><meta property="og:image:width" content="1200"/><meta property="og:image:height" content="630"/><meta property="og:image:alt" content="SD Tech Systems"/><meta name="twitter:card" content="summary_large_image"/>
