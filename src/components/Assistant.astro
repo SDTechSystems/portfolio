@@ -5,15 +5,16 @@ import '../styles/assistant.css';
 import WhatsAppIcon from './WhatsAppIcon.astro';
 import { siteConfig, type Locale } from '../data/catalog';
 import { assistantCopy } from '../data/chatbots/sdtech';
+import { assistantAi } from '../data/chatbots/service';
 const { locale } = Astro.props as { locale: Locale };
 const c = assistantCopy[locale], base = import.meta.env.BASE_URL;
 const icon = { width: 20, height: 20, viewBox: '0 0 24 24', fill: 'none', stroke: 'currentColor', 'stroke-width': 2.2, 'stroke-linecap': 'round', 'stroke-linejoin': 'round', 'aria-hidden': 'true' } as const;
 ---
 <div class="cb sa" data-sa hidden>
   <button class="sa-fab" type="button" aria-haspopup="dialog" aria-expanded="false" aria-controls="sa-chat" aria-label={`${c.open}: ${c.openLong}`}><span class="sa-face" aria-hidden="true"><i>&gt;</i><b>_</b></span><span class="sa-tip" aria-hidden="true">{c.open}</span></button>
-  <dialog class="cb-chat" id="sa-chat" aria-labelledby="sa-title" data-lang={locale} data-base={base} data-phone={siteConfig.whatsapp} data-failed={c.failed}>
+  <dialog class="cb-chat" id="sa-chat" aria-labelledby="sa-title" data-lang={locale} data-base={base} data-phone={siteConfig.whatsapp} data-writer={assistantAi ? 'on' : 'off'} data-failed={c.failed}>
     <header class="cb-head"><span class="sa-face" aria-hidden="true"><i>&gt;</i><b>_</b></span>
-      <div><h2 id="sa-title">{c.name}</h2><p>{c.status}</p></div>
+      <div><h2 id="sa-title">{c.name}</h2><p>{assistantAi ? c.status : c.automatic}</p></div>
       <button type="button" data-sa-restart aria-label={c.restart} title={c.restart}><svg {...icon}><path d="M4 12a8 8 0 1 0 2.6-5.900M4 4v5h5"/></svg></button>
       <button type="button" data-sa-close aria-label={c.close}><svg {...icon}><path d="M6 6l12 12M18 6L6 18"/></svg></button></header>
     <div class="cb-log" data-sa-log role="log" aria-label={c.log} tabindex="0"></div>

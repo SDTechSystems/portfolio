@@ -1,5 +1,6 @@
 ---
 import '../styles.css';
+import { assistantAi } from '../data/chatbots/service';
 const base=import.meta.env.BASE_URL;
 ---
 <!doctype html><html lang="es"><head><meta charset="utf-8"/><meta name="viewport" content="width=device-width, initial-scale=1"/><title>Política de privacidad — SD Tech Systems</title><meta name="description" content="Cómo SD Tech Systems trata los datos de sus clientes y de la app de gestión de proyectos."/></head><body><main class="wrap detail-hero">
@@ -26,7 +27,9 @@ const base=import.meta.env.BASE_URL;
 <p>La aplicación interna de SD Tech Systems se conecta únicamente a la cuenta de Google del propio SD Tech Systems, con el permiso de crear, modificar y eliminar eventos de su calendario. Lo usa solo para agendar reuniones (con enlace de Google Meet) y recordatorios de entregas y pagos. Si una reunión incluye al cliente como invitado, Google le enviará la invitación a su correo. La aplicación no lee otros datos de la cuenta de Google. El uso de la información recibida de las API de Google se ajusta a la <a href="https://developers.google.com/terms/api-services-user-data-policy">Política de datos de usuario de los servicios de API de Google</a>, incluidos los requisitos de uso limitado.</p>
 
 <h2>Chats del portafolio</h2>
-<p>El asistente de SD Tech Systems y los chats de los negocios de ejemplo usan inteligencia artificial. Cuando escribes, tu mensaje se envía a un servicio nuestro en Cloudflare, que lo procesa para poder responderte. El asistente también envía los últimos mensajes de la conversación, para entender de qué hablan. No guardamos los mensajes ni los usamos para entrenar modelos.</p>
+{assistantAi
+  ? <p>El asistente de SD Tech Systems y los chats de los negocios de ejemplo usan inteligencia artificial. Cuando escribes, tu mensaje se envía a un servicio nuestro en Cloudflare, que lo procesa para poder responderte. El asistente también envía los últimos mensajes de la conversación, para entender de qué hablan. No guardamos los mensajes ni los usamos para entrenar modelos.</p>
+  : <p>Los chats de los negocios de ejemplo usan inteligencia artificial. Cuando escribes, tu mensaje y el anterior se envían a un servicio nuestro en Cloudflare, que los procesa para entender qué preguntas. No guardamos los mensajes ni los usamos para entrenar modelos. El asistente de SD Tech Systems responde por ahora con textos preparados en tu navegador, sin enviar lo que escribes.</p>}
 <ul>
 <li>La conversación con el asistente queda en la pestaña de tu navegador y se borra cuando la cierras o tocas «Empezar de nuevo».</li>
 <li>Para repartir la capacidad gratuita entre los visitantes contamos cuánto usa cada uno en el día, con un código creado a partir de la dirección IP. No guardamos la dirección, y el código deja de servir y se elimina con el primer uso del día siguiente.</li>

@@ -27,7 +27,8 @@ async function visit(where, { ai, ...options }, run) {
 }
 const reply = (text, more = {}) => ({ text, options: [], link: "", close: "no", ...more });
 const summary = { summary: { business: "Panadería en Cali", need: "Recibir pedidos en una página", details: ["Hoy usa WhatsApp"], open: ["Valor"] } };
-const open = async (page) => { await page.locator(".sa-fab").click(); await page.waitForFunction(() => document.activeElement?.id === "sa-input" && document.querySelector("[data-sa] .cb-bot")); };
+/** The site can have the AI of the assistant off (src/data/chatbots/service.ts); most tests are about it being on. */
+const open = async (page, ai = 'on') => { await page.locator('#sa-chat').evaluate((d, v) => { d.dataset.writer = v; }, ai); await page.locator(".sa-fab").click(); await page.waitForFunction(() => document.activeElement?.id === "sa-input" && document.querySelector("[data-sa] .cb-bot")); };
 const bots = (page) => page.locator("[data-sa] .cb-bot:not(.cb-dots)");
 const ask = async (page, text) => { const n = await bots(page).count(); await page.fill("#sa-input", text); await page.keyboard.press("Enter"); await bots(page).nth(n).waitFor(); return bots(page).nth(n).locator(".cb-text").innerText(); };
 const message = async (page) => { await page.waitForFunction(() => document.querySelector(".sa-sum:not([aria-busy]) a")); return new URL(await page.locator(".sa-sum a").getAttribute("href")).searchParams.get("text"); };
@@ -92,3 +93,8 @@ test("is in the pages of the portfolio, not in the forms or the sample sites", a
   for (const w of ["es/", "en/", "es/chatbots/", "en/marcas/", "es/auditortech/", "es/paginas/", "es/marcas/pompon/"]) assert.ok(await has(w), w);
   for (const w of ["es/formularios/pagina-web/", "muestras/pompon/"]) assert.ok(!(await has(w)), w);
 });
+
+test("with the AI off it sends nothing, answers what it has ready and still hands over", () => visit("es/", {}, async (page, asked) => {
+  await open(page, "off"); assert.match(await ask(page, "¿Cuánto cuesta un chatbot?"), /\$150\.000/); await ask(page, "qué opinas de los volcanes");
+  assert.match(await message(page), /volcanes/); assert.equal(await page.locator(".sa-off").count(), 0); assert.equal(asked.length, 0);
+}));

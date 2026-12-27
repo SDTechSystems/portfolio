@@ -1,5 +1,6 @@
 // Texts of /es/chatbots/ and /en/chatbots/. Prices of Meta, WhatsApp and AI come from the official pages in
 // `sources`; check them again before changing a figure, and update `checked`.
+import { assistantAi } from './chatbots/service';
 import type { Locale } from './catalog';
 
 export const checked = '2026-12-26';
@@ -74,7 +75,7 @@ const es = {
   limitRange: 'Personas que escriben al día', people: (n: string) => `${n} personas`,
   limitIn: 'La IA interpreta los mensajes de todas. No hay costo de IA.', limitOver: (a: string, b: string) => `La IA interpreta los mensajes de unas ${a} personas. A las otras ${b} les responde con los textos preparados, sin IA y sin cobro.`,
   limitKey: ['Con IA', 'Con respuestas preparadas'],
-  limitFacts: [['Cuánto trae', `10.000 unidades de proceso al día, que Cloudflare llama Neurons. En nuestras pruebas cada pregunta gastó unas 6, así que alcanza para unas ${rates.freeAi.toLocaleString('es-CO')}.`], ['Cuándo se renueva', 'Todos los días a las 7 de la noche, hora de Colombia.'], ['Si se acaba', 'El chat sigue funcionando. Entiende menos las preguntas indirectas hasta que se renueve, y no se cobra nada.'], ['Si tu negocio crece', 'Se puede pasar a un plan pago de Cloudflare o a la IA más capaz. Tú decides, nunca pasa solo.']],
+  limitFacts: [['Cuánto trae', `10.000 unidades de proceso al día, que Cloudflare llama Neurons. En nuestras pruebas cada pregunta gastó unas 6, así que alcanza para unas ${rates.freeAi.toLocaleString('es-CO')}.`], ['Cuándo se renueva', 'Cada día. La hora la define Cloudflare.'], ['Si se acaba', 'El chat sigue funcionando. Entiende menos las preguntas indirectas hasta que se renueve, y no se cobra nada.'], ['Si tu negocio crece', 'Se puede pasar a un plan pago de Cloudflare o a la IA más capaz. Tú decides, nunca pasa solo.']],
   limitNote: 'Calculamos 8 mensajes por persona y una cuenta usada solo para el chatbot. Cloudflare define estos límites y puede cambiarlos.',
   howH: 'Qué pasa cuando alguien escribe',
   steps: [
@@ -107,13 +108,13 @@ const es = {
     ['¿Puede equivocarse?', 'Sí. En las dos primeras opciones los textos son los que tú aprobaste, pero el bot puede entender mal una pregunta y elegir el que no era. La IA más capaz entiende mejor, aunque a veces puede decir algo incorrecto. Por eso le ponemos límites, la probamos antes de publicarla y la revisamos en el mantenimiento.'],
     ['¿Qué pasa si no sabe?', 'Lo dice, muestra en qué sí puede ayudar y ofrece hablar con una persona. No inventa un precio para salir del paso.'],
     ['¿Tengo que pagar IA cada mes?', 'No en las dos primeras opciones. La de respuestas preparadas no usa IA, y la básica funciona dentro de la capa gratuita de Cloudflare. La IA más capaz sí tiene un consumo mensual, que depende de cuántas personas te escriban.'],
-    ['¿Qué pasa si se acaba la IA gratuita del día?', 'El chat sigue respondiendo con sus textos preparados hasta las 7 de la noche, cuando se renueva. Mientras tanto entiende menos las preguntas indirectas. No te llega ningún cobro.'],
+    ['¿Qué pasa si se acaba la IA gratuita del día?', 'El chat sigue respondiendo con sus textos preparados hasta que se renueva, cada día. Mientras tanto entiende menos las preguntas indirectas. No te llega ningún cobro.'],
     ['¿Qué incluye el mantenimiento?', 'Actualizar precios, horarios y políticas, revisar las preguntas que no entendió, sumar respuestas y comprobar que todo siga funcionando.'],
     ['¿Qué pasa si no tomo el mantenimiento?', 'En las dos primeras opciones el bot sigue funcionando con la última información que le dimos, y los textos son tuyos. Si cambias un precio, puedes pedirnos solo ese cambio. En la IA más capaz el mantenimiento es necesario, porque redacta sus respuestas y hay que revisarlas.'],
     ['¿Sirve en WhatsApp, Instagram y mi página?', 'En tu página y en WhatsApp, sí. En Instagram y Messenger depende de tu cuenta y de lo que Meta permita, así que lo revisamos antes de cotizar.'],
     ['¿Conservo mi número de WhatsApp?', 'En la mayoría de los casos sí: Meta permite conectar el número que ya usas en WhatsApp Business y seguir escribiendo desde el celular. Antes de empezar revisamos si tu número cumple los requisitos.'],
     ['¿Quién ve las conversaciones?', 'Tú y las personas que autorices. Si el bot usa IA o WhatsApp, el proveedor también procesa los mensajes. Te lo explicamos antes, para que lo incluyas en tu política de datos.'],
-    ['¿Los ejemplos de esta página usan IA?', 'Sí, la básica. Lo que escribes se envía a un servicio nuestro en Cloudflare para interpretarlo, y no lo guardamos. El asistente de SD Tech Systems, el del botón de la esquina, usa una IA que redacta sus respuestas.'],
+    ['¿Los ejemplos de esta página usan IA?', 'Sí, la básica. Lo que escribes se envía a un servicio nuestro en Cloudflare para interpretarlo, y no lo guardamos.' + (assistantAi ? ' El asistente de SD Tech Systems, el del botón de la esquina, usa una IA que redacta sus respuestas.' : ' El asistente de SD Tech Systems, el del botón de la esquina, responde por ahora con textos preparados.')],
   ],
   endH: '¿Qué te preguntan todos los días?', endP: 'Cuéntanos y te decimos cuál de las tres opciones te conviene, aunque sea la más sencilla.',
 };
@@ -147,7 +148,7 @@ const en: Copy = {
   limitRange: 'People who write each day', people: n => `${n} people`,
   limitIn: 'The AI interprets everybody’s messages. There is no AI cost.', limitOver: (a, b) => `The AI interprets the messages of around ${a} people. The other ${b} get the prepared texts, without AI and without a charge.`,
   limitKey: ['With AI', 'With prepared answers'],
-  limitFacts: [['How much there is', `10,000 processing units a day, which Cloudflare calls Neurons. In our tests each question used about 6, so that covers around ${rates.freeAi.toLocaleString('en-US')}.`], ['When it renews', 'Every day at 7 p.m., Colombian time.'], ['If it runs out', 'The chat keeps working. It understands indirect questions less well until it renews, and nothing is charged.'], ['If your business grows', 'You can move to a paid Cloudflare plan or to the more capable AI. You decide; it never happens on its own.']],
+  limitFacts: [['How much there is', `10,000 processing units a day, which Cloudflare calls Neurons. In our tests each question used about 6, so that covers around ${rates.freeAi.toLocaleString('en-US')}.`], ['When it renews', 'Every day. Cloudflare sets the time.'], ['If it runs out', 'The chat keeps working. It understands indirect questions less well until it renews, and nothing is charged.'], ['If your business grows', 'You can move to a paid Cloudflare plan or to the more capable AI. You decide; it never happens on its own.']],
   limitNote: 'We count 8 messages per person and an account used only for the chatbot. Cloudflare sets these limits and can change them.',
   howH: 'What happens when someone writes',
   steps: [
@@ -180,13 +181,13 @@ const en: Copy = {
     ['Can it make mistakes?', 'Yes. In the first two options the texts are the ones you approved, but the bot can misread a question and pick the wrong one. The more capable AI understands better, although it can sometimes say something incorrect. That is why we set limits, test it before publishing and review it during maintenance.'],
     ['What if it doesn’t know?', 'It says so, shows what it can help with and offers a person. It doesn’t make up a price to get by.'],
     ['Do I have to pay for AI every month?', 'Not with the first two options. Prepared answers use no AI, and the basic AI runs within Cloudflare’s free tier. The more capable AI does have a monthly usage charge, which depends on how many people write to you.'],
-    ['What if the free AI of the day runs out?', 'The chat keeps answering with its prepared texts until 7 p.m. Colombian time, when it renews. Until then it understands indirect questions less well. You are not charged.'],
+    ['What if the free AI of the day runs out?', 'The chat keeps answering with its prepared texts until it renews, once a day. Until then it understands indirect questions less well. You are not charged.'],
     ['What does maintenance include?', 'Updating prices, hours and policies, reviewing the questions it didn’t understand, adding answers and checking that everything keeps working.'],
     ['What if I don’t take the maintenance?', 'In the first two options the bot keeps working with the last information we gave it, and the texts are yours. If a price changes, you can ask us for just that change. The more capable AI needs maintenance, because it writes its own answers and they have to be reviewed.'],
     ['Does it work on WhatsApp, Instagram and my website?', 'On your website and WhatsApp, yes. On Instagram and Messenger it depends on your account and on what Meta allows, so we check before quoting.'],
     ['Do I keep my WhatsApp number?', 'In most cases, yes: Meta lets you connect the number you already use in WhatsApp Business and keep writing from your phone. Before starting we check that your number meets the requirements.'],
     ['Who sees the conversations?', 'You and the people you authorise. If the bot uses AI or WhatsApp, the provider also processes the messages. We explain it beforehand so you can add it to your privacy policy.'],
-    ['Do the examples on this page use AI?', 'Yes, the basic one. What you write is sent to a service of ours on Cloudflare to interpret it, and we don’t keep it. The SD Tech Systems assistant, the button in the corner, uses an AI that writes its own answers.'],
+    ['Do the examples on this page use AI?', 'Yes, the basic one. What you write is sent to a service of ours on Cloudflare to interpret it, and we don’t keep it.' + (assistantAi ? ' The SD Tech Systems assistant, the button in the corner, uses an AI that writes its own answers.' : ' The SD Tech Systems assistant, the button in the corner, answers with prepared texts for now.')],
   ],
   endH: 'What do people ask you every day?', endP: 'Tell us and we’ll say which of the three options suits you, even if it’s the simplest one.',
 };

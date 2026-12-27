@@ -18,7 +18,7 @@ export const places: Record<string, { href: string; label: Record<Locale, string
 };
 
 const es = {
-  name: 'Asistente de SD Tech', status: 'Usa IA y puede equivocarse', open: 'Pregúntame', openLong: 'Abrir el asistente de SD Tech Systems', close: 'Cerrar el asistente', restart: 'Empezar de nuevo',
+  name: 'Asistente de SD Tech', status: 'Usa IA y puede equivocarse', automatic: 'Respuestas automáticas', open: 'Pregúntame', openLong: 'Abrir el asistente de SD Tech Systems', close: 'Cerrar el asistente', restart: 'Empezar de nuevo',
   log: 'Conversación', input: 'Cuéntame qué necesitas', send: 'Enviar', you: 'Tú: ', me: 'Asistente: ', writing: 'El asistente está escribiendo',
   hello: 'Hola, soy el asistente de SD Tech Systems. Cuéntame de tu negocio o qué problema quieres resolver, y te digo qué te sirve y qué no.',
   start: ['Quiero vender por internet', 'Llevo todo en un cuaderno', '¿Cuánto cuesta un chatbot?'],
@@ -31,7 +31,7 @@ const es = {
 };
 type Copy = typeof es;
 const en: Copy = {
-  name: 'SD Tech assistant', status: 'Uses AI and can be wrong', open: 'Ask me', openLong: 'Open the SD Tech Systems assistant', close: 'Close the assistant', restart: 'Start over',
+  name: 'SD Tech assistant', status: 'Uses AI and can be wrong', automatic: 'Automated answers', open: 'Ask me', openLong: 'Open the SD Tech Systems assistant', close: 'Close the assistant', restart: 'Start over',
   log: 'Conversation', input: 'Tell me what you need', send: 'Send', you: 'You: ', me: 'Assistant: ', writing: 'The assistant is writing',
   hello: 'Hi, I’m the SD Tech Systems assistant. Tell me about your business or the problem you want to solve, and I’ll tell you what would help and what wouldn’t.',
   start: ['I want to sell online', 'I run everything on paper', 'How much is a chatbot?'],

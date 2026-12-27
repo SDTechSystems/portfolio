@@ -40,6 +40,8 @@ Es un Worker de Cloudflare, `sdtech-chatbots`, con dos usos. Solo responde a `sd
 - `/interpretar`: los bots de muestra le preguntan de qué tema habla un mensaje. El modelo elige un tema de la lista; no escribe textos. La lista se genera en `worker/src/temas.json`.
 - `/asistente`: el asistente de SD Tech Systems. Busca en `worker/src/biblioteca.ts` las fichas que sirven para la pregunta y redacta con ellas. Si escribe un precio, un plazo o una dirección que no está en esas fichas, se le pide otra respuesta y, si insiste, se quita la frase.
 
+Mientras `assistantAi` (`src/data/chatbots/service.ts`) sea `false`, el asistente no consulta el servicio y contesta solo con sus respuestas preparadas. Actívalo después de medirlo con `tests/chatbots/asistente.cjs` y de instalar la última versión del servicio.
+
 Las respuestas preparadas del asistente y los textos de su ventana están en `src/data/chatbots/sdtech.ts`. Lo que solo decide el propietario va en la ficha `lo-confirma-juan`. La biblioteca es pública: no pongas datos de clientes, estrategia de precios ni información interna.
 
 Después de cambiar temas, significados o fichas:
@@ -48,7 +50,7 @@ Después de cambiar temas, significados o fichas:
 2. `npm run test:chatbots`.
 3. `npm run deploy:chatbots`. Publicar la página no publica el servicio.
 
-La cuenta tiene 10.000 Neurons gratuitos al día, compartidos con sus otros proyectos, y se renuevan a las 7 de la noche de Colombia. `worker/src/quota.ts` limita cuánto gasta cada uso y cada visitante. En el plan gratuito no se cobra al llegar al tope: los chats siguen con respuestas preparadas. Si la cuenta pasa a un plan pago, revisa esos límites antes.
+La cuenta tiene 10.000 Neurons gratuitos al día, compartidos con sus otros proyectos, y se renuevan cada día (Cloudflare anuncia las 7 de la noche de Colombia, pero el 26 de diciembre de 2026 tardó más). `worker/src/quota.ts` limita cuánto gasta cada uso y cada visitante. En el plan gratuito no se cobra al llegar al tope: los chats siguen con respuestas preparadas. Si la cuenta pasa a un plan pago, revisa esos límites antes.
 
 El servicio no guarda ni registra mensajes. La política de privacidad lo describe; actualízala si eso cambia.
 

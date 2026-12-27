@@ -44,7 +44,7 @@ export const misuses = [
 export const packageItems: Record<Locale, string[]> = {
   es: [
     '2 propuestas de logo y desarrollo de la elegida',
-    'Rondas de ajustes ilimitadas',
+    'Rondas de ajustes ilimitadas hasta que apruebes el diseño final',
     'Logo principal, vertical, símbolo, versión inversa y a una tinta',
     'Paleta de color con HEX, RGB y CMYK',
     'Tipografías con licencia libre para uso comercial',
@@ -54,7 +54,7 @@ export const packageItems: Record<Locale, string[]> = {
   ],
   en: [
     '2 logo proposals and development of the chosen one',
-    'Unlimited revision rounds',
+    'Unlimited revision rounds until you approve the final design',
     'Primary, stacked, symbol, reversed and one-color logos',
     'Color palette with HEX, RGB and CMYK',
     'Typefaces licensed for free commercial use',

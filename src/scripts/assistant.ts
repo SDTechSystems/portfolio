@@ -30,7 +30,7 @@ const el = <K extends keyof HTMLElementTagNameMap>(tag: K, cls = '', text = '') 
 
 export function startAssistant(box: HTMLElement) {
   const $ = <T extends HTMLElement>(s: string) => box.querySelector<T>(s)!;
-  const { lang, base, phone } = box.dataset as { lang: Lang; base: string; phone: string }, c = assistantCopy[lang];
+  const { lang, base, phone } = box.dataset as { lang: Lang; base: string; phone: string }, c = assistantCopy[lang], withAi = box.dataset.writer === 'on';
   const log = $('[data-sa-log]'), form = $<HTMLFormElement>('form'), input = $<HTMLInputElement>('input');
   let turns: Turn[] = [], round = 0, queue = Promise.resolve(), told = false;
   const down = () => { log.scrollTop = log.scrollHeight; };
@@ -62,7 +62,7 @@ export function startAssistant(box: HTMLElement) {
     go.append($<HTMLTemplateElement & HTMLElement>('template').content.cloneNode(true), c.whatsapp); card.append(label, el('p', '', c.edit), text, go); log.append(card); down();
     const paint = () => { go.href = `https://wa.me/${phone}?text=${encodeURIComponent(text.value)}`; };
     text.addEventListener('input', paint);
-    const summary = await summarize(lang, turns.map(({ role, text }) => ({ role, text })));
+    const summary = withAi ? await summarize(lang, turns.map(({ role, text }) => ({ role, text }))) : undefined;
     if (now !== round || !card.isConnected) return;
     text.value = handover(turns.slice(0, seen), lang, summary); text.readOnly = false; paint();
     card.removeAttribute('aria-busy'); go.removeAttribute('aria-disabled'); down();
@@ -77,10 +77,10 @@ export function startAssistant(box: HTMLElement) {
       if (now !== round) return;
       turns.push({ role: 'user', text }); save();
       const dots = el('div', 'cb-msg cb-bot cb-dots'), start = Date.now(); dots.append(el('span', 'cb-sr', c.writing), ...[0, 0, 0].map(() => el('i'))); log.append(dots); down();
-      const ai = await answer(lang, turns.map(({ role, text }) => ({ role, text }))); if (now !== round) return;
+      const ai = withAi ? await answer(lang, turns.map(({ role, text }) => ({ role, text }))) : undefined; if (now !== round) return;
       const reply = ai ?? prepared(text, lang);
       await wait(600 - (Date.now() - start)); dots.remove(); if (now !== round) return;
-      if (!ai && !told) { told = true; log.append(el('p', 'sa-off', c.offline)); }
+      if (withAi && !ai && !told) { told = true; log.append(el('p', 'sa-off', c.offline)); }
       const turn: Turn = { role: 'assistant', text: reply.text, options: reply.options, link: reply.link }; turns.push(turn); save();
       clean(); bubble(turn);
       if (reply.close !== 'no') void hand(); else options(reply.options);
