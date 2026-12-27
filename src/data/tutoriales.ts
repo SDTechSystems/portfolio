@@ -7,7 +7,7 @@ type Text = Record<Locale, string>;
 export type TutorialGroup = 'inicio' | 'vender' | 'plata' | 'productos' | 'negocio';
 export interface Tutorial { id: string; group: TutorialGroup; youtube: string; seconds: number; title: Text; text: Text; words: Text; steps: Record<Locale, string[]> }
 
-export const playlistUrl = '';
+export const playlistUrl = 'https://www.youtube.com/playlist?list=PLBkJN7wESSqE';
 export const clock = (seconds: number) => `${Math.floor(seconds / 60)}:${String(Math.round(seconds % 60)).padStart(2, '0')}`;
 
 export const groups: { id: TutorialGroup; name: Text }[] = [
@@ -20,7 +20,7 @@ export const groups: { id: TutorialGroup; name: Text }[] = [
 
 export const tutorials: Tutorial[] = [
   {
-    id: 'que-es-auditortech', group: 'inicio', youtube: '', seconds: 94,
+    id: 'que-es-auditortech', group: 'inicio', youtube: 'w5RFRVY501Q', seconds: 94,
     title: { es: 'Conoce AuditorTech', en: 'Get to know AuditorTech' },
     text: { es: 'Un recorrido por la app: qué hace cada parte y dónde encontrarla.', en: 'A tour of the app: what each part does and where to find it.' },
     words: { es: 'recorrido resumen qué es para qué sirve menú inicio', en: 'tour overview what is it menu home' },
@@ -30,7 +30,7 @@ export const tutorials: Tutorial[] = [
     },
   },
   {
-    id: 'como-empezar', group: 'inicio', youtube: '', seconds: 244,
+    id: 'como-empezar', group: 'inicio', youtube: '22MVQM-KlQo', seconds: 244,
     title: { es: 'Cómo empezar', en: 'Getting started' },
     text: { es: 'De la app vacía a tu primera venta: tu tienda, tu primer producto, una venta y un gasto.', en: 'From an empty app to your first sale: your store, your first product, a sale and an expense.' },
     words: { es: 'primeros pasos configurar tienda logo primer producto primera venta', en: 'first steps set up store logo first product first sale' },
@@ -70,7 +70,7 @@ export const tutorials: Tutorial[] = [
     },
   },
   {
-    id: 'apartar', group: 'vender', youtube: '', seconds: 50,
+    id: 'apartar', group: 'vender', youtube: 'HnPWLclFAAc', seconds: 50,
     title: { es: 'Aparta una venta y cóbrala después', en: 'Put a sale on hold and charge it later' },
     text: { es: 'Guarda la mercancía para un cliente sin que se la vendas a otro.', en: 'Keep the goods for a customer without selling them to someone else.' },
     words: { es: 'apartado separar reservar orden cuenta abierta mesa', en: 'hold reserve order open tab table' },
@@ -80,7 +80,7 @@ export const tutorials: Tutorial[] = [
     },
   },
   {
-    id: 'ofertas', group: 'vender', youtube: '', seconds: 58,
+    id: 'ofertas', group: 'vender', youtube: 'Xh04PTLF3Eg', seconds: 58,
     title: { es: 'Ofertas y descuentos', en: 'Offers and discounts' },
     text: { es: 'Haz un descuento rápido o deja una oferta que la Caja aplica sola.', en: 'Give a quick discount or set an offer that Cashier applies by itself.' },
     words: { es: 'promoción rebaja combo 2x1 porcentaje precio especial', en: 'promotion sale bundle 2 for 1 percent special price' },
@@ -90,7 +90,7 @@ export const tutorials: Tutorial[] = [
     },
   },
   {
-    id: 'devoluciones', group: 'vender', youtube: '', seconds: 63,
+    id: 'devoluciones', group: 'vender', youtube: 'CJi2lPibcLs', seconds: 63,
     title: { es: 'Devoluciones y ventas olvidadas', en: 'Returns and forgotten sales' },
     text: { es: 'Registra lo que te devuelven y anota una venta de otro día.', en: 'Record what customers return and add a sale from another day.' },
     words: { es: 'devolver reembolso cambio dañado venta pasada fecha anterior', en: 'refund return damaged past sale earlier date' },
@@ -100,7 +100,7 @@ export const tutorials: Tutorial[] = [
     },
   },
   {
-    id: 'citas', group: 'vender', youtube: '', seconds: 48,
+    id: 'citas', group: 'vender', youtube: '5sNzqxbQZhM', seconds: 48,
     title: { es: 'Agenda de citas', en: 'Appointments' },
     text: { es: 'Agenda a tus clientes, evita cruces y cobra la cita en la Caja.', en: 'Book your customers, avoid clashes and charge the appointment in Cashier.' },
     words: { es: 'agenda servicio turno hora recordatorio peluquería', en: 'booking service slot time reminder salon' },
@@ -110,7 +110,7 @@ export const tutorials: Tutorial[] = [
     },
   },
   {
-    id: 'cierre-de-caja', group: 'plata', youtube: '', seconds: 64,
+    id: 'cierre-de-caja', group: 'plata', youtube: 'NnWLPKsn_9w', seconds: 64,
     title: { es: 'Cierra la caja y mira si cuadra', en: 'Close the register and see if it matches' },
     text: { es: 'Cuenta el efectivo y compáralo con lo que vendiste.', en: 'Count the cash and compare it with what you sold.' },
     words: { es: 'arqueo cuadre cuadrar efectivo billetes base sobra falta', en: 'cash count balance bills float over short' },
@@ -120,7 +120,7 @@ export const tutorials: Tutorial[] = [
     },
   },
   {
-    id: 'gastos', group: 'plata', youtube: '', seconds: 58,
+    id: 'gastos', group: 'plata', youtube: 'KbbFZGXVcEY', seconds: 58,
     title: { es: 'Gastos y ganancia real', en: 'Expenses and real profit' },
     text: { es: 'Anota lo que pagas y mira cuánto ganaste de verdad.', en: 'Write down what you pay and see what you really earned.' },
     words: { es: 'utilidad neta reportes luz agua internet arriendo contador excel', en: 'net profit reports power water internet rent accountant excel' },
@@ -130,7 +130,7 @@ export const tutorials: Tutorial[] = [
     },
   },
   {
-    id: 'calculadora-y-kits', group: 'plata', youtube: '', seconds: 59,
+    id: 'calculadora-y-kits', group: 'plata', youtube: 'GRUE_EIB2oU', seconds: 59,
     title: { es: 'Calculadora de costos y kits', en: 'Cost calculator and kits' },
     text: { es: 'Averigua en cuánto vender lo que tú armas y véndelo como un solo producto.', en: 'Find out what to charge for what you put together and sell it as one product.' },
     words: { es: 'precio recomendado costo margen ancheta regalo combo armar', en: 'suggested price cost margin gift basket bundle build' },
@@ -140,7 +140,7 @@ export const tutorials: Tutorial[] = [
     },
   },
   {
-    id: 'inventario', group: 'productos', youtube: '', seconds: 62,
+    id: 'inventario', group: 'productos', youtube: 'Gjob5IP6d_g', seconds: 62,
     title: { es: 'Inventario, proveedores y vencimientos', en: 'Stock, suppliers and expiry dates' },
     text: { es: 'Registra lo que llega y lo que se daña, y cuenta lo que tienes de verdad.', en: 'Record what arrives and what gets damaged, and count what you really have.' },
     words: { es: 'mercancía entrada salida conteo existencias stock vence fecha dañado', en: 'goods stock in out count expires date damaged' },
@@ -150,7 +150,7 @@ export const tutorials: Tutorial[] = [
     },
   },
   {
-    id: 'lista-de-compras', group: 'productos', youtube: '', seconds: 50,
+    id: 'lista-de-compras', group: 'productos', youtube: 'zpRm46pn_i8', seconds: 50,
     title: { es: 'Haz tu lista de compras', en: 'Make your shopping list' },
     text: { es: 'La app te dice qué se está acabando y cuánta plata necesitas.', en: 'The app tells you what is running low and how much money you need.' },
     words: { es: 'pedido surtir comprar proveedor agotado', en: 'order restock buy supplier out of stock' },
@@ -160,7 +160,7 @@ export const tutorials: Tutorial[] = [
     },
   },
   {
-    id: 'colecciones-y-notas', group: 'productos', youtube: '', seconds: 56,
+    id: 'colecciones-y-notas', group: 'productos', youtube: 'eOmmf11Rixs', seconds: 56,
     title: { es: 'Colecciones, etiquetas y notas', en: 'Collections, tags and notes' },
     text: { es: 'Agrupa tus productos para encontrarlos rápido y guarda lo que no quieres olvidar.', en: 'Group your products to find them fast and keep what you do not want to forget.' },
     words: { es: 'organizar filtro grupo regalos navidad apuntes foto', en: 'organize filter group gifts christmas memo photo' },
@@ -170,7 +170,7 @@ export const tutorials: Tutorial[] = [
     },
   },
   {
-    id: 'excel', group: 'productos', youtube: '', seconds: 46,
+    id: 'excel', group: 'productos', youtube: 'HtKLxkzGrc4', seconds: 46,
     title: { es: 'Sube productos y ventas desde Excel', en: 'Import products and sales from Excel' },
     text: { es: 'Pasa tu lista a la app sin copiarla a mano.', en: 'Move your list into the app without copying it by hand.' },
     words: { es: 'importar plantilla archivo csv cargar lista masivo', en: 'import template file csv upload list bulk' },
@@ -180,7 +180,7 @@ export const tutorials: Tutorial[] = [
     },
   },
   {
-    id: 'puntos-de-venta', group: 'productos', youtube: '', seconds: 65,
+    id: 'puntos-de-venta', group: 'productos', youtube: '2K8ZUOBblM4', seconds: 65,
     title: { es: 'Varios puntos de venta', en: 'Several points of sale' },
     text: { es: 'Lleva mercancía a una feria o a otro local y mira cuánto vendió cada uno.', en: 'Take goods to a fair or another shop and see what each one sold.' },
     words: { es: 'feria bodega sucursal local traslado mover', en: 'fair warehouse branch shop transfer move' },
@@ -190,7 +190,7 @@ export const tutorials: Tutorial[] = [
     },
   },
   {
-    id: 'empleados', group: 'negocio', youtube: '', seconds: 56,
+    id: 'empleados', group: 'negocio', youtube: 'exNf-YWEUbA', seconds: 56,
     title: { es: 'Empleados, PIN y permisos', en: 'Employees, PINs and permissions' },
     text: { es: 'Cada persona entra con su PIN y hace solo lo que tú permites.', en: 'Each person signs in with a PIN and does only what you allow.' },
     words: { es: 'usuario vendedor cajero multiusuario código de recuperación acceso', en: 'user seller cashier multi-user recovery code access' },
@@ -200,7 +200,7 @@ export const tutorials: Tutorial[] = [
     },
   },
   {
-    id: 'copias-y-papelera', group: 'negocio', youtube: '', seconds: 56,
+    id: 'copias-y-papelera', group: 'negocio', youtube: 'qsP5dU4YamI', seconds: 56,
     title: { es: 'Copias de seguridad, Papelera y Logs', en: 'Backups, Trash and Logs' },
     text: { es: 'Guarda tus datos, pásalos a otro teléfono y recupera lo que borraste.', en: 'Save your data, move it to another phone and get back what you deleted.' },
     words: { es: 'respaldo backup restaurar cambiar teléfono borrar recuperar rebobinar', en: 'restore change phone delete recover rewind' },
@@ -210,7 +210,7 @@ export const tutorials: Tutorial[] = [
     },
   },
   {
-    id: 'asistente', group: 'negocio', youtube: '', seconds: 44,
+    id: 'asistente', group: 'negocio', youtube: 'c4_TSyZbP4w', seconds: 44,
     title: { es: 'Pregúntale al Asistente', en: 'Ask the Assistant' },
     text: { es: 'Pregunta por tus ventas o por cómo se hace algo, y te lleva a la pantalla.', en: 'Ask about your sales or how to do something, and it takes you to the screen.' },
     words: { es: 'ayuda pregunta cuánto vendí quién debe cómo hago', en: 'help question how much did I sell who owes how do I' },
