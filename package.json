@@ -7,6 +7,8 @@
     "dev": "astro dev --host 0.0.0.0",
     "build": "astro build",
     "preview": "astro preview --host 0.0.0.0",
+    "build:chatbots": "node tools/chatbots-temas.cjs && node tools/asistente-vectores.cjs",
+    "deploy:chatbots": "npx wrangler@4 deploy --config worker/wrangler.jsonc",
     "test:demos": "node tests/software-demos.cjs",
     "test:chatbots": "node --test tests/chatbots/*.test.cjs"
   },

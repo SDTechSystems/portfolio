@@ -116,6 +116,17 @@ const again = (el: HTMLElement, cls: string) => { el.classList.remove(cls); void
   }
 }
 
+// The free AI of a day: one mark for each person.
+{
+  const box = $('[data-limit]'), range = $<HTMLInputElement>('input', box), marks = [...$('[data-crowd]', box).children], reach = Number(box.dataset.reach), t = JSON.parse(box.dataset.text!);
+  const paint = () => {
+    const n = Number(range.value), said = t.people.replace('{n}', String(n)); marks.forEach((m, i) => m.classList.toggle('is-on', i < n));
+    $('[data-people]', box).textContent = said; range.setAttribute('aria-valuetext', said);
+    $('[data-limit-say]', box).textContent = n <= reach ? t.in : t.over.replace('{a}', String(reach)).replace('{b}', String(n - reach));
+  };
+  range.addEventListener('input', paint); paint();
+}
+
 // Calculator.
 {
   const box = $('[data-cost]'), form = $<HTMLFormElement>('[data-controls]', box), r = JSON.parse(box.dataset.rates!), t = JSON.parse(box.dataset.text!);
@@ -127,8 +138,9 @@ const again = (el: HTMLElement, cls: string) => { el.classList.remove(cls); void
     // Meta's assistant only answers in WhatsApp.
     site.disabled = way === 'meta'; if (way === 'meta') app.checked = true; $('[data-meta-only]', box).hidden = way !== 'meta';
     $('[data-chats]', box).textContent = t.chats.replace('{n}', whole(chats)); range.setAttribute('aria-valuetext', t.chats.replace('{n}', whole(chats)));
+    $('[data-setup]', box).textContent = t.setup[way] + (app.checked && (way === 'prepared' || way === 'basic') ? `, ${t.plusWa}` : ''); $('[data-care]', box).textContent = t.care[way];
     $('[data-ai-to]', box).textContent = t.aiTo[way];
-    $('[data-ai]', box).textContent = way === 'prepared' ? t.none : between(way === 'meta' ? r.metaMessage.map((m: number) => m * messages) : r.models.map(([i, o]: number[]) => messages * (r.read * i + r.written * o) / 1e6));
+    $('[data-ai]', box).textContent = way === 'prepared' ? t.none : way === 'basic' ? t.quota.replace('{n}', whole(Math.ceil(messages / 30))) : between(way === 'meta' ? r.metaMessage.map((m: number) => m * messages) : r.models.map(([i, o]: number[]) => messages * (r.read * i + r.written * o) / 1e6));
     $('[data-wa]', box).textContent = way === 'meta' ? t.included : site.checked ? t.notUsed : messages <= r.freeMessages ? t.free.replace('{n}', whole(messages)) : t.over.replace('{n}', whole(messages - r.freeMessages));
   };
   form.addEventListener('input', paint); form.addEventListener('submit', e => e.preventDefault()); paint();

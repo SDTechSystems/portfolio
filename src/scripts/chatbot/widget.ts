@@ -1,6 +1,8 @@
-// The chat window. Everything the visitor writes stays in this page: nothing is stored or sent.
+// The chat window. When the words of a message are not enough to know what it is about, an AI service tells the topic
+// (service.ts); the answers are always the prepared ones. Nothing is stored.
 import { createBot, type Answer, type Bot } from './engine';
 import { businesses } from './businesses';
+import { interpret } from './service';
 
 const calm = matchMedia('(prefers-reduced-motion: reduce)');
 const wait = (ms: number) => new Promise(done => setTimeout(done, calm.matches ? 0 : ms));
@@ -19,7 +21,7 @@ export async function startChat(dialog: HTMLElement, hooks: Hooks = {}) {
   const $ = <T extends HTMLElement>(s: string) => dialog.querySelector<T>(s)!;
   const log = $('[data-cb-log]'), form = $<HTMLFormElement>('form'), input = $<HTMLInputElement>('input'), { slug, base } = dialog.dataset as { slug: string; base: string };
   const bot: Bot = createBot(await businesses[slug]());
-  let turn = Promise.resolve(), round = 0;
+  let turn = Promise.resolve(), round = 0, before = '';
   const down = () => { log.scrollTop = log.scrollHeight; };
 
   function follow(link: NonNullable<Answer['link']>) {
@@ -45,7 +47,7 @@ export async function startChat(dialog: HTMLElement, hooks: Hooks = {}) {
   function options(list: string[] = []) {
     if (!list.length) return;
     const row = el('div', 'cb-options');
-    list.forEach((o, i) => { const b = el('button', '', o); b.type = 'button'; b.style.setProperty('--i', String(i)); b.addEventListener('click', () => { input.focus({ preventScroll: true }); send(o); }); row.append(b); });
+    list.forEach((o, i) => { const b = el('button', '', o); b.type = 'button'; b.style.setProperty('--i', String(i)); b.addEventListener('click', () => { input.focus({ preventScroll: true }); send(o, true); }); row.append(b); });
     log.append(row);
   }
   function show(answer: Answer) {
@@ -64,7 +66,8 @@ export async function startChat(dialog: HTMLElement, hooks: Hooks = {}) {
     }
     log.append(bubble); options(answer.options); down();
   }
-  function send(text: string) {
+  /** `offered`: it is one of the buttons, so there is nothing to interpret. */
+  function send(text: string, offered = false) {
     const said = text.trim().slice(0, 300); if (!said) return;
     log.querySelectorAll('.cb-options').forEach(o => o.remove());
     const mine = el('div', 'cb-msg cb-me'); mine.append(el('span', 'cb-sr', 'Tú: '), el('p', '', said)); log.append(mine); down();
@@ -72,15 +75,18 @@ export async function startChat(dialog: HTMLElement, hooks: Hooks = {}) {
     const now = round;
     turn = turn.then(async () => {
       if (now !== round) return;
-      const answer = bot.reply(said), dots = el('div', 'cb-msg cb-bot cb-dots'); dots.setAttribute('aria-hidden', 'true'); dots.append(el('i'), el('i'), el('i'));
+      const dots = el('div', 'cb-msg cb-bot cb-dots'), start = Date.now(); dots.setAttribute('aria-hidden', 'true'); dots.append(el('i'), el('i'), el('i'));
       log.append(dots); down();
-      await wait(420 + Math.min(answer.text.length * 3, 620));
+      const hint = offered || bot.plain(said) ? undefined : await interpret(slug, said, before);
+      if (now !== round) return;
+      const answer = bot.reply(said, hint); before = said;
+      await wait(420 + Math.min(answer.text.length * 3, 620) - (Date.now() - start));
       dots.remove(); if (now !== round) return;
       log.querySelectorAll('.cb-options').forEach(o => o.remove());
       show(answer);
     });
   }
-  function restart() { round++; bot.restart(); log.replaceChildren(); show(bot.hello()); input.value = ''; }
+  function restart() { round++; before = ''; bot.restart(); log.replaceChildren(); show(bot.hello()); input.value = ''; }
 
   form.addEventListener('submit', e => { e.preventDefault(); send(input.value); input.value = ''; });
   $('[data-cb-restart]').addEventListener('click', () => { restart(); input.focus(); });

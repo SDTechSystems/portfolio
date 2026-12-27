@@ -5,6 +5,7 @@ const assert = require("node:assert/strict");
 const { spawn } = require("node:child_process");
 const { chromium } = require("playwright");
 const { default: AxeBuilder } = require("@axe-core/playwright");
+const { service, ours } = require("./servicio.cjs");
 
 const base = process.env.CHAT_TEST_BASE || "http://127.0.0.1:4459/";
 // CHAT_TEST_SITES limits the sample sites, to run them in parallel; "none" runs only the shared tests.
@@ -26,16 +27,17 @@ before(async () => {
 });
 after(async () => { await browser?.close(); server?.kill(); });
 
-/** Runs `use` in a page of its own and fails on page errors or requests to other sites. */
-async function visit(path, options, use) {
+/** Runs `use` in a page of its own and fails on page errors or requests to other sites. `ai` answers for the service;
+    without it, the service is down and the bots use only their prepared answers. */
+async function visit(path, { ai, ...options }, use) {
   const context = await browser.newContext({ viewport: { width: 1280, height: 800 }, reducedMotion: "reduce", ...options });
-  const page = await context.newPage(), wrong = [];
+  const page = await context.newPage(), wrong = [], asked = await service(page, ai);
   page.on("pageerror", (e) => wrong.push(e.message));
-  page.on("console", (m) => { if (m.type() === "error") wrong.push(m.text()); });
-  page.on("request", (r) => { if (!/^(data|blob):/.test(r.url()) && new URL(r.url()).origin !== new URL(base).origin) wrong.push(`external request ${r.url()}`); });
+  page.on("console", (m) => { if (m.type() === "error" && !ours(m.location().url)) wrong.push(m.text()); });
+  page.on("request", (r) => { if (!/^(data|blob):/.test(r.url()) && !ours(r.url()) && new URL(r.url()).origin !== new URL(base).origin) wrong.push(`external request ${r.url()}`); });
   try {
     await page.goto(base + path, { waitUntil: "load" });
-    await use(page, context);
+    await use(page, context, asked);
     assert.deepEqual(wrong, []);
   } finally { await context.close(); }
 }
@@ -60,7 +62,7 @@ for (const site of SITES.filter((x) => x !== "none")) {
     await page.locator(".cb-fab").focus(); await page.keyboard.press("Enter");
     await page.waitForFunction(() => document.activeElement?.id === "cb-input");
     assert.ok((await scripts()) > before, "the chat should be downloaded on opening");
-    assert.match(await page.locator(".cb-chat").innerText(), /Asistente automático[\s\S]*Muestra con respuestas preparadas\. Nada de lo que escribes se envía/i);
+    assert.match(await page.locator(".cb-chat").innerText(), /Asistente automático[\s\S]*Una IA interpreta lo que escribes y no guardamos la conversación/i);
     await axe(page, `${site} just opened`);
     await ask(page, "¿hacen envíos o domicilios?");
     assert.equal(await page.evaluate(() => document.activeElement.id), "cb-input");
@@ -156,3 +158,18 @@ test("no chat in the panel, in the draft preview, in the portfolio, or without J
   });
   await visit("muestras/arco/", { javaScriptEnabled: false }, async (page) => assert.equal(await page.locator(".cb-fab:visible").count(), 0));
 });
+
+if (!process.env.CHAT_TEST_SITES || SITES.includes("none")) {
+  test("the AI tells the topic of an indirect question, and only gets what it needs", async () => {
+    const said = "a mi hija todo se le quedó chiquito", talla = /talla/i;
+    await visit("muestras/pompon/", { ai: () => ({ top: [["guia:", 0.97], ["", 0.01]], other: 0.02 }) }, async (page, _, asked) => {
+      await open(page); await ask(page, "hola"); await ask(page, said);
+      const last = asked.at(-1); assert.equal(last.path, "/interpretar"); assert.deepEqual(Object.keys(last.body).sort(), ["before", "slug", "text"]);
+      assert.equal(last.body.text, said); assert.equal(last.body.before, "hola"); assert.equal(last.body.slug, "pompon");
+      const n = asked.length; await page.locator(".cb-options button").first().click(); await page.waitForTimeout(200); assert.equal(asked.length, n, "a button needs no interpretation");
+    });
+  });
+  test("without the service the chat answers by itself and stops asking for a while", () => visit("muestras/pompon/", {}, async (page, _, asked) => {
+    await open(page); assert.match(await ask(page, "¿cuánto cuesta el envío?"), /envío/i); await ask(page, "tienen algo de unicornios"); assert.equal(asked.length, 1);
+  }));
+}

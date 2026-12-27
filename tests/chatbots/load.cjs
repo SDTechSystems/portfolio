@@ -5,6 +5,7 @@ const root = path.join(__dirname, "../..");
 const entry = `
 export { createBot } from "./src/scripts/chatbot/engine";
 export { words } from "./src/scripts/chatbot/text";
+export { meaning, offers } from "./src/data/chatbots/significados";
 export { pompon } from "./src/data/chatbots/pompon";
 export { brasaBrava } from "./src/data/chatbots/brasa-brava";
 export { arco } from "./src/data/chatbots/arco";

@@ -7,6 +7,7 @@ const path = require("node:path");
 const { chromium } = require("playwright");
 const { AxeBuilder } = require("@axe-core/playwright");
 const chats = require("./load.cjs");
+const { service, ours } = require("./servicio.cjs");
 const root = path.join(__dirname, "../..");
 const base = process.env.CHAT_TEST_BASE || "http://127.0.0.1:4460/";
 const slugs = Object.keys(chats.businesses);
@@ -24,11 +25,12 @@ test.after(async () => { await browser?.close(); server?.kill(); });
 async function visit(lang, options, run) {
   const context = await browser.newContext({ viewport: { width: 1280, height: 900 }, reducedMotion: "reduce", ...options }), page = await context.newPage(), errors = [], outside = [];
   page.on("pageerror", (e) => errors.push(e.message));
-  page.on("console", (m) => { if (m.type() === "error") errors.push(m.text()); });
-  page.on("request", (r) => { if (!r.url().startsWith(base) && !r.url().startsWith("data:")) outside.push(r.url()); });
+  await service(page);
+  page.on("console", (m) => { if (m.type() === "error" && !ours(m.location().url)) errors.push(m.text()); });
+  page.on("request", (r) => { if (!r.url().startsWith(base) && !ours(r.url()) && !r.url().startsWith("data:")) outside.push(r.url()); });
   await page.goto(`${base}${lang}/chatbots/`);
   await run(page);
-  assert.deepEqual(errors, []); assert.deepEqual(outside, [], "nothing leaves the site");
+  assert.deepEqual(errors, []); assert.deepEqual(outside, [], "it only talks to its own service");
   await context.close();
 }
 const noOverflow = async (page, name) => assert.ok(!(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth)), `${name}: no horizontal scroll`);
@@ -108,12 +110,24 @@ test("comparison and calculator say who charges what", async () => {
     await page.locator("[data-ask-all]").nth(1).click();
     assert.match(await page.locator("[data-answers]").nth(2).innerText(), /1042/);
     const ai = page.locator("[data-ai]"), wa = page.locator("[data-wa]"), chats = page.locator("#cp-chats"), way = (v) => page.locator(`[name=way][value=${v}]`).check({ force: true });
-    assert.equal(await ai.innerText(), "US$0"); assert.match(await wa.innerText(), /^1\.400 mensajes con cobro/);
+    assert.equal(await ai.innerText(), "US$0"); assert.equal(await wa.innerText(), "No aplica en tu página"); assert.equal(await page.locator("[data-setup]").innerText(), "Desde $150.000");
+    await page.locator("[name=place][value=app]").check({ force: true }); assert.match(await page.locator("[data-setup]").innerText(), /^Desde \$150\.000, más la conexión/); assert.match(await wa.innerText(), /^1\.400 mensajes con cobro/);
     await chats.fill("100"); assert.match(await wa.innerText(), /^US\$0: son 800 mensajes/);
-    await chats.fill("1000"); await way("custom"); assert.equal(await ai.innerText(), "Entre US$2,6 y US$52 al mes");
+    await way("basic"); assert.match(await page.locator("[data-setup]").innerText(), /^\$250\.000/); assert.equal(await ai.innerText(), "US$0: unas 27 preguntas al día, dentro de lo gratuito");
+    await chats.fill("1000"); await way("custom"); assert.match(await page.locator("[data-care]").innerText(), /^Necesario/); assert.equal(await ai.innerText(), "Entre US$2,6 y US$52 al mes");
     await page.locator("[name=place][value=site]").check({ force: true }); assert.equal(await wa.innerText(), "No aplica en tu página");
     await way("meta"); assert.equal(await ai.innerText(), "Entre US$320 y US$400 al mes"); assert.equal(await wa.innerText(), "Incluido en el uso de la IA");
     assert.ok(await page.locator("[name=place][value=site]").isDisabled()); assert.ok(await page.locator("[name=place][value=app]").isChecked());
+  });
+});
+
+test("the limit of the free AI is shown with people", async () => {
+  await visit("es", {}, async (page) => {
+    const say = page.locator("[data-limit-say]"), on = () => page.locator("[data-crowd] .is-on").count();
+    assert.equal(await on(), 60); assert.match(await say.innerText(), /todas/);
+    await page.locator("#cp-people").fill("200"); assert.match(await say.innerText(), /todas/);
+    await page.locator("#cp-people").fill("260"); assert.equal(await on(), 260); assert.match(await say.innerText(), /unas 200 personas.*otras 60/);
+    assert.equal(await page.locator("[data-crowd] .is-on.is-over").count(), 60);
   });
 });
 

@@ -1,5 +1,6 @@
-// Chat engine without AI: finds which prepared topic a message is about and lets that topic answer
-// with the business data. It never guesses: with doubts it asks, and without a match it says so.
+// Finds which prepared topic a message is about and lets that topic answer with the business data. It never
+// guesses: with doubts it asks, and without a match it says so. It works alone; an AI may add its opinion of
+// what the message is about (`Hint`), but the answers are always the prepared ones.
 import { clauses, everyday, matches, nearly, words } from './text';
 
 export type Answer = { text: string; /** Questions offered as buttons. */ options?: string[]; /** `page` is a page of the sample that changes without reloading. */ link?: { label: string; href: string; page?: string }; /** Message ready for a person of the business. */ person?: string; /** Path inside the site, or a data: image. */ photo?: { src: string; alt: string } };
@@ -28,7 +29,10 @@ export type Topic = {
 };
 export type Business = { name: string; hello: Answer; topics: Topic[]; /** Shown when the bot does not understand. */ start: string[]; /** Message for a person of the business. */ person: string; /** Good question to ask when someone tells something the bot does not recognise. */ probe?: Answer };
 export type Reply = Answer & { /** Recognised topics; "no-se", "duda" and "preguntar" are not answers. */ topics: string[] };
-export type Bot = { hello: () => Answer; reply: (text: string) => Reply; restart: () => void };
+/** What the AI thinks the message is about. `top`: the likeliest topics ("id:key", or "" for none of them) with their
+ *  probability. `other`: how likely it is that they ask for something the business does not have. */
+export type Hint = { top: [id: string, p: number][]; other: number };
+export type Bot = { hello: () => Answer; reply: (text: string, hint?: Hint) => Reply; restart: () => void; /** The message needs no interpretation: it is a button or continues the topic. */ plain: (text: string) => boolean };
 
 const filler = new Set(('el la los las lo le les un una unos unas uno de del al a en con sin por para y o u e que se me te nos mi mis tu tus su sus es son esta estan este ese esa eso esto estos esas esos hay ser era si no ya muy mas menos algo algun alguna algunos algunas cosa cosas favor saber ver tener poder pues parce amigo amiga senor senora buenas bueno buena hoy ahi aqui aca alla otro otra tambien tipo clase oye oiga oigan mira mire usted ustedes yo ella ellos').split(' '));
 const request = ['vend*', 'tiene*', 'tienes', 'hay', 'manej*', 'busco', 'necesit*', 'arregl*', 'arriend*', 'hacen', 'hace', 'haces', 'ofrec*', 'quiero', 'atiend*', 'sab*', 'consig*', 'vale', 'valen', 'cuesta', 'cuestan', 'precio', 'valor', 'queda', 'quedan'];
@@ -45,6 +49,10 @@ const story = (list: string[], raw: string) => list.length > 3
 /** Written as a question, even without its marks. */
 const asks = (text: string) => /^(y )?(que|cual|cuales|cuando|donde|como|cuanto|quien|quienes)\b/.test(words(text).join(' ')) || /\?\s*$/.test(text);
 const uid = (t: Topic) => `${t.id}:${t.key ?? ''}`;
+/** Topics that list what there is, without saying anything of one thing. */
+/** Prepared answers to what the business does not do or have. */
+const declines = /^(no-hacemos|fuera|carta|fuera-de-talla)$/;
+const overview = /^(servicios|menu|catalogo|coleccion|temas|carta|ayuda|buscar|habitaciones)$/;
 /** Products and topics with words of their own; the rest need more than one loose word. */
 const sure = (t: Topic) => !!t.first || !!t.follow || (t.weight ?? 1) > 1 || !strong(t);
 const strong = (t: Topic) => (t.weight ?? 1) >= 1;
@@ -107,9 +115,13 @@ export function createBot(load: () => Business, now: () => Date = () => new Date
   return {
     hello: () => load().hello,
     restart: () => { last = ''; said = ''; misses = 0; deal = false; offered = []; heard = []; asked = ''; },
-    reply(text) {
+    plain(text) {
+      const business = load(), list = words(text);
+      return !list.length || !!button(business, list) || !!following(business, list);
+    },
+    reply(text, hint) {
       const before = { last, misses }, silent = (r: Reply) => ['no-se', 'duda', 'preguntar'].some(id => r.topics.includes(id));
-      let r = respond(text);
+      let r = respond(text, hint);
       // "8 meses", "para dos" or "en Medellín" answer the question the bot has just made: they are read together with what led to it.
       if (asked && silent(r) && short(text)) {
         const after = { last, misses }; ({ last, misses } = before);
@@ -138,7 +150,35 @@ export function createBot(load: () => Business, now: () => Date = () => new Date
     const list = words(text), { known } = look(load(), list);
     return list.length > 0 && list.length <= 5 && list.every(w => /^\d/.test(w) || everyday(w) || known(w));
   }
-  function respond(text: string): Reply {
+  function button(business: Business, list: string[]) { return list.length ? business.topics.find(t => words(t.ask).join(' ') === list.join(' ')) : undefined; }
+  function following(business: Business, list: string[]) {
+    const current = business.topics.find(t => t.follow && uid(t) === last), content = list.filter(w => !filler.has(w));
+    return current && content.length && content.every(w => /^\d/.test(w) || any(w, current.follow!)) ? current : undefined;
+  }
+  /** Weighs what the words say against what the AI understood. Undefined leaves the decision to the words. */
+  function agree(business: Business, whole: ReturnType<typeof decide>, hint: Hint, asking: boolean): { sure: Topic } | { maybe: Topic[] } | undefined {
+    const guess = hint.top.map(([id, p]) => ({ id, p, topic: business.topics.find(t => uid(t) === id) })), [best, second] = guess;
+    const own = whole.topics.length === 1 && !whole.loose ? whole.topics[0] : undefined;
+    if (!best || (best.id && !best.topic)) return;
+    // Safety topics win, unless the AI is quite sure it is something else and sees no danger at all.
+    if (own?.first && !(best.topic && best.p >= .85 && !guess.some(g => g.topic?.first && g.p >= .03))) return;
+    // "¿Hacen manicure?" has its own prepared answer, and "¿cuánto vale la luna?" names a piece of the shop.
+    if (own && (declines.test(own.id) && hint.other >= .5 || own.follow && own.key && asking && whole.read.words.every(w => filler.has(w) || any(w, request) || /^\d/.test(w) || everyday(w) || look(business, whole.read.words).known(w)) && whole.read.words.filter(w => !filler.has(w)).length <= 3)) return { sure: own };
+    // "¿Venden relojes?" is not a request for the list of what they do have.
+    if (hint.other >= (overview.test(best.topic?.id ?? '') ? .5 : .8) && (!best.id || best.p < (overview.test(best.topic?.id ?? '') ? 1 : .5)) && !(own && whole.score >= 2 && hint.other < .9)) return { maybe: [] };
+    // The words name the product better: "La Brava" is not "La Clásica".
+    if (own && own.id === best.topic?.id && (own.id !== 'necesidad' || best.p < .5)) return { sure: own };
+    if (best.topic && (best.p >= .5 || best.topic.first && best.p >= .35)) return { sure: best.topic };
+    if (!best.id && best.p >= (own ? .7 : .45)) return { maybe: [] };
+    // It hesitates between a few topics and none is the one the words point to: better ask.
+    const close = guess.filter(g => g.topic && g.p >= .1);
+    if (own && close.length && !guess.some(g => g.topic === own) && close.reduce((n, g) => n + g.p, 0) >= .5) return { maybe: whole.score >= 2 ? [own, ...close.map(g => g.topic!)].slice(0, 3) : close.map(g => g.topic!) };
+    if (own && (whole.score >= 2 || best.p < .3 || guess.some(g => g.topic === own && g.p >= .1))) return { sure: own };
+    if (own && close.length) return { maybe: [...close.map(g => g.topic!).slice(0, 2), own] };
+    if (best.topic && best.p >= .3 && best.p >= 2 * (second?.p ?? 0)) return { sure: best.topic };
+    return { maybe: close.map(g => g.topic!) };
+  }
+  function respond(text: string, hint?: Hint): Reply {
     const business = load(), list = words(text);
     const answer = (topics: Topic[], read: Read): Reply => {
       misses = 0; if (topics.some(t => t.deal)) deal = true;
@@ -149,11 +189,11 @@ export function createBot(load: () => Business, now: () => Date = () => new Date
     // "Sí" after a question with options does not say which one.
     if (offered.length && list.length <= 2 && list.every(w => /^(si|claro|bueno|sip|sisas|ese|esa|eso)$/.test(w))) return { text: '¿Cuál de estas te sirve?', options: offered, topics: ['elegir'] };
     // A button always reaches its topic.
-    const button = list.length > 0 && business.topics.find(t => words(t.ask).join(' ') === list.join(' '));
-    if (button) return answer([button], look(business, list, text).read);
+    const pressed = button(business, list);
+    if (pressed) return answer([pressed], look(business, list, text).read);
     // "¿y en talla 6?" continues what was being talked about.
-    const current = business.topics.find(t => t.follow && uid(t) === last), content = list.filter(w => !filler.has(w));
-    if (current && content.length && content.every(w => /^\d/.test(w) || any(w, current.follow!))) return answer([current], look(business, list, text).read);
+    const current = following(business, list);
+    if (current) return answer([current], look(business, list, text).read);
 
     const whole = decide(business, list, text);
     const parts = clauses(text).map(c => words(c)).filter(c => c.length);
@@ -166,13 +206,16 @@ export function createBot(load: () => Business, now: () => Date = () => new Date
       // Ages and measures answer one thing: "tiene 2 años, mide 95" asks for one size, not for two.
       const rest = clear.filter(d => !(data(one, whole.read) && data(d.topics[0], d.read)) || uid(d.topics[0]) === uid(one));
       const different = rest.filter((d, i) => rest.findIndex(x => uid(x.topics[0]) === uid(d.topics[0])) === i).slice(0, 2);
-      if (different.length === 2) {
+      if (different.length === 2 && (!hint || different.some(d => hint.top.some(([id]) => id === uid(d.topics[0]))))) {
         misses = 0;
         const kept = different.find(d => d.topics[0].follow); if (kept) last = uid(kept.topics[0]);
         return { ...merge(different.map(d => d.topics[0]), different.map(d => d.topics[0].say(d.read))), topics: different.map(d => d.topics[0].id) };
       }
-      if (whole.topics.length !== 1 && different.length === 1) return answer(different[0].topics, different[0].read);
+      if (!hint && whole.topics.length !== 1 && different.length === 1) return answer(different[0].topics, different[0].read);
     }
+    const agreed = hint && agree(business, whole, hint, asks(text) || list.some(w => any(w, request)));
+    if (agreed && 'sure' in agreed) return answer([agreed.sure], whole.read);
+    if (agreed) { whole.topics = agreed.maybe; whole.loose = true; }
     if (whole.topics.length === 1 && !whole.loose) return answer(whole.topics, whole.read);
     if (whole.topics.length) {
       misses = 0;

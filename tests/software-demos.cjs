@@ -510,7 +510,7 @@ async function testDemos() {
       assert.ok(page.url().includes(`/${other}/demos/${id}/`));
       await page.locator(".demo-back").click();
       assert.ok(page.url().includes(`/${other}/proyectos/${id}/`));
-      assert.equal(await page.locator("form").count(), 0);
+      assert.equal(await page.locator("form:not(.cb-form)").count(), 0); // the assistant has its own
       assert.equal(await page.locator(".open-demo").count(), 1);
       await page.locator(".demo-image-link").click();
       assert.ok(page.url().includes(`/${other}/demos/${id}/`));

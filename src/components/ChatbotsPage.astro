@@ -10,7 +10,7 @@ import { waLink, type Locale } from '../data/catalog';
 import { sites } from '../data/sites';
 import { chatLooks, lookVars, lookFonts } from '../data/chatbots/looks';
 import { talks, found } from '../data/chatbots/demo';
-import { chatbotsCopy, suggestions, rates, sources, checked } from '../data/chatbots-page';
+import { chatbotsCopy, suggestions, rates, sources, checked, type Way } from '../data/chatbots-page';
 const { locale } = Astro.props as { locale: Locale };
 const c = chatbotsCopy[locale], es = locale === 'es', base = import.meta.env.BASE_URL, wa = waLink(c.waMessage);
 const shops = sites.filter(s => chatLooks[s.slug]);
@@ -20,6 +20,9 @@ const date = new Date(`${checked}T12:00:00Z`).toLocaleDateString(es ? 'es-CO' : 
 // What the script needs of each business.
 const data = Object.fromEntries(shops.map(s => [s.slug, { name: s.name, vars: lookVars(s.slug), upper: Boolean(chatLooks[s.slug].upper), ideas: suggestions[s.slug], see: c.see(s.name) }]));
 const first = shops[0];
+const ways: Way[] = ['prepared', 'basic', 'meta', 'custom'], number = (n: number) => n.toLocaleString(es ? 'es-CO' : 'en-US');
+// People a day that the free AI can serve, and the most that the control shows.
+const reach = rates.freeAi / rates.repliesPerChat, most = 320, few = 60;
 ---
 <SiteLayout locale={locale} title={c.title} description={c.description} path="chatbots/">
   <SiteHeader locale={locale} section="chatbots" path="chatbots/" />
@@ -70,12 +73,25 @@ const first = shops[0];
       <div class="cp-asks" role="group" aria-label={c.waysP}>{c.questions.map((q, i) => <button type="button" data-ask-all={i} aria-pressed={String(i === 0)}>{q}</button>)}</div>
       <div class="cp-ways">{c.ways.map(w => (
         <article>
-          <h3>{w.name}</h3><p class="cp-for">{w.for}</p>
+          <h3>{w.name}</h3><p class="cp-price"><b>{w.price}</b> {w.pay}</p><p class="cp-for">{w.for}</p>
           <div class="cp-answer"><p class="cp-ghost" aria-hidden="true">{[...w.answers].sort((a, b) => b.length - a.length)[0]}</p><p data-answers={JSON.stringify(w.answers)}>{w.answers[0]}</p></div>
           <dl>{w.facts.map(([k, v]) => <div><dt>{k}</dt><dd>{v}</dd></div>)}</dl>
         </article>))}
       </div>
+      <p class="cp-waysnote">{c.waysNote}</p>
     </section>
+
+    <section class="cp-limit" data-limit data-reach={reach} data-text={JSON.stringify({ people: c.people('{n}'), in: c.limitIn, over: c.limitOver('{a}', '{b}') })} aria-labelledby="cp-limit"><div class="wrap cp-sec">
+      <div class="cp-head"><h2 id="cp-limit">{c.limitH}</h2><p>{c.limitP}</p></div>
+      <div class="cp-crowd-box">
+        <div class="cp-limit-ctl"><label for="cp-people">{c.limitRange}</label><output for="cp-people" data-people>{c.people(String(few))}</output><input id="cp-people" type="range" min="10" max={most} step="10" value={few} /></div>
+        <div class="cp-crowd" data-crowd aria-hidden="true">{Array.from({ length: most }, (_, i) => <i class:list={[i < few && 'is-on', i >= reach && 'is-over']}></i>)}</div>
+        <p class="cp-limit-key" aria-hidden="true"><span><i class="is-on"></i>{c.limitKey[0]}</span><span><i class="is-on is-over"></i>{c.limitKey[1]}</span></p>
+        <p class="cp-limit-say" data-limit-say role="status">{c.limitIn}</p>
+      </div>
+      <dl>{c.limitFacts.map(([k, v]) => <div><dt>{k}</dt><dd>{v}</dd></div>)}</dl>
+      <p class="cp-waysnote">{c.limitNote}</p>
+    </div></section>
 
     <section class="cp-how" aria-labelledby="cp-how">
       <div class="wrap cp-sec">
@@ -89,12 +105,12 @@ const first = shops[0];
       </div>
     </section>
 
-    <section class="wrap cp-sec cp-cost" data-cost data-rates={JSON.stringify(rates)} data-text={JSON.stringify({ aiTo: c.aiTo, none: c.none, included: c.included, notUsed: c.notUsed, free: c.free('{n}'), over: c.over('{n}'), between: c.between('{a}', '{b}'), chats: c.chatsOut('{n}') })} aria-labelledby="cp-cost">
+    <section class="wrap cp-sec cp-cost" data-cost data-rates={JSON.stringify(rates)} data-text={JSON.stringify({ aiTo: c.aiTo, none: c.none, included: c.included, notUsed: c.notUsed, free: c.free('{n}'), over: c.over('{n}'), between: c.between('{a}', '{b}'), chats: c.chatsOut('{n}'), setup: c.setupIs, care: c.careIs, plusWa: c.plusWa, quota: c.quota('{n}') })} aria-labelledby="cp-cost">
       <div class="cp-cost-copy">
         <h2 id="cp-cost">{c.costH}</h2><p>{c.costP}</p>
         <form class="cp-controls" data-controls>
-          <fieldset><legend>{c.wayLabel}</legend>{c.ways.map((w, i) => <label><input type="radio" name="way" value={w.id} checked={i === 0} /><span>{w.name}</span></label>)}</fieldset>
-          <fieldset><legend>{c.where}</legend><label><input type="radio" name="place" value="app" checked /><span>{c.app}</span></label><label><input type="radio" name="place" value="site" /><span>{c.site}</span></label><p class="cp-hint" data-meta-only hidden>{c.metaOnly}</p></fieldset>
+          <fieldset><legend>{c.wayLabel}</legend>{ways.map((w, i) => <label><input type="radio" name="way" value={w} checked={i === 0} /><span>{c.calc[w]}</span></label>)}</fieldset>
+          <fieldset><legend>{c.where}</legend><label><input type="radio" name="place" value="site" checked /><span>{c.site}</span></label><label><input type="radio" name="place" value="app" /><span>{c.app}</span></label><p class="cp-hint" data-meta-only hidden>{c.metaOnly}</p></fieldset>
           <label class="cp-range" for="cp-chats">{c.chats}</label>
           <div class="cp-range-row"><input id="cp-chats" type="range" min="50" max="3000" step="50" value="300" /><output for="cp-chats" data-chats>{c.chatsOut('300')}</output></div>
         </form>
@@ -102,14 +118,14 @@ const first = shops[0];
       <div class="cp-bill" aria-live="polite">
         <h3>{c.bill}</h3>
         <dl>
-          <div><dt>{c.setup[0]}<small>{c.setup[1]}</small></dt><dd>{c.setup[2]}</dd></div>
-          <div><dt>{c.care[0]}<small>{c.care[1]}</small></dt><dd>{c.care[2]}</dd></div>
+          <div><dt>{c.setup[0]}<small>{c.setup[1]}</small></dt><dd data-setup>{c.setupIs.prepared}</dd></div>
+          <div><dt>{c.care[0]}<small>{c.care[1]}</small></dt><dd data-care>{c.careIs.prepared}</dd></div>
           <div><dt>{c.aiLine}<small data-ai-to>{c.aiTo.prepared}</small></dt><dd data-ai>{c.none}</dd></div>
-          <div><dt>{c.waLine}<small>{c.waTo}</small></dt><dd data-wa>{c.over((300 * rates.repliesPerChat - rates.freeMessages).toLocaleString(es ? 'es-CO' : 'en-US'))}</dd></div>
+          <div><dt>{c.waLine}<small>{c.waTo}</small></dt><dd data-wa>{c.notUsed}</dd></div>
         </dl>
       </div>
       <details class="cp-assume"><summary>{c.assumeH}</summary><ul>{c.assume.map(a => <li>{a}</li>)}</ul></details>
-      <p class="cp-sources">{c.sourcesH} <time datetime={checked}>{date}</time>: <a href={sources.whatsapp} target="_blank" rel="noopener noreferrer">{c.srcWa}</a>, <a href={sources.ai} target="_blank" rel="noopener noreferrer">{c.srcAi}</a>.</p>
+      <p class="cp-sources">{c.sourcesH} <time datetime={checked}>{date}</time>: <a href={sources.whatsapp} target="_blank" rel="noopener noreferrer">{c.srcWa}</a>, <a href={sources.ai} target="_blank" rel="noopener noreferrer">{c.srcAi}</a>, <a href={sources.free} target="_blank" rel="noopener noreferrer">{c.srcFree}</a>.</p>
     </section>
 
     <section class="cp-need" aria-labelledby="cp-need"><div class="wrap cp-sec cp-split">
@@ -197,8 +213,22 @@ const first = shops[0];
   .cp-asks button{min-height:50px;padding:10px 20px;border:1.5px solid #45607f;border-radius:20px 20px 4px 20px;background:none;color:var(--ink);font-weight:600;text-align:left;transition:background .2s}
   .cp-asks button:hover{background:#10233a}.cp-asks button[aria-pressed=true]{background:#00BDE8;border-color:#00BDE8;color:#07111F}
   .cp-ways{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
-  .cp-ways article{display:grid;grid-row:span 4;grid-template-rows:subgrid;gap:0;padding:0 clamp(18px,2.4vw,38px)}.cp-ways article:first-child{padding-left:0}.cp-ways article:last-child{padding-right:0}.cp-ways article+article{border-left:1px solid var(--line)}
-  .cp-ways h3{font-size:1.5rem;line-height:1.15;letter-spacing:-.015em}.cp-for{margin-top:8px;color:var(--muted)}
+  .cp-ways article{display:grid;grid-row:span 5;grid-template-rows:subgrid;gap:0;padding:0 clamp(18px,2.4vw,38px)}.cp-ways article:first-child{padding-left:0}.cp-ways article:last-child{padding-right:0}.cp-ways article+article{border-left:1px solid var(--line)}
+  .cp-ways h3{font-size:1.5rem;line-height:1.15;letter-spacing:-.015em}.cp-for{margin-top:14px;color:var(--muted)}
+  .cp-price{margin-top:14px;font-weight:600}.cp-price b{display:block;font-size:clamp(1.9rem,2.9vw,2.7rem);line-height:1.05;letter-spacing:-.03em;font-variant-numeric:tabular-nums}
+  .cp-waysnote{max-width:64ch;margin-top:32px;color:var(--muted)}
+
+  /* The free AI of a day: each mark is a person who writes. */
+  .cp-limit{background:#061C45}
+  .cp-limit .cp-head p,.cp-limit .cp-waysnote,.cp-limit dd{color:#bccde0}
+  .cp-crowd-box{display:grid;gap:22px;margin-top:44px}
+  .cp-limit-ctl{display:grid;grid-template-columns:1fr auto;gap:6px 20px;align-items:baseline;font-weight:700}.cp-limit-ctl output{font-size:1.5rem;font-variant-numeric:tabular-nums}.cp-limit-ctl input{grid-column:1/-1;width:100%;min-height:44px;accent-color:var(--sd-cyan)}
+  .cp-crowd{display:grid;grid-template-columns:repeat(40,minmax(0,1fr));gap:clamp(3px,.55vw,8px)}
+  .cp-crowd i,.cp-limit-key i{display:block;aspect-ratio:1;border-radius:50% 50% 50% 14%;background:#0f2f66;transition:background .25s,transform .35s var(--sd-b)}
+  .cp-crowd i:not(.is-on){transform:scale(.55)}.cp-limit .is-on{background:var(--sd-cyan)}.cp-limit .is-on.is-over{background:none;box-shadow:inset 0 0 0 2px #FFE066}
+  .cp-limit-key{display:flex;flex-wrap:wrap;gap:8px 26px}.cp-limit-key span{display:inline-flex;align-items:center;gap:10px}.cp-limit-key i{width:18px}
+  .cp-limit-say{min-height:3.2em;max-width:46ch;font-size:clamp(1.15rem,1.7vw,1.4rem);line-height:1.45;font-weight:600}
+  .cp-limit dl{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:28px clamp(20px,3vw,44px);margin:36px 0 0}.cp-limit dt{font-weight:700}.cp-limit dd{margin:6px 0 0}
   .cp-answer{display:grid;align-self:stretch;margin:24px 0 28px;padding:16px 18px;border-radius:20px 20px 20px 4px;background:#F4F8FC;color:#0d1c30}.cp-answer>p{grid-area:1/1}.cp-ghost{visibility:hidden}
   .cp-ways dl,.cp-bill dl{margin:0}.cp-ways dl>div{padding:14px 0;border-top:1px solid var(--line)}.cp-ways dt{font-weight:700}.cp-ways dd{margin:2px 0 0;color:var(--muted)}
 
@@ -257,6 +287,7 @@ const first = shops[0];
     .cp-stage{grid-row:auto;grid-column:auto;position:relative;top:0}
     .cp-shops{display:flex;gap:6px;margin:6px -6vw 0;padding:6px 6vw 12px;overflow-x:auto;scroll-snap-type:x proximity;scrollbar-width:thin}.cp-shops button{flex:none;scroll-snap-align:center}
     .cp-chat{height:min(620px,calc(100vh - 110px));min-height:460px}
+    .cp-limit dl{grid-template-columns:repeat(2,minmax(0,1fr))}
     .cp-ways{grid-template-columns:minmax(0,1fr);gap:52px}.cp-ways article,.cp-ways article:first-child,.cp-ways article:last-child{display:block;padding:0}.cp-ways article+article{border:0}
   }
   @media(max-width:640px){
@@ -264,6 +295,7 @@ const first = shops[0];
     .cp-actions .cp-btn{flex:1 1 100%}
     .cp-steps>li{grid-template-columns:minmax(0,1fr);padding-left:48px}.cp-steps>li::before{top:14px}
     .cp-tabs{display:flex;flex-wrap:nowrap}.cp-tabs button{flex:1 1 auto;padding:8px 6px;font-size:.94rem;line-height:1.2}.cp .cp-tabs .cp-pause{flex:none}
+    .cp-crowd{grid-template-columns:repeat(20,minmax(0,1fr));gap:4px}.cp-limit dl{grid-template-columns:minmax(0,1fr)}
     .cp-bill dl>div,.cp-need li{grid-template-columns:minmax(0,1fr)}.cp-bill dd{text-align:left}
     .cp-stock li{grid-template-columns:1fr auto}.cp-stock small{grid-column:1/-1;text-align:left;margin-top:-12px}
     .cp-asks button{width:100%}
