@@ -1,0 +1,247 @@
+---
+// AuditorTech tutorials: one short video per function, with the same steps in writing. Content lives in src/data/tutoriales.ts.
+// Each tutorial keeps its id: the app links to /auditortech/tutoriales/#id.
+import SiteLayout from './SiteLayout.astro';
+import SiteHeader from './SiteHeader.astro';
+import WhatsAppFab from './WhatsAppFab.astro';
+import { waLink, waMessages, type Locale } from '../data/catalog';
+import { groups, tutorials, clock, playlistUrl } from '../data/tutoriales';
+const { locale } = Astro.props as { locale: Locale };
+const es = locale === 'es', base = import.meta.env.BASE_URL;
+const product = `${base}${locale}/auditortech/`;
+const watch = (id: string) => `https://www.youtube.com/watch?v=${id}`;
+const thumb = (id: string) => `${base}auditortech/tutoriales/${id}.jpg`;
+
+const c = es ? {
+  title: 'Tutoriales de AuditorTech — Aprende a usar la app',
+  description: 'Videos cortos para sacarle provecho a AuditorTech: vender, fiar, cerrar la caja, manejar el inventario, ver tu ganancia y más. Con los pasos escritos.',
+  h1a: 'Aprende a usar', h1b: 'AuditorTech.',
+  lead: 'Un video corto por función, de más o menos un minuto. Debajo de cada uno están los pasos escritos, por si prefieres leer.',
+  search: '¿Qué quieres hacer?', placeholder: 'Ej.: fiar, cerrar la caja, inventario', filters: 'Filtrar los tutoriales', all: 'Todos',
+  play: 'Ver el video', soon: 'Video muy pronto', steps: 'Pasos escritos', none: 'No encontramos ese tutorial. Prueba con otra palabra o escríbenos por WhatsApp.',
+  close: 'Cerrar el video', youtube: 'Abrir en YouTube', note: 'Las pantallas muestran una tienda de ejemplo, con productos y clientes inventados.', notice: '',
+  list: 'Ver la lista en YouTube', back: 'Conocer AuditorTech', fab: 'Necesito ayuda con la app',
+} : {
+  title: 'AuditorTech tutorials — Learn to use the app',
+  description: 'Short videos to get the most out of AuditorTech: sell, sell on credit, close the register, manage stock, see your profit and more. With written steps.',
+  h1a: 'Learn to use', h1b: 'AuditorTech.',
+  lead: 'One short video per feature, about a minute each. The written steps are below every video, in case you would rather read.',
+  search: 'What do you want to do?', placeholder: 'E.g. credit, close the register, stock', filters: 'Filter the tutorials', all: 'All',
+  play: 'Watch the video', soon: 'Video coming soon', steps: 'Written steps', none: 'We could not find that tutorial. Try another word or message us on WhatsApp.',
+  close: 'Close the video', youtube: 'Open on YouTube', note: 'The screens show a sample store, with made-up products and customers.', notice: 'The videos are in Spanish. The written steps are in English.',
+  list: 'See the list on YouTube', back: 'Discover AuditorTech', fab: 'I need help with the app',
+};
+---
+<SiteLayout locale={locale} title={c.title} description={c.description} path="auditortech/tutoriales/" frame="https://www.youtube-nocookie.com">
+  <SiteHeader locale={locale} section="proyecto" path="auditortech/tutoriales/" />
+  <main id="contenido" class="tu">
+    <div class="tu-hero">
+      <div class="tu-grid-bg" aria-hidden="true"></div>
+      <div class="wrap">
+        <a class="tu-logo" href={product}><img src={`${base}auditortech/logo-claro.png`} alt="AuditorTech" width="760" height="145" /></a>
+        <h1>{c.h1a}<br /><span>{c.h1b}</span></h1>
+        <p class="tu-lead">{c.lead}</p>
+        {c.notice && <p class="tu-notice">{c.notice}</p>}
+      </div>
+    </div>
+
+    <div class="wrap tu-body" data-tutorials>
+      <div class="tu-tools" data-tutorial-tools hidden>
+        <label class="tu-search"><span>{c.search}</span><input type="search" placeholder={c.placeholder} autocomplete="off" data-tutorial-search /></label>
+        <div class="tu-filters" role="group" aria-label={c.filters}>
+          <button type="button" data-tutorial-filter="all" aria-pressed="true">{c.all}</button>
+          {groups.map(g => <button type="button" data-tutorial-filter={g.id} aria-pressed="false">{g.name[locale]}</button>)}
+        </div>
+      </div>
+
+      {groups.map(g => (
+        <section class="tu-group" aria-labelledby={`tu-${g.id}`} data-group={g.id}>
+          <h2 id={`tu-${g.id}`}>{g.name[locale]}</h2>
+          <ul>
+            {tutorials.filter(t => t.group === g.id).map(t => (
+              <li class="tu-card" id={t.id} data-tutorial={t.id} data-words={`${t.title[locale]} ${t.text[locale]} ${t.words[locale]}`}>
+                {t.youtube ? <a class="tu-play" href={watch(t.youtube)} data-youtube={t.youtube} target="_blank" rel="noopener">
+                  <img src={thumb(t.id)} alt="" width="640" height="360" loading="lazy" decoding="async" />
+                  <span class="tu-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="26" height="26"><path d="M8 5.2v13.6a.8.8 0 0 0 1.2.7l11-6.8a.8.8 0 0 0 0-1.4l-11-6.8a.8.8 0 0 0-1.2.7z" fill="currentColor" /></svg></span>
+                  <span class="tu-time" aria-hidden="true">{clock(t.seconds)}</span>
+                  <span class="tu-sr">{c.play}: {t.title[locale]}</span>
+                </a> : <div class="tu-play"><img src={thumb(t.id)} alt="" width="640" height="360" loading="lazy" decoding="async" /><span class="tu-time">{c.soon}</span></div>}
+                <h3>{t.title[locale]}</h3>
+                <p>{t.text[locale]}</p>
+                <details><summary>{c.steps}<span class="tu-sr">: {t.title[locale]}</span></summary><ol>{t.steps[locale].map(s => <li>{s}</li>)}</ol></details>
+              </li>
+            ))}
+          </ul>
+        </section>
+      ))}
+      <p class="tu-none" role="status" data-tutorial-none data-text={c.none}></p>
+
+      <div class="tu-foot"><p>{c.note}</p><div>{playlistUrl && <a href={playlistUrl} target="_blank" rel="noopener">{c.list} ↗</a>}<a href={product}>{c.back} →</a></div></div>
+    </div>
+    <WhatsAppFab href={waLink(waMessages.auditortechHelp[locale])} label={c.fab} />
+
+    <dialog class="tu-dialog" aria-labelledby="tu-dialog-title" data-tutorial-dialog>
+      <div class="tu-dialog-in">
+        <div class="tu-dialog-head"><h2 id="tu-dialog-title" data-dialog-title></h2><button type="button" data-dialog-close aria-label={c.close}>×</button></div>
+        <div class="tu-frame" data-dialog-frame></div>
+        <div class="tu-dialog-steps"><h3>{c.steps}</h3><div data-dialog-steps></div><a data-dialog-youtube target="_blank" rel="noopener">{c.youtube} ↗</a></div>
+      </div>
+    </dialog>
+  </main>
+</SiteLayout>
+
+<script>
+  const root = document.querySelector<HTMLElement>('[data-tutorials]');
+  const dialog = document.querySelector<HTMLDialogElement>('[data-tutorial-dialog]');
+  if (root && dialog) {
+    const cards = [...root.querySelectorAll<HTMLElement>('[data-tutorial]')];
+    const groups = [...root.querySelectorAll<HTMLElement>('[data-group]')];
+    const buttons = [...root.querySelectorAll<HTMLButtonElement>('[data-tutorial-filter]')];
+    const search = root.querySelector<HTMLInputElement>('[data-tutorial-search]')!;
+    const none = root.querySelector<HTMLElement>('[data-tutorial-none]')!;
+    root.querySelector<HTMLElement>('[data-tutorial-tools]')!.hidden = false;
+
+    // Search and filter. Accents and capital letters do not matter.
+    const plain = (s: string) => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+    const index = new Map(cards.map(card => [card, plain(card.dataset.words!)]));
+    let pick = 'all';
+    const apply = () => {
+      const words = plain(search.value).split(/\s+/).filter(Boolean);
+      let shown = 0;
+      groups.forEach(group => {
+        let inGroup = 0;
+        cards.filter(card => group.contains(card)).forEach(card => {
+          const ok = (pick === 'all' || group.dataset.group === pick) && words.every(w => index.get(card)!.includes(w));
+          card.hidden = !ok;
+          if (ok) inGroup++;
+        });
+        group.hidden = inGroup === 0;
+        shown += inGroup;
+      });
+      none.textContent = shown ? '' : none.dataset.text!;
+    };
+    search.addEventListener('input', apply);
+    buttons.forEach(button => button.addEventListener('click', () => {
+      pick = button.dataset.tutorialFilter!;
+      buttons.forEach(b => b.setAttribute('aria-pressed', String(b === button)));
+      apply();
+    }));
+
+    // Player: YouTube loads only when somebody opens a video.
+    const frame = dialog.querySelector<HTMLElement>('[data-dialog-frame]')!;
+    const open = (card: HTMLElement, autoplay: boolean) => {
+      const link = card.querySelector<HTMLAnchorElement>('[data-youtube]');
+      if (!link) { card.querySelector('details')!.open = true; card.scrollIntoView(); return; } // its video is not published yet
+      const title = card.querySelector('h3')!.textContent!;
+      dialog.querySelector('[data-dialog-title]')!.textContent = title;
+      dialog.querySelector('[data-dialog-steps]')!.replaceChildren(card.querySelector('details ol')!.cloneNode(true));
+      dialog.querySelector<HTMLAnchorElement>('[data-dialog-youtube]')!.href = link.href;
+      const player = document.createElement('iframe');
+      player.title = title;
+      player.allow = 'autoplay; encrypted-media; picture-in-picture; fullscreen';
+      player.allowFullscreen = true;
+      player.referrerPolicy = 'strict-origin-when-cross-origin';
+      player.src = `https://www.youtube-nocookie.com/embed/${link.dataset.youtube}?rel=0&playsinline=1${autoplay ? '&autoplay=1' : ''}`;
+      frame.replaceChildren(player);
+      if (!dialog.open) dialog.showModal();
+      history.replaceState(null, '', `#${card.id}`);
+    };
+    cards.forEach(card => card.querySelector('[data-youtube]')?.addEventListener('click', e => {
+      const event = e as MouseEvent;
+      if (event.ctrlKey || event.metaKey || event.shiftKey) return;
+      event.preventDefault();
+      open(card, true);
+    }));
+    dialog.querySelector('[data-dialog-close]')!.addEventListener('click', () => dialog.close());
+    dialog.addEventListener('click', e => { if (e.target === dialog) dialog.close(); });
+    dialog.addEventListener('close', () => {
+      frame.replaceChildren();
+      history.replaceState(null, '', location.pathname + location.search);
+    });
+    // The app opens a section with its address: /auditortech/tutoriales/#fiados
+    const fromHash = () => {
+      const card = cards.find(x => x.id === decodeURIComponent(location.hash.slice(1)));
+      if (card) open(card, false);
+    };
+    fromHash();
+    addEventListener('hashchange', fromHash);
+  }
+</script>
+
+<style>
+  .tu{--tu-cyan:#4cc9ff;background:#060606;color:#F5F5F5;overflow:hidden}
+  .tu [hidden]{display:none!important}
+  .tu h1,.tu h2,.tu h3{color:#F5F5F5}
+  .tu ul{list-style:none;margin:0;padding:0}
+  .tu-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+  .tu-hero{position:relative;isolation:isolate;padding:56px 0 44px}
+  .tu-grid-bg{position:absolute;inset:0;z-index:-1;background-image:linear-gradient(#ffffff0a 1px,transparent 1px),linear-gradient(90deg,#ffffff0a 1px,transparent 1px);background-size:44px 44px;mask-image:radial-gradient(ellipse at 75% 30%,#000 0%,transparent 70%)}
+  .tu-logo{display:inline-block;margin-bottom:30px}
+  .tu-logo img{display:block;width:min(250px,64vw);height:auto}
+  .tu h1{font-size:clamp(2.2rem,5vw,4rem);line-height:1.04;letter-spacing:-.03em;margin:0 0 20px}
+  .tu h1 span{color:#999}
+  .tu-lead{max-width:600px;font-size:clamp(1rem,1.4vw,1.15rem);line-height:1.65;color:#cfcfcf}
+  .tu-notice{display:inline-block;margin-top:22px;padding:8px 16px;border:1px solid #2b2b2b;border-radius:30px;background:#0f0f0f;font-size:.88rem;color:#cfcfcf}
+  .tu-body{padding-bottom:110px}
+
+  .tu-tools{display:grid;gap:18px;margin-bottom:56px}
+  .tu-search{display:grid;gap:10px;max-width:560px}
+  .tu-search span{font-weight:700}
+  .tu-search input{width:100%;min-height:52px;padding:12px 18px;border:1px solid #333;border-radius:14px;background:#121212;color:#F5F5F5;font:inherit}
+  .tu-search input::placeholder{color:#9a9a9a}
+  .tu-filters{display:flex;flex-wrap:wrap;gap:8px}
+  .tu-filters button{min-height:44px;padding:8px 17px;border:1px solid #2c2c2c;border-radius:30px;background:#121212;color:#ddd;font-size:.88rem;font-weight:700;cursor:pointer;transition:border-color .2s,background .2s,color .2s}
+  .tu-filters button:hover{border-color:#B8B8B8}
+  .tu-filters button[aria-pressed=true]{background:#F5F5F5;border-color:#F5F5F5;color:#060606}
+  .tu button:focus-visible,.tu a:focus-visible,.tu input:focus-visible,.tu summary:focus-visible{outline:3px solid #5b8cff;outline-offset:3px}
+
+  .tu-group{margin-bottom:72px}
+  .tu-group h2{margin-bottom:26px;font-size:clamp(1.6rem,3vw,2.3rem);letter-spacing:-.025em;line-height:1.1}
+  .tu-group>ul{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,320px),1fr));gap:40px 26px;align-items:start}
+  .tu-card{scroll-margin-top:110px}
+  .tu-play{position:relative;display:block;aspect-ratio:16/9;border-radius:18px;overflow:hidden;background:#0c1626;border:1px solid #262626;transition:border-color .3s}
+  .tu-play img{display:block;width:100%;height:100%;object-fit:cover;transition:transform .5s cubic-bezier(.16,1,.3,1)}
+  a.tu-play:hover{border-color:var(--tu-cyan)}
+  a.tu-play:hover img{transform:scale(1.03)}
+  .tu-icon{position:absolute;right:14px;bottom:14px;display:grid;place-items:center;width:54px;height:54px;border-radius:50%;background:#F5F5F5;color:#060606;box-shadow:0 8px 30px #000a;transition:background .2s}
+  .tu-play:hover .tu-icon{background:var(--tu-cyan)}
+  .tu-time{position:absolute;left:14px;bottom:14px;padding:4px 10px;border-radius:8px;background:#000c;color:#fff;font-size:.82rem;font-weight:700;font-variant-numeric:tabular-nums}
+  .tu-card h3{margin:18px 0 6px;font-size:1.16rem;line-height:1.3}
+  .tu-card>p{font-size:.95rem;line-height:1.6;color:#c0c0c0}
+  .tu-card details{margin-top:10px}
+  .tu-card summary{display:inline-flex;align-items:center;min-height:44px;cursor:pointer;font-size:.92rem;font-weight:700;color:var(--tu-cyan)}
+  .tu-card summary::after{content:'';width:7px;height:7px;margin:-3px 0 0 9px;border:solid currentColor;border-width:0 2px 2px 0;transform:rotate(45deg)}
+  .tu-card details[open] summary::after{margin-top:4px;transform:rotate(225deg)}
+  .tu-card ol,.tu-dialog ol{margin:6px 0 0;padding-left:22px;font-size:.95rem;line-height:1.6;color:#d4d4d4}
+  .tu ol li{margin-bottom:8px;padding-left:4px}
+  .tu-none{max-width:520px;color:#cfcfcf}
+
+  .tu-foot{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:20px;margin-top:40px;padding-top:30px;border-top:1px solid #222}
+  .tu-foot p{max-width:480px;font-size:.92rem;line-height:1.6;color:#a3a3a3}
+  .tu-foot div{display:flex;flex-wrap:wrap;gap:12px}
+  .tu-foot a{display:inline-flex;align-items:center;min-height:46px;padding:10px 22px;border:1px solid #3a3a3a;border-radius:14px;font-weight:700;color:#F5F5F5;transition:border-color .2s}
+  .tu-foot a:hover{border-color:#B8B8B8}
+
+  .tu-dialog{width:min(1040px,calc(100vw - 32px));max-width:none;max-height:calc(100dvh - 32px);margin:auto;padding:0;border:1px solid #2c2c2c;border-radius:22px;background:#0d0d0d;color:#F5F5F5;overflow:auto}
+  .tu-dialog::backdrop{background:#000c;backdrop-filter:blur(8px)}
+  .tu-dialog-in{padding:20px 24px 28px}
+  .tu-dialog-head{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:16px}
+  .tu-dialog-head h2{font-size:1.3rem;line-height:1.3}
+  .tu-dialog-head button{flex:none;width:46px;height:46px;border:1px solid #333;border-radius:50%;background:#161616;color:#F5F5F5;font-size:1.5rem;line-height:1;cursor:pointer}
+  .tu-frame{aspect-ratio:16/9;max-height:62dvh;margin-inline:auto;border-radius:14px;overflow:hidden;background:#000}
+  .tu-frame :global(iframe){display:block;width:100%;height:100%;border:0}
+  .tu-dialog-steps{margin-top:22px}
+  .tu-dialog-steps h3{font-size:1.05rem}
+  .tu-dialog-steps a{display:inline-flex;align-items:center;min-height:44px;margin-top:8px;font-weight:700;color:var(--tu-cyan)}
+  .tu-dialog-steps :global(ol){margin:10px 0 0;padding-left:22px;font-size:.98rem;line-height:1.6;color:#d4d4d4}
+  .tu-dialog-steps :global(li){margin-bottom:8px;padding-left:4px}
+
+  @media(max-width:760px){
+    .tu-hero{padding:36px 0 34px}
+    .tu-tools{margin-bottom:42px}
+    .tu-group{margin-bottom:56px}
+    .tu-dialog-in{padding:14px 14px 22px}
+  }
+  @media(prefers-reduced-motion:reduce){.tu *{animation:none!important;transition:none!important}}
+  :global(html[data-motion]) .tu *{animation:none!important;transition:none!important}
+</style>

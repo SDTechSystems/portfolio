@@ -54,6 +54,8 @@ Los formularios de cotización (`/es/formularios/diseno-de-marca/`, `/pagina-web
 
 Las capturas de AuditorTech (`public/auditortech/capturas/`) son pantallas reales de la app en modo oscuro, con los datos de ejemplo de "Tienda La Esquina". Las del celular van a 540 × 1080 en WebP; para cambiar una, guarda la nueva con el mismo nombre y tamaño. El carrusel del inicio está en `src/components/AuditorTechFeature.astro` y la galería de la página en `src/components/AuditorTechPage.astro`.
 
+Los [tutoriales de AuditorTech](https://sdtechsystems.dev/es/auditortech/tutoriales/) se editan en `src/data/tutoriales.ts`: un video por función, con los pasos escritos. La miniatura va en `public/auditortech/tutoriales/<id>.jpg` (640 × 360). El `id` es parte de la dirección (`#id`) y la app lo va a usar: no se cambia. Un tutorial sin `youtube` muestra solo los pasos.
+
 El [roadmap de AuditorTech](https://sdtechsystems.dev/es/auditortech/roadmap/) se edita en `src/data/roadmap.ts`. Antes de cambiarlo, lee la [guía del roadmap](docs/ROADMAP.md).
 
 El catálogo Nintendo Switch se retiró en noviembre de 2026; su código completo quedó en la etiqueta `archivo/catalogo-nintendo-2026-11`.

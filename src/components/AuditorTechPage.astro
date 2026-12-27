@@ -109,6 +109,7 @@ const c = es ? {
   ],
   newsK: '09 / ROADMAP', newsH: 'Siempre', newsH2: 'mejorando.',
   newsP: 'Estas son las últimas novedades. En el roadmap ves todas, con su fecha, y lo que viene.', newsBtn: 'Ver el roadmap',
+  tutP: '¿Ya tienes la app? Hay un video corto para cada función, con los pasos escritos.', tutBtn: 'Ver los tutoriales',
   endH: '¿Hablamos de tu negocio?', endP: 'Cuéntame qué vendes y te digo qué módulos te sirven. Sin compromiso.',
   endBtn: 'Escribir por WhatsApp', pdf: 'Folleto para celular (PDF)', pdfLetter: 'Folleto tamaño carta (PDF)', privacy: 'Política de privacidad', fab: 'Quiero AuditorTech',
   by: 'Un producto de SD Tech Systems',
@@ -217,6 +218,7 @@ const c = es ? {
   ],
   newsK: '09 / ROADMAP', newsH: 'Always', newsH2: 'improving.',
   newsP: 'These are the latest updates. The roadmap shows them all, with dates, and what’s next.', newsBtn: 'See the roadmap',
+  tutP: 'Already have the app? There is a short video for every feature, with written steps.', tutBtn: 'See the tutorials',
   endH: 'Shall we talk about your business?', endP: 'Tell me what you sell and I’ll tell you which modules fit. No commitment.',
   endBtn: 'Message on WhatsApp', pdf: 'Phone brochure (PDF, Spanish)', pdfLetter: 'Letter brochure (PDF, Spanish)', privacy: 'Privacy policy', fab: 'I want AuditorTech',
   by: 'A product by SD Tech Systems',
@@ -380,7 +382,7 @@ const swatches = [['#060606', 'AuditorTech'], ...c.demo.biz.map(b => [b.color, b
 
     <section class="at-band" aria-labelledby="at-faq">
       <div class="wrap at-sec at-split at-faq-wrap">
-        <div class="at-head at-reveal"><p class="at-kicker">{c.faqK}</p><h2 id="at-faq">{c.faqH}<br /><span>{c.faqH2}</span></h2></div>
+        <div class="at-head at-reveal"><p class="at-kicker">{c.faqK}</p><h2 id="at-faq">{c.faqH}<br /><span>{c.faqH2}</span></h2><p>{c.tutP}</p><a class="at-btn at-btn-ghost at-tut" href={`${base}${locale}/auditortech/tutoriales/`}>{c.tutBtn} →</a></div>
         <div class="at-faq">{c.faq.map(([q, a], i) => <details class="at-reveal" style={`--i:${i}`} open={i === 0}><summary>{q}</summary><p>{a}</p></details>)}</div>
       </div>
     </section>
@@ -521,6 +523,7 @@ const swatches = [['#060606', 'AuditorTech'], ...c.demo.biz.map(b => [b.color, b
   .at-btn-wa{background:#0b6e38;border:1px solid #25d366;color:#fff;box-shadow:0 10px 30px #25d36622}
   .at-btn-wa:hover{background:#085c2e;transform:translateY(-3px)}
   .at-btn-ghost{background:transparent;border:1px solid #3a3a3a;color:var(--at-white)}
+  .at-tut{margin-top:22px}
   .at-btn-ghost:hover{border-color:var(--at-silver);transform:translateY(-3px)}
   .at-badges{list-style:none;padding:0;margin:0;display:flex;flex-wrap:wrap;gap:8px}
   .at-badges li{font-size:.78rem;padding:6px 12px;border-radius:30px;border:1px solid #2b2b2b;background:#111;color:var(--at-silver)}
