@@ -585,7 +585,7 @@ async function testTutorials() {
     assert.match(await page.locator("[data-dialog-frame] iframe").getAttribute("src"), /^https:\/\/www\.youtube-nocookie\.com\/embed\//, `${lang}: private YouTube address`);
     assert.ok(page.url().endsWith("#fiados"), `${lang}: address to share`);
     await page.keyboard.press("Escape");
-    assert.equal(await page.locator("iframe").count(), 0, `${lang}: closing stops the video`);
+    await page.locator("iframe").waitFor({ state: "detached", timeout: 2000 }); // closing stops the video (the close event arrives a moment later)
     for (const width of [320, 375, 768, 1024, 1041, 1280, 1440]) {
       await page.setViewportSize({ width, height: 900 });
       assert.ok(!(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth)), `${lang}/tutoriales: no horizontal scroll at ${width}px`);
