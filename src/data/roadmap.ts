@@ -18,10 +18,16 @@ export type RoadmapItem = {
 };
 
 /** Day of the last change to this list, AAAA-MM-DD. */
-export const roadmapUpdated = '2026-12-18';
+export const roadmapUpdated = '2026-12-26';
 
 export const roadmap: RoadmapItem[] = [
   // Próximamente
+  { id: 'agregar-venta-pasada', status: 'proceso',
+    title: { es: 'Agrega una venta olvidada', en: 'Add a sale you forgot' },
+    text: { es: 'Si se te pasó anotar una venta, regístrala con la fecha en que la hiciste, sin usar Excel.', en: 'If you missed a sale, record it with the date you made it, no Excel needed.' } },
+  { id: 'asistente', status: 'proceso',
+    title: { es: 'Asistente dentro de la app', en: 'Assistant inside the app' },
+    text: { es: 'Pregúntale cuánto vendiste, quién te debe o cómo hacer algo en la app, y te responde sin internet.', en: 'Ask how much you sold, who owes you or how to do something in the app, and it answers without internet.' } },
   { id: 'recordatorios-whatsapp', status: 'proceso',
     title: { es: 'Recordatorios de citas por WhatsApp', en: 'Appointment reminders by WhatsApp' },
     text: { es: 'Un botón en cada cita abre el chat de tu cliente con el mensaje ya escrito. Tú solo lo envías.', en: 'A button on each appointment opens your customer’s chat with the message ready. You just send it.' } },
@@ -35,6 +41,9 @@ export const roadmap: RoadmapItem[] = [
     text: { es: 'Un grupo de personas ya la está probando y sus comentarios nos ayudan a mejorarla.', en: 'A group of people is already testing it, and their feedback helps us improve it.' } },
 
   // Nuevas ideas
+  { id: 'auditoria-con-ia', status: 'idea', paid: true,
+    title: { es: 'Auditoría de tu negocio con IA', en: 'AI review of your business' },
+    text: { es: 'Un informe claro de tus ventas, gastos y ganancias, con tus puntos fuertes y recomendaciones para mejorar.', en: 'A clear report on your sales, expenses and profit, with your strong points and suggestions to improve.' } },
   { id: 'modo-simple', status: 'idea',
     title: { es: 'Modo Simple', en: 'Simple Mode' },
     text: { es: 'Letra y botones más grandes, con solo lo esencial, para quien apenas empieza con la tecnología.', en: 'Bigger text and buttons with just the essentials, for people new to technology.' } },
