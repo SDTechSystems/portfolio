@@ -1,6 +1,6 @@
 # Muestras interactivas de software
 
-Las imágenes y los botones «Explorar demo» abren una página independiente para cada producto, en `/{idioma}/demos/{id}/`. El nombre del producto sigue abriendo su ficha comercial. Se conserva la invitación completa en su ruta existente. Las demos usan Astro y TypeScript; no arrancan servidores de producto ni importan sus bases de datos.
+Las imágenes y los botones «Explorar demo» abren una página independiente para cada producto, en `/{idioma}/demos/{id}/`. El nombre del producto sigue abriendo su ficha comercial. Se conserva la invitación completa en su ruta existente. Los chatbots de las páginas de muestra se explican en [CONFIGURACION.md](CONFIGURACION.md#chatbots). Las demos usan Astro y TypeScript; no arrancan servidores de producto ni importan sus bases de datos.
 
 ## Recorridos
 

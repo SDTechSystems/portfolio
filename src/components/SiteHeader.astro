@@ -1,5 +1,5 @@
 ---
-// Sticky top bar shared by the portfolio pages. On screens up to 1040px the links fold into a menu button.
+// Sticky top bar shared by the portfolio pages. On screens up to 1200px the links fold into a menu button.
 import Brand from './Brand.astro';
 import LanguageSwitch from './LanguageSwitch.astro';
 import WhatsAppIcon from './WhatsAppIcon.astro';
@@ -7,8 +7,9 @@ import { waLink, waMessages, softwareProjectIds, type Locale } from '../data/cat
 import { forms } from '../data/forms';
 import { brands } from '../data/brands';
 import { sites } from '../data/sites';
+import { chatLooks } from '../data/chatbots/looks';
 import { words } from '../i18n';
-type Section = 'home' | 'paginas' | 'marcas' | 'proyecto';
+type Section = 'home' | 'paginas' | 'marcas' | 'chatbots' | 'proyecto';
 const { locale, section = 'home', path, projectId } = Astro.props as { locale: Locale; section?: Section; path?: string; projectId?: string };
 const t = words[locale], base = import.meta.env.BASE_URL, es = locale === 'es';
 const home = `${base}${locale}/`;
@@ -24,6 +25,7 @@ const pad = (n: number) => String(n).padStart(2, '0');
       <a href={`${home}paginas/`} aria-current={section === 'paginas' ? 'page' : undefined}>{es ? 'Páginas web' : 'Websites'} <span>{pad(sites.length)}</span></a>
       <a href={`${home}marcas/`} aria-current={section === 'marcas' ? 'page' : undefined}>{es ? 'Marcas' : 'Brands'} <span>{brands.length}</span></a>
       <a href={anchor('software')}>Software <span>{pad(softwareProjectIds.length)}</span></a>
+      <a href={`${home}chatbots/`} aria-current={section === 'chatbots' ? 'page' : undefined}>Chatbots <span>{Object.keys(chatLooks).length}</span></a>
       <a class="nav-star" href={`${home}auditortech/`} aria-current={path === 'auditortech/' ? 'page' : undefined}>AuditorTech <span>★</span></a>
       <a href={`${home}auditortech/roadmap/`} aria-current={path === 'auditortech/roadmap/' ? 'page' : undefined}>Roadmap</a>
       <details class="nav-quotes"><summary>{es ? 'Cotizar' : 'Get a quote'} <span aria-hidden="true">▾</span></summary><div class="nav-quotes-menu"><p>{es ? 'Formularios de cotización' : 'Quote forms'}{!es && <small> · in Spanish</small>}</p>{forms.map((f, i) => <a href={`${base}es/formularios/${f.slug}/`} style={`--i:${i}`}><span class="nav-quotes-num">{pad(i + 1)}</span><span>{es ? f.name : formsEn[f.slug]}<small>≈ {f.minutes} min</small></span><span aria-hidden="true">↗</span></a>)}<a class="nav-quotes-wa" href={waLink(waMessages.quotes[locale])} target="_blank" rel="noopener noreferrer" style="--i:3"><WhatsAppIcon /><span>{es ? 'Prefiero escribir por WhatsApp' : 'I’d rather use WhatsApp'}</span></a></div></details>
@@ -56,7 +58,7 @@ const pad = (n: number) => String(n).padStart(2, '0');
       if (quotes?.open) { quotes.open = false; quotes.querySelector('summary')?.focus(); return; }
       if (bar.hasAttribute('data-open')) { setOpen(false); toggle.focus(); }
     });
-    matchMedia('(min-width: 1041px)').addEventListener('change', e => { if (e.matches) setOpen(false); });
+    matchMedia('(min-width: 1201px)').addEventListener('change', e => { if (e.matches) setOpen(false); });
     const onScroll = () => bar.classList.toggle('is-scrolled', scrollY > 8);
     addEventListener('scroll', onScroll, { passive: true });
     onScroll();

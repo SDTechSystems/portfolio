@@ -1,0 +1,38 @@
+---
+// Chat button of a sample site. The chat itself is downloaded when somebody opens it.
+import { chatLooks, lookVars } from '../data/chatbots/looks';
+import ChatPanel from './ChatPanel.astro';
+import '../styles/chat.css';
+const { slug, name } = Astro.props as { slug: string; name: string };
+const base = import.meta.env.BASE_URL;
+---
+<div class:list={['cb', chatLooks[slug].upper && 'is-upper']} style={lookVars(slug)} data-cb hidden>
+  <button class="cb-fab" type="button" aria-haspopup="dialog" aria-expanded="false" aria-controls="cb-chat"><span class="cb-tip">¿Dudas? Pregúntame</span><span class="cb-ico" aria-hidden="true"><svg viewBox="0 0 48 48" width="34" height="34"><path fill="currentColor" d="M24 7C13.5 7 5 14 5 22.8c0 5 2.8 9.5 7.2 12.4-.2 2.3-1.2 4.5-2.9 6.3 3.6-.3 6.9-1.5 9.6-3.5 1.6.3 3.3.5 5.1.5 10.5 0 19-7 19-15.700S34.5 7 24 7z"/><g class="cb-eyes"><circle cx="16.5" cy="23" r="2.7"/><circle cx="24" cy="23" r="2.7"/><circle cx="31.5" cy="23" r="2.7"/></g></svg></span><span class="cb-sr">Abrir el chat de {name}</span></button>
+  <dialog class="cb-chat" id="cb-chat" aria-labelledby="cb-title" data-slug={slug} data-base={base}>
+    <ChatPanel slug={slug} name={name} closable />
+  </dialog>
+</div>
+<script>
+  const root = document.querySelector<HTMLElement>('[data-cb]');
+  // Not inside the store preview of the panel, which is the page in a frame or a draft.
+  if (root && self === top && !new URLSearchParams(location.search).has('borrador')) {
+    const fab = root.querySelector<HTMLButtonElement>('.cb-fab')!, chat = root.querySelector<HTMLDialogElement>('dialog')!, phone = matchMedia('(max-width:640px),(max-height:480px)');
+    let ready: Promise<unknown> | undefined;
+    root.hidden = false;
+    fab.addEventListener('click', async () => {
+      if (chat.open) { chat.close(); return; }
+      // On phones it covers the screen, so the page behind must not take the focus.
+      if (phone.matches) chat.showModal(); else chat.show();
+      fab.setAttribute('aria-expanded', 'true'); root.classList.add('is-open');
+      ready ??= import('../scripts/chatbot/widget').then(m => m.startChat(chat)).catch(() => {
+        ready = undefined; chat.querySelector('[data-cb-log]')!.textContent = 'No se pudo abrir el chat. Revisa tu conexión, ciérralo y vuelve a intentarlo.';
+      });
+      await ready; if (chat.open) chat.querySelector('input')!.focus({ preventScroll: true });
+    });
+    chat.addEventListener('close', () => { fab.setAttribute('aria-expanded', 'false'); root.classList.remove('is-open'); fab.focus({ preventScroll: true }); });
+    chat.addEventListener('keydown', e => { if (e.key === 'Escape') { e.preventDefault(); chat.close(); } });
+    chat.querySelector('[data-cb-close]')!.addEventListener('click', () => chat.close());
+    // A window that changes to phone size, or back, keeps the conversation and takes the right form.
+    phone.addEventListener('change', () => { if (chat.open) chat.close(); });
+  }
+</script>

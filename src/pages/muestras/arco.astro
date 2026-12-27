@@ -2,30 +2,13 @@
 import SampleLayout from '../../components/samples/SampleLayout.astro';
 import Photo from '../../components/samples/Photo.astro';
 import Logo from '../../components/samples/Logo.astro';
+import { address, features, hours, payments, reviews, team, treatments, urgencyPhone } from '../../data/samples/arco';
 const S = 'arco';
-const treatments = [
-  { id: 'valoracion', t: 'Valoración y limpieza', d: 'Diagnóstico completo, radiografía panorámica y profilaxis.', p: 'Gratis la primera vez', i: 'M9 11l3 3 8-8M20 12v7a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h9' },
-  { id: 'ortodoncia', t: 'Ortodoncia', d: 'Brackets estéticos y alineadores invisibles con plan digital.', p: 'Desde $180.000 / mes', i: 'M3 12h18M6 8v8M10 8v8M14 8v8M18 8v8' },
-  { id: 'estetica', t: 'Diseño de sonrisa', d: 'Carillas de resina o porcelana diseñadas a tu medida.', p: 'Desde $450.000 por diente', i: 'M4 10c2 6 14 6 16 0M8 4l1 2M16 4l-1 2M12 3v3' },
-  { id: 'implantes', t: 'Implantes', d: 'Reemplazo de piezas con implantes de titanio y corona.', p: 'Desde $3.200.000', i: 'M12 2v6M8 8h8l-1 5H9zM10 13l1 9h2l1-9' },
-  { id: 'blanqueamiento', t: 'Blanqueamiento', d: 'Hasta ocho tonos más claros en una sesión de consultorio.', p: '$690.000', i: 'M12 3l1.8 4.6L18 9l-4.2 1.4L12 15l-1.8-4.6L6 9l4.2-1.4zM19 15l.8 2 2 .8-2 .8-.8 2-.8-2-2-.8 2-.8z' },
-  { id: 'ninos', t: 'Odontopediatría', d: 'Consultas tranquilas para niños desde el primer diente.', p: 'Desde $90.000', i: 'M12 21a8 8 0 1 0 0-16 8 8 0 0 0 0 16zM9 11h.01M15 11h.01M9 15c1.5 1.5 4.5 1.5 6 0' },
-];
-const team = [
-  { slot: 'dra-salazar', n: 'Dra. Camila Salazar', r: 'Rehabilitación oral · Directora', y: '18 años de experiencia' },
-  { slot: 'dr-ortiz', n: 'Dr. Andrés Ortiz', r: 'Ortodoncia y alineadores', y: '11 años de experiencia' },
-  { slot: 'dra-mejia', n: 'Dra. Valentina Mejía', r: 'Odontopediatría', y: '7 años de experiencia' },
-];
-const reviews = [
-  ['Me daba pánico el odontólogo y salí de la valoración riéndome. Explican todo antes de hacerlo.', 'Paula R.', 'Ortodoncia invisible'],
-  ['Me hicieron el implante y la corona en los tiempos que prometieron. Cero sorpresas en el precio.', 'Jorge A.', 'Implantes'],
-  ['Mi hijo de cuatro años pregunta cuándo vuelve. Eso lo dice todo.', 'Natalia G.', 'Odontopediatría'],
-];
 ---
 <SampleLayout slug={S} title="Arco Odontología — Sonríe con confianza" description="Clínica odontológica en Cali: ortodoncia, diseño de sonrisa, implantes y odontopediatría. Agenda tu cita en línea." theme="#1C5DB0"
   fonts={[{ family: 'Plus Jakarta Sans', file: 'plus-jakarta-sans-latin-800-normal.woff2', weight: 800 }, { family: 'Nunito Sans', file: 'nunito-sans-latin-400-normal.woff2', weight: 400 }, { family: 'Plus Jakarta Sans', file: 'plus-jakarta-sans-latin-600-normal.woff2', weight: 600 }, { family: 'Nunito Sans', file: 'nunito-sans-latin-700-normal.woff2', weight: 700 }]}>
   <div class="ar">
-    <div class="ar-top"><span>Lun a vie 7 a. m. – 7 p. m. · Sáb 8 a. m. – 1 p. m.</span><a href="#cita" data-order="Hola, Arco Odontología. Tengo una urgencia dental y necesito atención hoy.">Urgencias: 315 000 0000</a></div>
+    <div class="ar-top"><span>{hours}</span><a href="#cita" data-order="Hola, Arco Odontología. Tengo una urgencia dental y necesito atención hoy.">Urgencias: {urgencyPhone}</a></div>
     <header class="ar-head">
       <a href="#inicio" aria-label="Arco Odontología, inicio"><Logo brand={S} height={40} /></a>
       <nav aria-label="Secciones"><a href="#tratamientos">Tratamientos</a><a href="#equipo">Equipo</a><a href="#opiniones">Opiniones</a></nav>
@@ -51,7 +34,7 @@ const reviews = [
       <section class="ar-clinic">
         <Photo site={S} slot="consultorio" ratio="3/2" alt="Consultorio odontológico moderno y luminoso" sizes="(max-width: 880px) 100vw, 50vw" class="ar-clinic-img" />
         <div data-reveal><p class="ar-over">La clínica</p><h2>Tecnología que se nota en la silla</h2>
-          <ul class="ar-checks"><li>Radiografía digital con 90 % menos radiación</li><li>Escáner intraoral: sin moldes de pasta</li><li>Esterilización certificada en cada cita</li><li>Parqueadero y acceso para sillas de ruedas</li></ul></div>
+          <ul class="ar-checks">{features.map(f => <li>{f}</li>)}</ul></div>
       </section>
 
       <section class="ar-section" id="equipo" aria-labelledby="team-t">
@@ -62,7 +45,7 @@ const reviews = [
       <section class="ar-section ar-reviews" id="opiniones" aria-labelledby="rev-t">
         <div class="ar-title" data-reveal><p class="ar-over">Opiniones</p><h2 id="rev-t">Lo que dicen nuestros pacientes</h2></div>
         <div class="ar-grid">{reviews.map(([q, n, t]) => <figure data-reveal><p class="ar-stars" aria-label="5 de 5 estrellas">★★★★★</p><blockquote>“{q}”</blockquote><figcaption><b>{n}</b> · {t}</figcaption></figure>)}</div>
-        <p class="ar-partners" data-reveal>Atendemos con medicina prepagada, pólizas de salud y planes empresariales. Financiación hasta en 24 cuotas.</p>
+        <p class="ar-partners" data-reveal>{payments}</p>
       </section>
 
       <section class="ar-book" id="cita" aria-labelledby="cita-t">
@@ -77,7 +60,7 @@ const reviews = [
         </form>
       </section>
     </main>
-    <footer class="ar-foot"><Logo brand={S} variant="logo-inversa" height={36} /><p>Carrera 100 # 16-20, consultorio 302 · Cali</p><p>Habilitada por la Secretaría de Salud · Registro de ejemplo</p></footer>
+    <footer class="ar-foot"><Logo brand={S} variant="logo-inversa" height={36} /><p>{address}</p><p>Habilitada por la Secretaría de Salud · Registro de ejemplo</p></footer>
   </div>
 </SampleLayout>
 

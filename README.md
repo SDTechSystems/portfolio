@@ -8,13 +8,15 @@ Portafolio de software y desarrollo web de SD Tech Systems. Presenta soluciones 
 
 ## Proyectos y demostraciones
 
-La portada muestra primero las páginas web, luego las marcas y después el software a medida. Los proyectos de software se presentan como ejemplos de lo que se puede hacer: para qué sirven, para quién y qué se puede adaptar. No muestran versión ni estado de desarrollo.
+La portada muestra primero las páginas web, luego las marcas, después el software a medida y los chatbots. Los proyectos de software se presentan como ejemplos de lo que se puede hacer: para qué sirven, para quién y qué se puede adaptar. No muestran versión ni estado de desarrollo.
 
 La sección [Páginas web](https://sdtechsystems.dev/es/paginas/) reúne 15 sitios de ejemplo: seis landing pages, cuatro tiendas online, tres páginas con sistema (inmobiliaria con buscador, hotel con reservas y panel de tienda) y dos sitios a medida. Cada muestra usa una marca de la sección Marcas y vive en `/muestras/<marca>/` (código en `src/pages/muestras/`, datos en `src/data/sites.ts` y `src/data/samples/`). Las fotos se generan aparte y se convierten con `node tools/sample-sites/convert.mjs` (ver `tools/sample-sites/images.json`); mientras falte una foto, la página muestra un espacio en blanco con la misma proporción. Las portadas de la galería salen de `node tools/sample-sites/covers.cjs <url-del-preview>`.
 
 Pompón, Villa Serena, Hacienda Magnolia y Castelar incluyen una base de datos de ejemplo: los pedidos, inmuebles, reservas y solicitudes se guardan solo en el navegador del visitante (`localStorage`, claves `sd-muestra:*`, en `src/scripts/sample-db.ts`). Nada se envía ni se cobra.
 
 El [panel de tienda](https://sdtechsystems.dev/muestras/pompon/panel/) maneja la tienda Pompón: productos con foto propia, banners con fechas, páginas por bloques, pedidos y apariencia. Los cambios quedan en un borrador que se ve al lado, en la misma tienda, y llegan a la tienda al publicar. El contenido inicial está en `src/data/samples/pompon.ts`; la tienda y la vista previa se dibujan con `src/scripts/pompon-view.ts`, y el panel está en `src/scripts/pompon-panel/`.
+
+La sección [Chatbots](https://sdtechsystems.dev/es/chatbots/) explica el servicio, cuánto cuesta y permite escribirle a trece negocios de ejemplo. Cada uno tiene también su chat en su página de muestra. Los chats responden con textos preparados y una IA pequeña interpreta las preguntas indirectas. El asistente de SD Tech Systems, en las páginas del portafolio, redacta sus respuestas con una biblioteca propia y prepara un resumen para WhatsApp. Los dos usan un servicio en Cloudflare (`worker/`) dentro de su capa gratuita; si no está disponible, siguen con respuestas preparadas. Cómo se editan está en la [guía de configuración](docs/CONFIGURACION.md#chatbots).
 
 Las demostraciones permiten agendar citas, tomar pedidos en un restaurante, armar cotizaciones, llevar órdenes de servicio, controlar gastos, recorrer una caja, administrar inventario de ejemplo, explorar asistentes locales, navegar un catálogo de televisión y conocer el concepto de TaskTone. La muestra de invitación incluye una web completa con historia, eventos y confirmación de asistencia simulada.
 
@@ -64,7 +66,7 @@ El catálogo Nintendo Switch se retiró en noviembre de 2026; su código complet
 - [Funcionamiento de las demos](docs/DEMOS_SOFTWARE.md).
 - [Vista móvil](docs/preview-mobile.png) y [copia navegable sin instalación](docs/vista-previa.zip): se descomprime y se abre `index.html` con doble clic. Para regenerarla, compilar con `npm run build` y ejecutar `node tools/vista-previa/build.mjs` (requiere el comando `zip`).
 
-Para comprobar las demos, instalar Chromium con `npx playwright install chromium`, compilar con `npm run build` y ejecutar `npm run test:demos`.
+Para comprobar las demos, instalar Chromium con `npx playwright install chromium`, compilar con `npm run build` y ejecutar `npm run test:demos`. Los chatbots se comprueban con `npm run test:chatbots`.
 
 ## Licencia
 

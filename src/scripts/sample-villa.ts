@@ -1,10 +1,9 @@
 import { $, $$, amount, box, button, fill, formError, node, notice } from './demo-core';
-import { cop, isCount, isText, onOtherTab, openTable } from './sample-db';
-import { cities, homes, photos, types, type Home } from '../data/samples/villa-serena';
+import { cop, onOtherTab, openTable } from './sample-db';
+import { photos, type Home } from '../data/samples/villa-serena';
+import { table } from './villa-db';
 import { initSampleDialogs } from './sample-ui';
 const base = import.meta.env.BASE_URL;
-const table = openTable<Home>('villa-serena:inmuebles', 1, () => homes.map(h => ({ ...h })), h =>
-  [h.title, h.area, h.text].every(isText) && ['Venta', 'Arriendo'].includes(h.deal) && types.includes(h.type) && cities.includes(h.city) && h.photo in photos && [h.price, h.rooms, h.baths, h.m2, h.parking].every(isCount) && typeof h.live === 'boolean');
 const favs = openTable<{ id: string }>('villa-serena:favoritos', 1, () => [], () => true);
 /** Pesos typed as 1.850.000.000, $1850000000 or 1850000000. NaN when it is not a whole positive number. */
 const pesos = (v: string) => { const d = v.replace(/[\s.$]/g, ''); return /^\d{1,12}$/.test(d) ? Number(d) : NaN; };

@@ -1,0 +1,15 @@
+{
+  // Service of the chatbots of sdtechsystems.dev. How to publish it: docs/CONFIGURACION.md, "Chatbots".
+  "name": "sdtech-chatbots",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-12-01",
+  "workers_dev": true,
+  "preview_urls": false,
+  "ai": { "binding": "AI" },
+  // Counts what was spent today. It keeps numbers, never messages.
+  "durable_objects": { "bindings": [{ "name": "QUOTA", "class_name": "Quota" }] },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Quota"] }],
+  "ratelimits": [{ "name": "PER_MINUTE", "namespace_id": "4471", "simple": { "limit": 30, "period": 60 } }],
+  // Messages are not logged.
+  "observability": { "enabled": false }
+}
