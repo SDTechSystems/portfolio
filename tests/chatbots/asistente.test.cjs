@@ -29,6 +29,8 @@ const reply = (text, more = {}) => ({ text, options: [], link: "", close: "no", 
 const summary = { summary: { business: "Panadería en Cali", need: "Recibir pedidos en una página", details: ["Hoy usa WhatsApp"], open: ["Valor"] } };
 /** The site can have the AI of the assistant off (src/data/chatbots/service.ts); most tests are about it being on. */
 const open = async (page, ai = 'on') => { await page.locator('#sa-chat').evaluate((d, v) => { d.dataset.writer = v; }, ai); await page.locator(".sa-fab").click(); await page.waitForFunction(() => document.activeElement?.id === "sa-input" && document.querySelector("[data-sa] .cb-bot")); };
+/** Every script asked for from now on takes a while, as in a slow connection. */
+const slowScripts = (page) => page.route(/_astro\/.*\.js/, async (route) => { await new Promise((r) => setTimeout(r, 700)); await route.continue(); });
 const bots = (page) => page.locator("[data-sa] .cb-bot:not(.cb-dots)");
 const ask = async (page, text) => { const n = await bots(page).count(); await page.fill("#sa-input", text); await page.keyboard.press("Enter"); await bots(page).nth(n).waitFor(); return bots(page).nth(n).locator(".cb-text").innerText(); };
 const message = async (page) => { await page.waitForFunction(() => document.querySelector(".sa-sum:not([aria-busy]) a")); return new URL(await page.locator(".sa-sum a").getAttribute("href")).searchParams.get("text"); };
@@ -97,4 +99,10 @@ test("is in the pages of the portfolio, not in the forms or the sample sites", a
 test("with the AI off it sends nothing, answers what it has ready and still hands over", () => visit("es/", {}, async (page, asked) => {
   await open(page, "off"); assert.match(await ask(page, "¿Cuánto cuesta un chatbot?"), /\$150\.000/); await ask(page, "qué opinas de los volcanes");
   assert.match(await message(page), /volcanes/); assert.equal(await page.locator(".sa-off").count(), 0); assert.equal(asked.length, 0);
+}));
+
+test("a message sent before the chat finishes loading waits and is answered", () => visit("es/", {}, async (page) => {
+  await slowScripts(page); await page.locator(".sa-fab").click(); await page.fill("#sa-input", "¿Cuánto cuesta un chatbot?"); await page.keyboard.press("Enter");
+  assert.equal(await page.inputValue("#sa-input"), "¿Cuánto cuesta un chatbot?"); await bots(page).nth(1).waitFor();
+  assert.match(await bots(page).nth(1).innerText(), /\$150\.000/); assert.equal(await page.locator("[data-sa] .cb-me").count(), 1); assert.equal(await page.inputValue("#sa-input"), "");
 }));

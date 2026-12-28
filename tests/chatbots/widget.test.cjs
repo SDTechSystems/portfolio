@@ -173,3 +173,12 @@ if (!process.env.CHAT_TEST_SITES || SITES.includes("none")) {
     await open(page); assert.match(await ask(page, "¿cuánto cuesta el envío?"), /envío/i); await ask(page, "tienen algo de unicornios"); assert.equal(asked.length, 1);
   }));
 }
+
+test("a message sent, or only written, before the chat finishes loading is not lost", async () => {
+  for (const send of [true, false]) await visit("muestras/arco/", {}, async (page) => {
+    await page.route(/_astro\/.*\.js/, async (route) => { await new Promise((r) => setTimeout(r, 700)); await route.continue(); });
+    await page.locator(".cb-fab").click(); await page.fill("#cb-input", "¿Dónde quedan?"); if (send) await page.keyboard.press("Enter");
+    await page.locator(".cb-bot:not(.cb-dots)").nth(send ? 1 : 0).waitFor();
+    assert.equal(await page.locator(".cb-me").count(), send ? 1 : 0); assert.equal(await page.inputValue("#cb-input"), send ? "" : "¿Dónde quedan?");
+  });
+});

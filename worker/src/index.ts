@@ -11,7 +11,7 @@ export { Quota };
 type Env = { AI: { run: (model: string, body: unknown) => Promise<any> }; QUOTA: DurableObjectNamespace<Quota>; PER_MINUTE: { limit: (o: { key: string }) => Promise<{ success: boolean }> } };
 
 const ORIGINS = new Set(['https://sdtechsystems.dev', 'https://www.sdtechsystems.dev']);
-const WRITER = '@cf/zai-org/glm-4.7-flash', EMBEDDER = '@cf/baai/bge-m3';
+const WRITER = '@cf/google/gemma-4-26b-a4b-it', EMBEDDER = '@cf/baai/bge-m3';
 /** Set aside for each question before asking; it is corrected with the real cost afterwards. */
 const HOLD = { interpret: 9, answer: 60, summary: 30 };
 const raw = Uint8Array.from(atob(vectorData.data), c => c.charCodeAt(0));
@@ -26,6 +26,19 @@ function conversation(list: unknown): Turn[] | undefined {
   const turns = list.slice(-12).map((t): Turn => ({ role: t?.role === 'assistant' ? 'assistant' : 'user', text: clean(t?.text, t?.role === 'assistant' ? 900 : 500) })).filter(t => t.text);
   while (turns[0]?.role === 'assistant') turns.shift();
   return turns.length ? turns : undefined;
+}
+
+const spentAll = (e: unknown) => /4006|daily free allocation/.test(String(e));
+/** The model now and then hangs or answers something that cannot be read. Then it is asked once more, and the first good answer wins. */
+function soonest<T>(work: () => Promise<T | undefined>, patience = 7000) {
+  return new Promise<T | undefined>((resolve, reject) => {
+    let running = 0, again = false, error: unknown;
+    const run = () => { running++; work().then(r => r ? done(r) : end(), e => { error = e; if (spentAll(e)) { clearTimeout(late); reject(e); } else end(); }); };
+    const more = () => { if (!again) { again = true; run(); } };
+    const done = (r: T) => { clearTimeout(late); resolve(r); };
+    const end = () => { running--; more(); if (!running) error ? reject(error) : resolve(undefined); };
+    const late = setTimeout(more, patience); run();
+  });
 }
 
 export default {
@@ -51,7 +64,7 @@ export default {
       try { return await work((answer, otherwise) => { real += Number(answer?.usage?.neurons) || otherwise; return answer; }); }
       // Without details: the error could repeat part of the message.
       // 4006: the free AI of the whole account is used up, so the pages should wait longer before asking again.
-      catch (e) { return /4006|daily free allocation/.test(String(e)) ? json({ error: 'quota' }, 429, allowed) : json({ error: 'ai' }, 503, allowed); }
+      catch (e) { return spentAll(e) ? json({ error: 'quota' }, 429, allowed) : json({ error: 'ai' }, 503, allowed); }
       finally { await quota.settle(use!, ticket, real - hold); }
     }
 
@@ -69,14 +82,14 @@ export default {
     const turns = conversation(body?.messages), lang: Lang = body?.lang === 'en' ? 'en' : 'es';
     if (!turns) return json({ error: 'text' }, 400, allowed);
     if (body?.summary === true) return within(HOLD.summary, async cost => {
-      const summary = parseSummary(cost(await env.AI.run(WRITER, summaryPrompt(turns, lang)), HOLD.summary), turns);
+      const summary = await soonest(async () => parseSummary(cost(await env.AI.run(WRITER, summaryPrompt(turns, lang)), HOLD.summary), turns));
       return summary ? json({ summary }, 200, allowed) : json({ error: 'ai' }, 503, allowed);
     });
     if (turns.at(-1)!.role !== 'user') return json({ error: 'text' }, 400, allowed);
     return within(HOLD.answer, async cost => {
       const [query] = cost(await env.AI.run(EMBEDDER, { text: [search(turns)] }), .1).data as number[][], size = Math.hypot(...query);
       const found = nearest(query.map(n => n / size), vectors).map(f => f.card);
-      const ask = async (extra = '') => parse(cost(await env.AI.run(WRITER, prompt(turns, found, lang, extra)), HOLD.answer / 2));
+      const ask = (extra = '') => soonest(async () => parse(cost(await env.AI.run(WRITER, prompt(turns, found, lang, extra)), HOLD.answer / 2)));
       let reply = await ask();
       if (!reply) return json({ error: 'ai' }, 503, allowed);
       let wrong = invented(reply, turns, found);
