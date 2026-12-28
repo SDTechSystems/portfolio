@@ -17,7 +17,7 @@ async function talk(model, turns, lang = "es") {
 }
 module.exports = { ...a, ask, talk };
 if (require.main === module) (async () => {
-  const [model = "@cf/zai-org/glm-4.7-flash", file = "./frases/asistente.json"] = process.argv.slice(2), list = require(path.resolve(__dirname, file));
+  const [model = "@cf/google/gemma-4-26b-a4b-it", file = "./frases/asistente.json"] = process.argv.slice(2), list = require(path.resolve(__dirname, file));
   const out = Array(list.length); let next = 0, neurons = 0, ms = 0;
   await Promise.all([...Array(6)].map(async () => { for (let i; (i = next++) < list.length;) {
     const { lang = "es", dice } = list[i], turns = dice.map((text, n) => ({ role: n % 2 ? "assistant" : "user", text }));

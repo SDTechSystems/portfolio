@@ -112,3 +112,26 @@ test("the prices and links are the same everywhere", () => {
   for (const r of a.ready) for (const lang of ["es", "en"]) assert.deepEqual(a.figures(r[lang]).filter((f) => !known.has(f)), [], r[lang]);
   assert.deepEqual(Object.keys(a.places).sort(), Object.keys(a.LINKS).sort());
 });
+
+test("the assistant is asked once more when it hangs or answers something unreadable", async (t) => {
+  const bad = { choices: [{ message: { content: '{"respuesta":"Hola' } }], usage: { neurons: 12 } };
+  const broken = setup(writer(bad, says("Hola, cuéntame."))); assert.equal((await broken.post("/asistente", hi)).body.text, "Hola, cuéntame."); assert.equal(broken.calls.length, 3);
+  const never = setup(writer(bad)); assert.equal((await never.post("/asistente", hi)).status, 503); assert.equal(never.calls.length, 3, "only once more");
+  const over = setup((m) => { if (m.includes("bge")) return { data: [Array(1024).fill(0.03)] }; throw new Error("AiError 4006"); }); assert.equal((await over.post("/asistente", hi)).status, 429); assert.equal(over.calls.length, 2, "without quota it does not insist");
+  t.mock.timers.enable({ apis: ["setTimeout"] });
+  const slow = setup(writer(new Promise(() => {}), says("Ya estoy."))), wait = slow.post("/asistente", hi);
+  while (slow.calls.length < 2) await new Promise((r) => setImmediate(r));
+  t.mock.timers.tick(7000); assert.equal((await wait).body.text, "Ya estoy."); assert.equal(slow.calls.length, 3);
+});
+
+test("when the answer speaks of the summary, the page shows the button to send it", () => {
+  assert.equal(a.parse(says("Puedes enviarle un resumen a Juan por WhatsApp.")).close, "duda"); assert.equal(a.parse(says("You can send Juan a summary on WhatsApp.")).close, "duda");
+  assert.equal(a.parse(says("Un chatbot responde por ti.")).close, "no"); assert.equal(a.parse(says("Te preparo el resumen para Juan.", { cierre: "listo" })).close, "listo");
+});
+
+test("it does not say that there are no discounts or free trials: the owner decides that", () => {
+  const read = (text) => a.parse(says(text));
+  for (const text of ["La página se cotiza y no tenemos descuentos por comprar otros servicios. ¿Qué vendes?", "No manejamos periodos de prueba gratuitos. ¿Qué vendes?"]) assert.deepEqual([read(text).text, read(text).close], ["¿Qué vendes? Eso lo decide Juan.", "duda"]);
+  assert.equal(read("We don't offer free trials.").text, "Juan decides that.");
+  for (const text of ["No puedo confirmar descuentos. Eso lo decide Juan.", "La asesoría no tiene costo.", "No hacemos reparación de equipos."]) assert.equal(read(text).text, text);
+});

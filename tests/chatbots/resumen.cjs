@@ -1,6 +1,6 @@
 // Reads the summaries the assistant writes for Juan, to see that they only say what the visitor said. Spends free quota.
 //   CLOUDFLARE_ACCOUNT_ID=… CLOUDFLARE_API_TOKEN=… node tests/chatbots/resumen.cjs [model]
-const { ask, summaryPrompt, parseSummary } = require("./asistente.cjs"), model = process.argv[2] ?? "@cf/zai-org/glm-4.7-flash";
+const { ask, summaryPrompt, parseSummary } = require("./asistente.cjs"), model = process.argv[2] ?? "@cf/google/gemma-4-26b-a4b-it";
 const talks = [
   ["tengo una veterinaria en Pereira y quiero una página", "¿Quieres que la gente pida cita desde la página o que te escriba por WhatsApp?", "cita desde la página. un amigo me dijo que salía en 300 mil", "El valor lo confirma Juan según lo que necesites. Por ejemplo, una tienda en línea cuesta más. ¿Ya tienes logo?", "sí, tengo logo pero borroso. la necesito para el 15 de enero", "Se puede redibujar. La fecha la confirma Juan.", "listo, quiero empezar"],
   ["hola", "Hola, ¿a qué te dedicas?", "quiero el bot de 250 para mi barbería", "Es de IA básica, $250.000 en un pago único. Te preparo el resumen."],
