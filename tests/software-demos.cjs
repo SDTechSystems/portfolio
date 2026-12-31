@@ -711,15 +711,15 @@ async function testRoadmap() {
 
 // Sample websites: /paginas/ gallery, the sample sites, the phone menu, the store carts and the sample databases.
 async function testSampleSites() {
-  const samples = ["brasa-brava", "sereno", "aurelia", "orbita", "arco", "la-navaja", "michi-firulais", "ebano", ...Object.keys(flows.sites)];
+  const samples = ["el-tranvia", "brasa-brava", "sereno", "aurelia", "orbita", "arco", "la-navaja", "michi-firulais", "ebano", ...Object.keys(flows.sites)];
   for (const lang of ["es", "en"]) {
     const context = await browser.newContext({ reducedMotion: "reduce" });
     const page = await context.newPage();
     const errors = [];
     page.on("pageerror", (e) => errors.push(e.message));
     await page.goto(`${base}${lang}/paginas/`);
-    assert.equal(await page.locator(".site-card").count(), 15, `${lang}: gallery lists 15 websites`);
-    for (const [kind, n] of [["landing", 6], ["store", 4], ["system", 3], ["custom", 2]]) {
+    assert.equal(await page.locator(".site-card").count(), 16, `${lang}: gallery lists 16 websites`);
+    for (const [kind, n] of [["landing", 7], ["store", 4], ["system", 3], ["custom", 2]]) {
       await page.locator(`[data-site-filter="${kind}"]`).click();
       assert.equal(await page.locator(".site-card:not([hidden])").count(), n, `${lang}: filter ${kind}`);
     }
@@ -779,7 +779,7 @@ async function testSampleSites() {
       const trigger = page.locator("[data-order]:visible, form button[type=submit]").first();
       await trigger.click();
     }
-    if (["michi-firulais", "ebano", "brasa-brava", "aurelia", "la-navaja"].includes(slug)) {
+    if (["el-tranvia", "michi-firulais", "ebano", "brasa-brava", "aurelia", "la-navaja"].includes(slug)) {
       assert.ok(await page.locator("#sd-order").evaluate((d) => d.open), `${slug}: order preview opens`);
       assert.ok((await page.locator("#sd-order-text").innerText()).length > 20, `${slug}: order message`);
     }

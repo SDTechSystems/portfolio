@@ -6,7 +6,7 @@ const sharp = require("sharp");
 const path = require("node:path");
 const base = process.argv[2] || "http://localhost:4321/";
 const only = process.argv.slice(3);
-const sites = ["brasa-brava", "sereno", "aurelia", "orbita", "arco", "la-navaja", "michi-firulais", "ebano", "pompon", "pompon-panel", "villa-serena", "hacienda-magnolia", "fosforo", "castelar"].filter((s) => !only.length || only.includes(s));
+const sites = ["el-tranvia", "brasa-brava", "sereno", "aurelia", "orbita", "arco", "la-navaja", "michi-firulais", "ebano", "pompon", "pompon-panel", "villa-serena", "hacienda-magnolia", "fosforo", "castelar"].filter((s) => !only.length || only.includes(s));
 // Pages that are not at /muestras/<site>/.
 const special = { "pompon-panel": { path: "pompon/panel", file: "pompon/portada-panel.webp" } };
 (async () => {
