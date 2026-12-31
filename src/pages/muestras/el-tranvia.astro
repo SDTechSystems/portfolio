@@ -21,6 +21,15 @@ const floats: Float[] = [
   { img: 'hoja-3', x: 78, y: 76, z: 0.7, s: 110, r: 160 }, { img: 'cereza-3', x: 61, y: 90, z: 1.25, s: 84, r: -20 },
   ...drinks.flatMap(d => accents[d.id].map((a, i) => ({ img: a, for: d.id, ...(i ? { x: 67, y: 64, z: 1.3, s: 124, r: 18 } : { x: 36, y: 22, z: 1.2, s: 108, r: -16 }) }))),
 ];
+// Pieces that sit in front of (tz above 0) or behind the product, so they shift when it turns.
+const deepCup = [
+  { img: 'grano-2', x: 84, y: 66, w: 19, tz: 150, r: 30 }, { img: 'cereza-1', x: 6, y: 74, w: 16, tz: 110, r: -12 },
+  { img: 'grano-5', x: 90, y: 24, w: 13, tz: -150, r: -40 }, { img: 'hoja-2', x: 2, y: 30, w: 26, tz: -170, r: 24 },
+];
+const deepBag = [
+  { img: 'grano-1', x: 12, y: 18, w: 13, tz: 140, r: -20 }, { img: 'cereza-1', x: 90, y: 80, w: 15, tz: 170, r: 14 }, { img: 'grano-6', x: 10, y: 86, w: 17, tz: 110, r: 40 },
+  { img: 'hoja-3', x: 92, y: 20, w: 24, tz: -160, r: 150 }, { img: 'grano-3', x: 4, y: 52, w: 11, tz: -130, r: 70 },
+];
 const palette = drinks.map(d => `.et[data-drink="${d.id}"]{--bg:${d.bg};--deep:${d.deep};--ink:${d.ink};--soft:${d.soft};--pop:${d.pop};--pop-ink:${d.popInk}}`).join('');
 ---
 <SampleLayout slug={S} title="El Tranvía Café — café frío y café de origen" description="Café frío en vaso, hecho al momento, y café de especialidad en bolsa de tres orígenes colombianos." theme={first.bg}
@@ -44,9 +53,11 @@ const palette = drinks.map(d => `.et[data-drink="${d.id}"]{--bg:${d.bg};--deep:$
             {floats.map((f, i) => <span class="et-float" data-for={f.for} style={`--x:${f.x}%;--y:${f.y}%;--z:${f.z};--s:${f.s};--r:${f.r}deg;--t:${7 + (i * 3) % 5}s;--dl:${-(i * 1.7) % 6}s;z-index:${f.z < 1 ? 1 : 3}`}><img src={img(f.img)} alt="" width={f.s} height={f.s} loading={f.for && f.for !== first.id ? 'lazy' : 'eager'} decoding="async" /></span>)}
             <div class="et-cup">
               <div class="et-tilt">
+                {deepCup.map(d => <img class="et-deep" src={img(d.img)} alt="" width="120" height="120" decoding="async" style={`--x:${d.x}%;--y:${d.y}%;--w:${d.w}%;--tz:${d.tz}px;--r:${d.r}deg`} />)}
                 {[0, 1].map(n => <div class:list={['et-item', { 'is-on': n === 0 }]}>
                   <img class="et-cup-img" src={n === 0 ? img(`vaso-${first.id}`) : undefined} srcset={n === 0 ? `${img(`vaso-${first.id}-sm`)} 480w, ${img(`vaso-${first.id}`)} 880w` : undefined} sizes="(max-width: 860px) 70vw, 40vw" alt="" width="880" height="1325" fetchpriority={n === 0 ? 'high' : undefined} decoding="async" />
                   <img class="et-sticker" src={`${base}marcas/${S}/logo-simbolo.svg`} alt="" width="92" height="96" />
+                  <div class="et-spin" aria-hidden="true"><i></i><i></i></div>
                 </div>)}
               </div>
             </div>
@@ -93,11 +104,14 @@ const palette = drinks.map(d => `.et[data-drink="${d.id}"]{--bg:${d.bg};--deep:$
         <div class="et-bag-grid">
           <div class="et-bag-stage" data-bag-stage>
             <div class="et-bag-tilt">
+              {deepBag.map(d => <img class="et-deep" src={img(d.img)} alt="" width="120" height="120" loading="lazy" decoding="async" style={`--x:${d.x}%;--y:${d.y}%;--w:${d.w}%;--tz:${d.tz}px;--r:${d.r}deg`} />)}
               {origins.map((o, i) => <div class:list={['et-bag', { 'is-on': i === 0 }]} data-for={o.id} style={`--c:${o.color}`}>
                 <img src={img(`bolsa-${o.id}`)} alt={`Bolsa de café ${o.name}`} width="760" height="950" loading="lazy" decoding="async" />
                 <div class="et-label" aria-hidden="true"><img src={`${base}marcas/${S}/logo-simbolo.svg`} alt="" width="46" height="48" /><b>El Tranvía</b><strong>{o.name}</strong><span>{o.process} · {o.altitude}</span><em>{o.notes.map(n => n.label).join(' · ')}</em><i>Café de origen · 250 g</i></div>
+                <div class="et-spin" aria-hidden="true"><i></i><i></i></div>
               </div>)}
             </div>
+            <p class="et-hint" aria-hidden="true"><span>↔</span> Arrástrala para girarla</p>
           </div>
           <div class="et-bag-info">
             <div class="et-tabs" role="group" aria-label="Elige el origen">{origins.map((o, i) => <button type="button" data-origin-go={o.id} aria-pressed={i === 0 ? 'true' : 'false'} style={`--c:${o.color}`}>{o.name}</button>)}</div>
@@ -153,7 +167,31 @@ const palette = drinks.map(d => `.et[data-drink="${d.id}"]{--bg:${d.bg};--deep:$
   const stage = root.querySelector<HTMLElement>('.et-stage')!;
   const config = root.querySelector<HTMLElement>('.et-config')!;
   const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const clamp = (n: number, max: number) => Math.max(-max, Math.min(max, n));
   const base = root.querySelector<HTMLImageElement>('.et-cup-img')!.src.replace(/vaso-[a-z]+(-sm)?\.webp.*$/, '');
+
+  // ---- Turn photos ----------------------------------------------------------------------------
+  // A product with a strip of photos taken around it (left side … front … right side) shows the
+  // photo that matches its turn, blending neighbours so the turn has no steps. The rest lean flat.
+  const STRIPS = ['vaso-coldbrew', 'bolsa-huila'], FRAMES = 11;
+  const ready = new Map<string, Promise<boolean>>();
+  function strip(el: HTMLElement, name: string) {
+    if (calm || !STRIPS.includes(name)) return;
+    const url = `${base}${name}-giro.webp`;
+    if (!ready.has(name)) ready.set(name, new Promise(done => { const im = new Image(); im.onload = () => done(true); im.onerror = () => done(false); im.src = url; }));
+    el.dataset.strip = name;
+    ready.get(name)!.then(ok => {
+      if (!ok || el.dataset.strip !== name) return;
+      el.querySelectorAll<HTMLElement>('.et-spin i').forEach(i => { i.style.backgroundImage = `url("${url}")`; });
+      el.classList.add('has-spin');
+    });
+  }
+  function turnTo(el: HTMLElement | null, deg: number) {
+    const spin = el?.querySelector<HTMLElement>('.et-spin');
+    if (!spin || !el!.classList.contains('has-spin')) return;
+    const f = (1 - clamp(deg / 30, 1)) * (FRAMES - 1) / 2, a = Math.min(FRAMES - 2, Math.floor(f));
+    spin.style.setProperty('--a', String(a)); spin.style.setProperty('--k', (f - a).toFixed(3));
+  }
 
   // ---- Drink on stage -------------------------------------------------------------------------
   const items = [...root.querySelectorAll<HTMLElement>('.et-item')];
@@ -174,14 +212,16 @@ const palette = drinks.map(d => `.et[data-drink="${d.id}"]{--bg:${d.bg};--deep:$
     // The cup that is off stage takes the new photo, waits for it to load and then swaps places.
     const incoming = items.find(i => i !== onStage)!, photo = incoming.querySelector<HTMLImageElement>('.et-cup-img')!;
     incoming.className = `et-item is-pre-${dir > 0 ? 'r' : 'l'}`;
+    delete incoming.dataset.strip;
     photo.srcset = `${base}vaso-${id}-sm.webp 480w, ${base}vaso-${id}.webp 880w`;
     photo.src = `${base}vaso-${id}.webp`;
     try { await photo.decode(); } catch { /* shown as soon as it arrives */ }
     if (mine !== turn) return;
     void incoming.offsetWidth;
-    onStage.className = `et-item is-out-${dir > 0 ? 'l' : 'r'}`;
+    onStage.className = `et-item is-out-${dir > 0 ? 'l' : 'r'}${onStage.classList.contains('has-spin') ? ' has-spin' : ''}`;
     incoming.className = 'et-item is-on';
     onStage = incoming;
+    strip(onStage, `vaso-${id}`);
   }
   root.addEventListener('click', e => {
     const go = (e.target as Element).closest<HTMLElement>('[data-drink-go]');
@@ -222,7 +262,11 @@ const palette = drinks.map(d => `.et[data-drink="${d.id}"]{--bg:${d.bg};--deep:$
   root.querySelectorAll<HTMLElement>('[data-origin-go]').forEach(tab => tab.addEventListener('click', () => {
     origin = origins.find(o => o.id === tab.dataset.originGo)!;
     root.querySelectorAll<HTMLElement>('[data-origin-go]').forEach(t => t.setAttribute('aria-pressed', String(t === tab)));
+    const incoming = root.querySelector<HTMLElement>(`.et-bag[data-for="${origin.id}"]`)!;
+    if (!incoming.classList.contains('is-on')) { incoming.classList.add('is-pre'); void incoming.offsetWidth; incoming.classList.remove('is-pre'); }
     root.querySelectorAll<HTMLElement>('.et-bag, .et-origin').forEach(el => el.classList.toggle('is-on', el.dataset.for === origin.id));
+    spin = 26;
+    strip(incoming, `bolsa-${origin.id}`);
     bagPrice();
   }));
   bagForm.addEventListener('change', bagPrice);
@@ -232,40 +276,70 @@ const palette = drinks.map(d => `.et[data-drink="${d.id}"]{--bg:${d.bg};--deep:$
     (window as any).sdOrder(`Hola, El Tranvía. Quiero una bolsa de café:\nOrigen: ${origin.name} (${origin.process.toLowerCase()})\nTamaño: ${size.label} · Molienda: ${(bagForm.elements.namedItem('grind') as HTMLSelectElement).value.toLowerCase()}\nTotal: ${cop(bagTotal())}`);
   });
   const bagStage = root.querySelector<HTMLElement>('[data-bag-stage]')!;
-  if (!calm) {
-    bagStage.addEventListener('pointermove', e => {
-      const r = bagStage.getBoundingClientRect();
-      bagStage.style.setProperty('--bx', String(((e.clientX - r.left) / r.width - 0.5) * 2));
-      bagStage.style.setProperty('--by', String(((e.clientY - r.top) / r.height - 0.5) * 2));
-    });
-    bagStage.addEventListener('pointerleave', () => { bagStage.style.setProperty('--bx', '0'); bagStage.style.setProperty('--by', '0'); });
-  }
 
-  // ---- Movement: the cup follows the scroll and leans towards the pointer ----------------------
-  // --p goes from 0 (cover) to 1 ("A tu gusto"); --sc is how far the stage has scrolled, in px.
+  // ---- Movement ---------------------------------------------------------------------------------
+  // The products turn in 3D on their own, lean towards the mouse or with the phone, swing with the
+  // scroll and can be turned with a finger. --p goes from 0 (cover) to 1 ("A tu gusto"); --sc is how
+  // far the stage has scrolled, in px.
   root.classList.add('is-live');
-  let px = 0, py = 0, tx = 0, ty = 0, vel = 0, lastY = scrollY, running = false, visible = true;
+    let px = 0, py = 0, bx = 0, by = 0, mx = 0, my = 0, hx = 0, hy = 0, gx = 0, gy = 0, vel = 0, drag = 0, spin = 0, lastY = scrollY, lastTouch = 0;
+  let mouseAt = -1e9, overBag = false, gyro = false, running = false, cupSeen = true, bagSeen = false;
   function place() {
     const top = stage.getBoundingClientRect().top, span = config.offsetTop || 1;
     root.style.setProperty('--p', Math.min(1, Math.max(0, -top / span)).toFixed(4));
     root.style.setProperty('--sc', Math.max(0, -top).toFixed(1));
   }
-  function frame() {
-    px += (tx - px) * 0.07; py += (ty - py) * 0.07;
+  function frame(now: number) {
+    const t = now / 1000, mouse = now - mouseAt < 2500;
+    // Where each product wants to look: the mouse, the phone's tilt, or a slow turn of its own.
+    const ax = mouse ? mx : clamp(gx + Math.sin(t * 0.9) * (gyro ? 0.45 : 0.9), 1.2);
+    const ay = mouse ? my : clamp(gy + Math.sin(t * 0.63 + 1) * 0.4, 1);
+    px += (ax - px) * 0.07; py += (ay - py) * 0.07;
+    bx += ((mouse ? (overBag ? hx : 0) : clamp(gx + Math.sin(t * 0.8 + 2) * (gyro ? 0.5 : 1), 1.2)) - bx) * 0.07;
+    by += ((mouse ? (overBag ? hy : 0) : clamp(gy + Math.sin(t * 0.55) * 0.35, 1)) - by) * 0.07;
     vel += ((scrollY - lastY) - vel) * 0.12; lastY = scrollY;
-    root.style.setProperty('--px', px.toFixed(4));
-    root.style.setProperty('--py', py.toFixed(4));
-    root.style.setProperty('--vel', Math.max(-14, Math.min(14, vel)).toFixed(2));
+    drag *= 0.95; spin *= 0.9;
+    const v = clamp(vel, 14), set = (k: string, n: number) => root.style.setProperty(k, n.toFixed(2));
+    set('--px', px); set('--py', py);
+    set('--ry', clamp(px * 17 + drag + v * 1.1, 42)); set('--rx', clamp(py * -11 + v * 0.5, 16));
+    const bry = clamp(bx * 21 + drag + v * 1.3 + spin, 46), ry = clamp(px * 17 + drag + v * 1.1, 42);
+    set('--bry', bry); set('--brx', clamp(by * -12 + v * 0.5, 16));
+    turnTo(onStage, ry); turnTo(root.querySelector<HTMLElement>('.et-bag.is-on'), bry);
     place();
-    if (visible && !document.hidden) requestAnimationFrame(frame); else running = false;
+    if ((cupSeen || bagSeen) && !document.hidden) requestAnimationFrame(frame); else running = false;
   }
-  const start = () => { if (!running && !calm && visible && !document.hidden) { running = true; lastY = scrollY; requestAnimationFrame(frame); } };
+  const start = () => { if (!running && !calm && (cupSeen || bagSeen) && !document.hidden) { running = true; lastY = scrollY; requestAnimationFrame(frame); } };
   place();
   addEventListener('scroll', () => { if (!running) place(); }, { passive: true });
   addEventListener('resize', place);
+  // The bag arrives with a turn the first time it is seen.
+  new IntersectionObserver(([entry], io) => { if (entry.isIntersecting) { bagStage.classList.add('is-seen', 'is-arriving'); setTimeout(() => bagStage.classList.remove('is-arriving'), 1300); io.disconnect(); } }, { threshold: 0.3 }).observe(bagStage);
   if (!calm) {
-    addEventListener('pointermove', e => { if (e.pointerType !== 'touch') { tx = (e.clientX / innerWidth - 0.5) * 2; ty = (e.clientY / innerHeight - 0.5) * 2; } }, { passive: true });
-    new IntersectionObserver(([entry]) => { visible = entry.isIntersecting; start(); }).observe(stage);
+    addEventListener('pointermove', e => {
+      if (e.pointerType === 'touch') return;
+      mouseAt = performance.now();
+      mx = (e.clientX / innerWidth - 0.5) * 2; my = (e.clientY / innerHeight - 0.5) * 2;
+      const r = bagStage.getBoundingClientRect();
+      overBag = e.clientX > r.left && e.clientX < r.right && e.clientY > r.top && e.clientY < r.bottom;
+      hx = ((e.clientX - r.left) / r.width - 0.5) * 2; hy = ((e.clientY - r.top) / r.height - 0.5) * 2;
+    }, { passive: true });
+    // A finger moving sideways turns the product, more so when it starts on the bag.
+    addEventListener('touchstart', e => { lastTouch = e.touches[0].clientX; }, { passive: true });
+    addEventListener('touchmove', e => {
+      const x = e.touches[0].clientX, onBag = bagStage.contains(e.target as Node);
+      drag = clamp(drag + (x - lastTouch) * (onBag ? 0.9 : 0.4), 60); lastTouch = x;
+    }, { passive: true });
+    addEventListener('deviceorientation', e => {
+      if (e.gamma == null || e.beta == null) return;
+      gyro = true; gx = clamp(e.gamma / 28, 0.9); gy = clamp((e.beta - 45) / 35, 0.8);
+    });
+    new IntersectionObserver(([entry]) => { cupSeen = entry.isIntersecting; start(); }).observe(stage);
+    new IntersectionObserver(([entry]) => {
+      bagSeen = entry.isIntersecting; start();
+      if (bagSeen) strip(root.querySelector<HTMLElement>('.et-bag.is-on')!, `bolsa-${origin.id}`);
+    }, { rootMargin: '200px' }).observe(bagStage);
+    const firstStrip = () => strip(onStage, `vaso-${current.id}`);
+    if (document.readyState === 'complete') firstStrip(); else addEventListener('load', firstStrip, { once: true });
     document.addEventListener('visibilitychange', start);
     start();
   }
@@ -274,6 +348,8 @@ const palette = drinks.map(d => `.et[data-drink="${d.id}"]{--bg:${d.bg};--deep:$
 <style is:global>
   .et{--bg:#4A2C20;--deep:#1F0F09;--ink:#FBEEDB;--soft:#E9D2B4;--pop:#D7263D;--pop-ink:#fff;--cream:#FBEEDB;--brown:#4A2C20;--red:#D7263D;--mint:#8FD5C4;--p:0;--px:0;--py:0;--sc:0;--vel:0;
     position:relative;background:var(--cream);color:var(--brown);font:400 18px/1.6 "Josefin Sans",system-ui,sans-serif;overflow-x:clip}
+  /* Turning a product with a finger must not read as the browser's swipe to go back. */
+  html:has(.et){overscroll-behavior-x:none}
   .et *{box-sizing:border-box}
   .et h1,.et h2,.et h3{margin:0;font-family:Pacifico,cursive;font-weight:400;line-height:1.15;letter-spacing:0}
   .et p,.et ul,.et dl,.et dd,.et fieldset,.et blockquote{margin:0;padding:0;border:0}
@@ -318,15 +394,27 @@ const palette = drinks.map(d => `.et[data-drink="${d.id}"]{--bg:${d.bg};--deep:$
   @keyframes et-bob{from{transform:translateY(-9px) rotate(calc(var(--tilt) - 7deg))}to{transform:translateY(11px) rotate(calc(var(--tilt) + 7deg))}}
 
   .et-cup{position:absolute;z-index:2;left:50%;top:53%;height:min(84svh,58vw);aspect-ratio:880/1325;translate:-50% -50%;transform:translate3d(calc(var(--p)*-23vw),calc(var(--p)*1svh),0) scale(calc(1 - var(--p)*.08)) rotate(calc(var(--p)*-6deg))}
-  .et-tilt{position:absolute;inset:0;transform:perspective(1100px) rotateY(calc(var(--px)*17deg)) rotateX(calc(var(--py)*-11deg + var(--vel)*.5deg));transform-style:preserve-3d}
-  .et-item{position:absolute;inset:0;opacity:0;transition:transform .5s cubic-bezier(.6,0,.9,.4),opacity .4s .1s,filter .5s}
-  .et-item.is-on{opacity:1;transform:none;filter:none;transition:transform .9s cubic-bezier(.16,1.25,.3,1),opacity .3s,filter .6s;animation:et-idle 6s ease-in-out infinite alternate}
-  .et-item.is-pre-r,.et-item.is-out-r{transform:translateX(75%) rotate(32deg) scale(.5);filter:blur(8px)}
-  .et-item.is-pre-l,.et-item.is-out-l{transform:translateX(-75%) rotate(-32deg) scale(.5);filter:blur(8px)}
+  .et-tilt{position:absolute;inset:0;transform:perspective(1100px) rotateY(calc(var(--ry,0)*1deg)) rotateX(calc(var(--rx,0)*1deg));transform-style:preserve-3d}
+  .et-deep{position:absolute;left:var(--x);top:var(--y);width:var(--w);height:auto;margin:calc(var(--w)/-2) 0 0 calc(var(--w)/-2);transform:translateZ(var(--tz)) rotate(var(--r));filter:drop-shadow(0 14px 14px #0004);pointer-events:none}
+  /* Changing drink is a turn: the old cup turns away edge-on and the new one turns in. */
+  .et-item{position:absolute;inset:0;opacity:0;transition:transform .3s cubic-bezier(.5,0,1,.6),opacity .05s .28s}
+  .et-item.is-on{opacity:1;transform:none;transition:transform .85s .28s cubic-bezier(.16,1.3,.3,1),opacity .05s .28s;animation:et-idle 6s ease-in-out infinite alternate}
+  .et-item.is-pre-r,.et-item.is-out-r{transform:rotateY(-92deg) scale(.82)}
+  .et-item.is-pre-l,.et-item.is-out-l{transform:rotateY(92deg) scale(.82)}
   .et-item.is-pre-r,.et-item.is-pre-l{transition:none}
   @keyframes et-idle{from{translate:0 -1.2%;rotate:-1.2deg}to{translate:0 1.2%;rotate:1.2deg}}
   .et-cup-img{display:block;width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 40px 40px #0005)}
   .et-sticker{position:absolute;left:50.7%;top:58.1%;width:19%;height:auto;translate:-50% -50%}
+  /* Turn photos: two neighbouring frames of the strip, the second fading in over the first. The plane
+     turns back part of the way, since the photo itself already shows the product turned. */
+  .et-item{container-type:size}
+  .et-spin{position:absolute;left:50%;top:50%;width:min(100cqw,calc(100cqh*var(--ar)));aspect-ratio:var(--ar);translate:-50% -50%;display:none;filter:drop-shadow(0 34px 36px #0005)}
+  .et-item .et-spin{--ar:.6642;transform:rotateY(calc(var(--ry,0)*-.6deg))}
+  .et-bag .et-spin{--ar:.8;transform:rotateY(calc(var(--bry,0)*-.6deg));filter:drop-shadow(0 30px 34px #4a2c2055)}
+  .et-spin i{position:absolute;inset:0;background-size:1100% 100%;background-position:calc(var(--a,5)*10%) 0}
+  .et-spin i+i{background-position:calc((var(--a,5) + 1)*10%) 0;opacity:var(--k,0)}
+  .has-spin>.et-spin{display:block}
+  .has-spin>img,.has-spin>.et-label{visibility:hidden}
 
   .et-hero{position:relative;z-index:3;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,1fr);align-items:center;min-height:100svh;padding:110px clamp(18px,4vw,56px) 60px;pointer-events:none}
   .et-hero>*{pointer-events:auto}
@@ -386,10 +474,23 @@ const palette = drinks.map(d => `.et[data-drink="${d.id}"]{--bg:${d.bg};--deep:$
   /* Coffee bags */
   .et-bags{padding:clamp(70px,9vw,130px) clamp(18px,5vw,80px)}
   .et-bag-grid{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr);align-items:center;gap:clamp(24px,5vw,80px);max-width:1180px;margin:0 auto}
-  .et-bag-stage{position:relative;aspect-ratio:4/5;--bx:0;--by:0;border-radius:40px;background:radial-gradient(circle at 50% 45%,#fff,#f3dcbb 75%)}
-  .et-bag-tilt{position:absolute;inset:0;transform:perspective(1000px) rotateY(calc(var(--bx)*20deg)) rotateX(calc(var(--by)*-13deg)) scale(calc(1 + var(--by)*var(--by)*.02));transition:transform .25s ease-out}
-  .et-bag{position:absolute;inset:3%;container-type:inline-size;opacity:0;transform:rotateY(-80deg) scale(.8);transition:transform .45s cubic-bezier(.6,0,.9,.4),opacity .3s;pointer-events:none}
-  .et-bag.is-on{opacity:1;transform:none;transition:transform .8s .15s cubic-bezier(.16,1.2,.3,1),opacity .3s .15s}
+  .et-bag-stage{position:relative;aspect-ratio:4/5;border-radius:40px;background:radial-gradient(circle at 50% 45%,#fff,#f3dcbb 75%);touch-action:pan-y}
+  .et-bag-stage::after{content:"";position:absolute;left:22%;right:22%;bottom:5%;height:6%;border-radius:50%;background:#4a2c20;filter:blur(18px);opacity:.3;animation:et-shadow 5s ease-in-out infinite alternate}
+  .et-bag-tilt{position:absolute;inset:0;z-index:1;transform:perspective(1000px) rotateY(calc(var(--bry,0)*1deg)) rotateX(calc(var(--brx,0)*1deg));transform-style:preserve-3d;animation:et-bagbob 5s ease-in-out infinite alternate}
+  @keyframes et-bagbob{from{translate:0 -1.6%}to{translate:0 1.6%}}
+  @keyframes et-shadow{from{scale:.86;opacity:.22}to{scale:1;opacity:.34}}
+  .et-bag{position:absolute;inset:3%;container-type:size;opacity:0;transform:rotateY(92deg) scale(.82);transition:transform .3s cubic-bezier(.5,0,1,.6),opacity .05s .28s;pointer-events:none}
+  .et-bag.is-pre{transform:rotateY(-92deg) scale(.82);transition:none}
+  .et-bag.is-on{opacity:1;transform:none;transition:transform .85s .28s cubic-bezier(.16,1.3,.3,1),opacity .05s .28s}
+  .et-bag-stage .et-deep{transition:opacity .6s .5s,scale .9s .5s cubic-bezier(.2,1.5,.4,1)}
+  /* First time on screen: the bag turns in and the beans pop out around it. */
+  .et.is-live .et-bag-stage:not(.is-seen) .et-bag.is-on{opacity:0;transform:rotateY(-150deg) translateY(12%) scale(.55);transition:none}
+  .et.is-live .et-bag-stage:not(.is-seen) .et-deep{opacity:0;scale:.1}
+  .et-bag-stage.is-arriving .et-bag.is-on{transition:transform 1.2s cubic-bezier(.16,1.15,.3,1),opacity .3s}
+  .et-hint{position:absolute;left:50%;bottom:-14px;z-index:2;display:none;translate:-50% 0;padding:9px 16px 6px;border-radius:999px;background:var(--brown);white-space:nowrap;font:700 12px/1 "Josefin Sans",sans-serif;letter-spacing:.14em;text-transform:uppercase;color:var(--cream);pointer-events:none}
+  .et-hint span{display:inline-block;font-size:16px;animation:et-nudge 1.6s ease-in-out infinite alternate}
+  @keyframes et-nudge{from{transform:translateX(-5px)}to{transform:translateX(5px)}}
+  @media (hover:none){.et.is-live .et-hint{display:block}}
   .et-bag>img{display:block;width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 30px 34px #4a2c2055)}
   .et-label{position:absolute;left:38.4%;top:35.6%;width:37.6%;height:38.6%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1.1cqw;color:var(--brown);text-align:center;transform:skewY(.6deg)}
   .et-label img{width:6cqw;height:auto}
@@ -402,7 +503,11 @@ const palette = drinks.map(d => `.et[data-drink="${d.id}"]{--bg:${d.bg};--deep:$
   .et-tabs button{min-height:48px;padding:12px 22px 9px;border:2px solid var(--c);border-radius:999px;background:transparent;color:var(--c);font:700 17px/1 "Josefin Sans",sans-serif;cursor:pointer;transition:background-color .3s,color .3s,transform .3s cubic-bezier(.2,1.5,.4,1)}
   .et-tabs button[aria-pressed="true"]{background:var(--c);color:var(--cream);transform:scale(1.06)}
   .et-origin{display:none}
-  .et-origin.is-on{display:block;animation:et-rise .6s cubic-bezier(.16,1,.3,1) both}
+  .et-origin.is-on{display:block}
+  .et-origin.is-on>*{animation:et-rise .6s cubic-bezier(.16,1,.3,1) both}
+  .et-origin.is-on>:nth-child(2){animation-delay:.05s}.et-origin.is-on>:nth-child(3){animation-delay:.1s}.et-origin.is-on>:nth-child(4){animation-delay:.15s}.et-origin.is-on>:nth-child(5){animation-delay:.2s}
+  .et-origin.is-on .et-tastes li{animation:et-pop-in .6s cubic-bezier(.2,1.6,.4,1) both}.et-origin.is-on .et-tastes li:nth-child(1){animation-delay:.25s}.et-origin.is-on .et-tastes li:nth-child(2){animation-delay:.35s}.et-origin.is-on .et-tastes li:nth-child(3){animation-delay:.45s}
+  @keyframes et-pop-in{from{opacity:0;transform:scale(.4) rotate(-20deg)}}
   .et-origin h3{font-size:clamp(2.4rem,4.4vw,3.6rem);color:var(--c)}
   .et-farm{margin:6px 0 12px!important;font-weight:700;letter-spacing:.04em}
   .et-tastes{display:flex;flex-wrap:wrap;gap:10px 22px;margin:20px 0!important}
@@ -480,6 +585,7 @@ const palette = drinks.map(d => `.et[data-drink="${d.id}"]{--bg:${d.bg};--deep:$
     .et-stop:hover{transform:none}
     .et-config{display:block;min-height:0;padding:30svh 14px 60px}
     .et-bag-grid{grid-template-columns:1fr}
+    .et-bag-info{margin-top:14px}
     .et-cards{grid-template-columns:repeat(2,minmax(0,1fr));gap:110px 12px}
     .et-card{padding:158px 14px 16px}
     .et-total{gap:10px}
@@ -493,5 +599,6 @@ const palette = drinks.map(d => `.et[data-drink="${d.id}"]{--bg:${d.bg};--deep:$
     .et-intro{display:none}
     .et *,.et *::before{animation:none!important;transition:none!important}
     .et-float,.et-word,.et-tilt,.et-bag-tilt{transform:none}
+    .et-hint{display:none!important}
   }
 </style>
