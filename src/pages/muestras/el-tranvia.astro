@@ -337,7 +337,7 @@ const palette = drinks.map(d => `.et[data-drink="${d.id}"]{--bg:${d.bg};--deep:$
   .et-copy>:nth-child(2){animation-delay:.06s}.et-copy>:nth-child(3){animation-delay:.12s}.et-copy>:nth-child(4){animation-delay:.18s}.et-copy>:nth-child(5){animation-delay:.24s}.et-copy>:nth-child(6){animation-delay:.3s}
   @keyframes et-rise{from{opacity:0;transform:translateY(26px)}}
   .et-line{display:flex;align-items:center;gap:12px;font-weight:600;font-size:16px}
-  .et-line span{padding:7px 14px 4px;border-radius:999px;background:var(--ink);color:var(--bg);font:700 13px/1.2 "Josefin Sans",sans-serif;letter-spacing:.14em;text-transform:uppercase;transition:background-color .7s,color .7s}
+  .et-line span{flex:none;white-space:nowrap;padding:7px 14px 4px;border-radius:999px;background:var(--ink);color:var(--bg);font:700 13px/1.2 "Josefin Sans",sans-serif;letter-spacing:.14em;text-transform:uppercase;transition:background-color .7s,color .7s}
   .et-copy h1{margin:18px 0 16px;font-size:clamp(2.5rem,4.6vw,4.4rem)}
   .et-lead{color:var(--soft);font-size:1.12rem;transition:color .7s}
   .et-notes{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px!important}
@@ -481,7 +481,10 @@ const palette = drinks.map(d => `.et[data-drink="${d.id}"]{--bg:${d.bg};--deep:$
     .et-config{display:block;min-height:0;padding:30svh 14px 60px}
     .et-bag-grid{grid-template-columns:1fr}
     .et-cards{grid-template-columns:repeat(2,minmax(0,1fr));gap:110px 12px}
-    .et-card{padding:150px 14px 16px}
+    .et-card{padding:158px 14px 16px}
+    .et-total{gap:10px}
+    .et-total strong{font-size:clamp(1.6rem,8vw,2.2rem)}
+    .et-qty button{width:40px;height:44px}
     .et-card-cup{top:-90px;height:232px}
     .et-shops ul{grid-template-columns:1fr}
     .et-farm-band blockquote{position:relative;left:auto;bottom:auto;max-width:none;margin:-40px 14px 30px}
