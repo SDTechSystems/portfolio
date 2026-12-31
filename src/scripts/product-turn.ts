@@ -4,7 +4,7 @@
 //   the curve of the glass) and the sticker, wrapped around the glass.
 // - Bag: a small 3D shape measured from the photos, with each face of the real bag on it.
 
-type Turn = { load(url: string): Promise<boolean>; draw(yaw: number, pitch?: number): void };
+type Turn = { load(photo: HTMLImageElement): Promise<boolean>; draw(yaw: number, pitch?: number): void };
 
 const CUP_VERT = `#version 300 es
 in vec2 p; out vec2 uv; void main(){ uv = vec2(p.x, 1. - p.y); gl_Position = vec4(p * 2. - 1., 0., 1.); }`;
@@ -109,21 +109,29 @@ export function picture(url: string) {
   return pictures.get(url)!;
 }
 
+// Pixels drawn per CSS pixel, at most. The page lowers it on phones that cannot keep up.
+let detail = 2;
+const fits: (() => void)[] = [];
+export function setDetail(n: number) { detail = n; fits.forEach(fit => fit()); }
+
 // Shared by both products: keeps the canvas at the size it is shown and swaps the photo.
 function stage(canvas: HTMLCanvasElement, gl: WebGL2RenderingContext, paint: (yaw: number, pitch: number) => void): Turn {
-  let asked = '', tex: WebGLTexture | null = null, lost = false, box = { w: 0, h: 0 };
+  let asked: HTMLImageElement | null = null, tex: WebGLTexture | null = null, lost = false, box = { w: 0, h: 0 };
   canvas.addEventListener('webglcontextlost', () => { lost = true; canvas.closest('.has-turn')?.classList.remove('has-turn'); });
-  new ResizeObserver(([entry]) => {
-    const dpr = Math.min(devicePixelRatio || 1, 2.5);
-    box = { w: Math.round(entry.contentRect.width * dpr), h: Math.round(entry.contentRect.height * dpr) };
-  }).observe(canvas);
+  let size = { width: 0, height: 0 };
+  const fit = () => { const dpr = Math.min(devicePixelRatio || 1, detail); box = { w: Math.round(size.width * dpr), h: Math.round(size.height * dpr) }; };
+  fits.push(fit);
+  new ResizeObserver(([entry]) => { size = entry.contentRect; fit(); }).observe(canvas);
   return {
-    async load(url) {
-      asked = url;
-      const im = await picture(url);
-      if (!im || asked !== url || lost) return false;
-      if (tex) gl.deleteTexture(tex);
-      tex = texture(gl, 0, im);
+    async load(photo) {
+      // Decoded off the main thread, so changing product does not freeze the turn.
+      asked = photo;
+      const ready = await createImageBitmap(photo, { premultiplyAlpha: 'premultiply' }).catch(() => photo);
+      if (asked !== photo || lost) return false;
+      const old = tex;
+      tex = texture(gl, 0, ready);
+      if (old) gl.deleteTexture(old);
+      if (ready !== photo) (ready as ImageBitmap).close();
       return true;
     },
     draw(yaw, pitch = 0) {
@@ -139,7 +147,7 @@ function stage(canvas: HTMLCanvasElement, gl: WebGL2RenderingContext, paint: (ya
 const options = { alpha: true, premultipliedAlpha: true, antialias: true, powerPreference: 'low-power' } as const;
 
 export async function cupTurn(canvas: HTMLCanvasElement, sealUrl: string): Promise<Turn | null> {
-  const seal = await picture(sealUrl), gl = seal && canvas.getContext('webgl2', options);
+  const seal = await picture(sealUrl), gl = seal && canvas.getContext('webgl2', { ...options, antialias: false, depth: false });  // it only fills a rectangle
   const prog = gl && program(gl, CUP_VERT, CUP_FRAG);
   if (!seal || !gl || !prog) return null;
   gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
