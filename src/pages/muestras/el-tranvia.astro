@@ -2,7 +2,6 @@
 // El Tranvía Café: a product page where the drink is the star. Photoreal cups tilt in 3D with the
 // pointer, swap with a spin when another drink is chosen and travel with the visitor down the page.
 import SampleLayout from '../../components/samples/SampleLayout.astro';
-import Photo from '../../components/samples/Photo.astro';
 import Logo from '../../components/samples/Logo.astro';
 import { drinks, accents, cupSizes, milks, sweets, origins, grinds, bagSizes, shops, cop } from '../../data/samples/el-tranvia';
 const S = 'el-tranvia';
@@ -153,7 +152,11 @@ const palette = drinks.map(d => `.et[data-drink="${d.id}"]{--bg:${d.bg};--deep:$
       </section>
 
       <section class="et-farm-band" aria-label="De dónde viene">
-        <div class="et-farm-photo"><Photo site={S} slot="finca" ratio="16/9" alt="Laderas sembradas de café al atardecer en los Andes colombianos" sizes="100vw" /></div>
+        {/* Upright screens get their own tall photo: a slice of the wide one would be stretched and look blurred. */}
+        <div class="et-farm-photo"><picture>
+          <source media="(max-aspect-ratio: 3/4)" srcset={`${img('finca-alta-sm')} 1080w, ${img('finca-alta')} 1440w`} sizes="100vw" width="1440" height="2560" />
+          <img class="ph-img" src={img('finca')} srcset={`${img('finca-sm')} 1600w, ${img('finca')} 2560w`} sizes="max(100vw, min(154vh, 1590px))" alt="Laderas sembradas de café al amanecer en los Andes colombianos" width="2560" height="1440" loading="lazy" decoding="async" />
+        </picture></div>
         <blockquote data-reveal><p>De la finca a tu mano en doce días.</p><footer>Compramos directo a tres familias caficultoras y tostamos cada lunes.</footer></blockquote>
       </section>
 
