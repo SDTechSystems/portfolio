@@ -125,3 +125,9 @@ for (const [where, fab, chat, input] of [["es/", ".sa-fab", "#sa-chat", "#sa-inp
   assert.ok(await page.locator(`${chat} .cb-log`).evaluate((l) => l.scrollHeight - l.clientHeight - l.scrollTop < 2), "the last message is in view");
   await page.evaluate(() => keyboard(0)); assert.ok((await inside(input)).bottom > 600, "it takes the whole screen again"); await context.close();
 });
+
+for (const [where, fab, chat] of [["es/", ".sa-fab", "#sa-chat"], ["muestras/pompon/", ".cb-fab", "#cb-chat"]]) test(`${where}: the icons are in the middle of their buttons`, () => visit(where, {}, async (page) => {
+  await page.locator(fab).click(); await page.waitForFunction((c) => document.querySelector(c).open, chat);
+  const off = await page.locator(`${chat} :is(.cb-head,.cb-form) button`).evaluateAll((all) => all.map((b) => { const r = b.getBoundingClientRect(), i = b.querySelector("svg").getBoundingClientRect(); return Math.max(Math.abs(i.x + i.width / 2 - r.x - r.width / 2), Math.abs(i.y + i.height / 2 - r.y - r.height / 2)); }));
+  assert.ok(off.length >= 3 && off.every((d) => d < 0.6), String(off));
+}));

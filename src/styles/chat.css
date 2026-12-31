@@ -19,7 +19,7 @@
 .cb-head div{flex:1;min-width:0;padding-left:8px}.cb-head h2{margin:0;font:800 min(1.35rem,6.2vw)/1.1 var(--cb-title);letter-spacing:0;color:inherit;overflow-wrap:anywhere}.is-upper .cb-head h2{font-weight:400;font-size:min(1.5rem,6.2vw);letter-spacing:.03em;text-transform:uppercase}
 .cb-head p{margin:3px 0 0;font:600 .88rem/1.3 var(--cb-body);color:inherit}
 .cb-logo{display:grid;place-items:center;flex:none;width:52px;height:52px;border-radius:calc(var(--cb-r)*.75);background:#fff}.cb-logo img{width:38px;height:38px;object-fit:contain}
-.cb-head button{display:grid;place-items:center;flex:none;width:44px;height:44px;border:0;border-radius:calc(var(--cb-r)*.6);background:#0000;color:inherit;cursor:pointer}.cb-head button:hover{background:color-mix(in srgb,currentColor 16%,#0000)}.cb-head button:focus-visible{outline-color:currentColor}
+.cb-head button{display:grid;place-items:center;flex:none;width:44px;height:44px;padding:0;border:0;border-radius:calc(var(--cb-r)*.6);background:#0000;color:inherit;cursor:pointer}.cb-head button:hover{background:color-mix(in srgb,currentColor 16%,#0000)}.cb-head button:focus-visible{outline-color:currentColor}
 .cb-head [data-cb-restart]:active svg{transform:rotate(-90deg)}.cb-head svg{transition:transform .3s}
 .cb-log{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;display:flex;flex-direction:column;gap:10px;padding:20px 18px;scrollbar-width:thin;scrollbar-color:var(--cb-line) #0000}.cb-log:focus-visible{outline-offset:-4px!important}
 .cb-log::before{content:"";margin-top:auto}
