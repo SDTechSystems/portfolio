@@ -72,6 +72,8 @@ El título principal escribe sus dos frases como una terminal al abrir o refresc
 
 El destino publicado es `https://sdtechsystems.dev/`, con `www.sdtechsystems.dev` redirigido al dominio principal. La compilación usa la raíz `/` sin definir `PAGES_BASE`; para revisar en localhost se usa la misma configuración. El dominio personalizado se configura en Settings → Pages de GitHub y los registros DNS de Cloudflare apuntan a GitHub Pages con proxy desactivado (DNS only). El origen canónico se configura en `astro.config.mjs`. No añadas claves o servicios privados al código estático.
 
+Cloudflare sirve el sitio como archivos estáticos (Worker `portfolio`) y lee `wrangler.jsonc`. Ahí `not_found_handling: "404-page"` hace que una dirección inexistente muestre `404.html`; sin esa línea responde una página vacía.
+
 ## Privacidad de las demostraciones
 
 Los productos tienen una ruta independiente configurable mediante `interactiveDemos` en `src/data/catalog.ts`. `demoLabel` define las etiquetas ES/EN; `demoKinds` distingue adaptación, reconstrucción, concepto y ejemplo. La imagen y el botón abren la demo; el nombre del producto abre la ficha comercial. Consulta `docs/DEMOS_SOFTWARE.md` para los recorridos de software y `docs/DEMO_INTERACTIVA.md` para la invitación.

@@ -1,0 +1,13 @@
+{
+  // How Cloudflare serves the portfolio (static files, no server code). The chatbots service has its own file in worker/.
+  // The deploy command of the panel (`wrangler deploy --name portfolio --assets ./dist …`) also reads this file.
+  "name": "portfolio",
+  "compatibility_date": "2026-11-01",
+  "workers_dev": true,
+  "preview_urls": true,
+  "assets": {
+    "directory": "./dist",
+    // Without this, an address that does not exist answers an empty page instead of 404.html.
+    "not_found_handling": "404-page"
+  }
+}
