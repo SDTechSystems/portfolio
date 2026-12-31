@@ -50,14 +50,14 @@ const palette = drinks.map(d => `.et[data-drink="${d.id}"]{--bg:${d.bg};--deep:$
         <div class="et-prod-wrap" aria-hidden="true"><div class="et-prod">
           <div class="et-word" data-word={first.word}></div>
           <div class="et-floats">
-            {floats.map((f, i) => <span class="et-float" data-for={f.for} style={`--x:${f.x}%;--y:${f.y}%;--z:${f.z};--s:${f.s};--r:${f.r}deg;--t:${7 + (i * 3) % 5}s;--dl:${-(i * 1.7) % 6}s;z-index:${f.z < 1 ? 1 : 3}`}><img src={img(f.img)} alt="" width={f.s} height={f.s} loading={f.for && f.for !== first.id ? 'lazy' : 'eager'} decoding="async" /></span>)}
+            {floats.map((f, i) => <span class:list={['et-float', { 'is-near': f.for && f.z >= 1.3 }]} data-for={f.for} style={`--x:${f.x}%;--y:${f.y}%;--z:${f.z};--s:${f.s};--r:${f.r}deg;--t:${7 + (i * 3) % 5}s;--dl:${-(i * 1.7) % 6}s;z-index:${f.z < 1 ? 1 : 3}`}><img src={img(f.img)} alt="" width={f.s} height={f.s} loading={f.for && f.for !== first.id ? 'lazy' : 'eager'} decoding="async" /></span>)}
             <div class="et-cup">
               <div class="et-tilt">
                 {deepCup.map(d => <img class="et-deep" src={img(d.img)} alt="" width="120" height="120" decoding="async" style={`--x:${d.x}%;--y:${d.y}%;--w:${d.w}%;--tz:${d.tz}px;--r:${d.r}deg`} />)}
                 {[0, 1].map(n => <div class:list={['et-item', { 'is-on': n === 0 }]}>
                   <img class="et-cup-img" src={n === 0 ? img(`vaso-${first.id}`) : undefined} srcset={n === 0 ? `${img(`vaso-${first.id}-sm`)} 480w, ${img(`vaso-${first.id}`)} 880w` : undefined} sizes="(max-width: 860px) 70vw, 40vw" alt="" width="880" height="1325" fetchpriority={n === 0 ? 'high' : undefined} decoding="async" />
                   <img class="et-sticker" src={`${base}marcas/${S}/logo-simbolo.svg`} alt="" width="92" height="96" />
-                  <div class="et-spin" aria-hidden="true"><i></i><i></i></div>
+                  <canvas class="et-turn"></canvas>
                 </div>)}
               </div>
             </div>
@@ -108,8 +108,8 @@ const palette = drinks.map(d => `.et[data-drink="${d.id}"]{--bg:${d.bg};--deep:$
               {origins.map((o, i) => <div class:list={['et-bag', { 'is-on': i === 0 }]} data-for={o.id} style={`--c:${o.color}`}>
                 <img src={img(`bolsa-${o.id}`)} alt={`Bolsa de café ${o.name}`} width="760" height="950" loading="lazy" decoding="async" />
                 <div class="et-label" aria-hidden="true"><img src={`${base}marcas/${S}/logo-simbolo.svg`} alt="" width="46" height="48" /><b>El Tranvía</b><strong>{o.name}</strong><span>{o.process} · {o.altitude}</span><em>{o.notes.map(n => n.label).join(' · ')}</em><i>Café de origen · 250 g</i></div>
-                <div class="et-spin" aria-hidden="true"><i></i><i></i></div>
               </div>)}
+              <div class="et-bag-live"><img class="et-leaf" src={img('hoja-1')} alt="" width="200" height="200" loading="lazy" decoding="async" /><div class="et-bag-swing"><canvas class="et-turn" data-bag-turn></canvas></div><img class="et-round" src={img('bolsa-entorno')} alt="" width="760" height="950" loading="lazy" decoding="async" /></div>
             </div>
             <p class="et-hint" aria-hidden="true"><span>↔</span> Arrástrala para girarla</p>
           </div>
@@ -163,6 +163,7 @@ const palette = drinks.map(d => `.et[data-drink="${d.id}"]{--bg:${d.bg};--deep:$
 
 <script>
   import { drinks, cupSizes, milks, origins, bagSizes, cop } from '../../data/samples/el-tranvia';
+  import { cupTurn, bagTurn, picture } from '../../scripts/product-turn';
   const root = document.querySelector<HTMLElement>('.et')!;
   const stage = root.querySelector<HTMLElement>('.et-stage')!;
   const config = root.querySelector<HTMLElement>('.et-config')!;
@@ -170,27 +171,24 @@ const palette = drinks.map(d => `.et[data-drink="${d.id}"]{--bg:${d.bg};--deep:$
   const clamp = (n: number, max: number) => Math.max(-max, Math.min(max, n));
   const base = root.querySelector<HTMLImageElement>('.et-cup-img')!.src.replace(/vaso-[a-z]+(-sm)?\.webp.*$/, '');
 
-  // ---- Turn photos ----------------------------------------------------------------------------
-  // A product with a strip of photos taken around it (left side … front … right side) shows the
-  // photo that matches its turn, blending neighbours so the turn has no steps. The rest lean flat.
-  const STRIPS = ['vaso-coldbrew', 'bolsa-huila'], FRAMES = 11;
-  const ready = new Map<string, Promise<boolean>>();
-  function strip(el: HTMLElement, name: string) {
-    if (calm || !STRIPS.includes(name)) return;
-    const url = `${base}${name}-giro.webp`;
-    if (!ready.has(name)) ready.set(name, new Promise(done => { const im = new Image(); im.onload = () => done(true); im.onerror = () => done(false); im.src = url; }));
-    el.dataset.strip = name;
-    ready.get(name)!.then(ok => {
-      if (!ok || el.dataset.strip !== name) return;
-      el.querySelectorAll<HTMLElement>('.et-spin i').forEach(i => { i.style.backgroundImage = `url("${url}")`; });
-      el.classList.add('has-spin');
-    });
+  // ---- Live turn --------------------------------------------------------------------------------
+  // Each cup and the bag are drawn turning on a canvas. Without WebGL, or with reduced motion, the
+  // plain photos stay.
+  type Turner = Awaited<ReturnType<typeof cupTurn>>;
+  const cups = new Map<HTMLElement, Promise<Turner>>(), live = new Map<HTMLElement, NonNullable<Turner>>();
+  let bag: Turner = null, bagTried = false, flipAt = -1e9, enterAt = -1e9;
+  const FLIP = 280;  // ms until the bag is edge-on
+  async function cupLive(el: HTMLElement, id: string) {
+    if (calm) return;
+    if (!cups.has(el)) cups.set(el, cupTurn(el.querySelector('canvas')!, `${base}sello.webp`));
+    const cup = await cups.get(el)!;
+    if (!cup || !await cup.load(`${base}vaso-${id}-liso.webp`)) return;
+    live.set(el, cup); cup.draw(0); el.classList.add('has-turn');
   }
-  function turnTo(el: HTMLElement | null, deg: number) {
-    const spin = el?.querySelector<HTMLElement>('.et-spin');
-    if (!spin || !el!.classList.contains('has-spin')) return;
-    const f = (1 - clamp(deg / 30, 1)) * (FRAMES - 1) / 2, a = Math.min(FRAMES - 2, Math.floor(f));
-    spin.style.setProperty('--a', String(a)); spin.style.setProperty('--k', (f - a).toFixed(3));
+  async function bagLive(id: string) {
+    if (calm) return;
+    if (!bagTried) { bagTried = true; bag = bagTurn(root.querySelector('[data-bag-turn]')!); }
+    if (bag && await bag.load(`${base}bolsa-${id}-caras.webp`)) root.querySelector('.et-bag-tilt')!.classList.add('has-turn');
   }
 
   // ---- Drink on stage -------------------------------------------------------------------------
@@ -212,16 +210,15 @@ const palette = drinks.map(d => `.et[data-drink="${d.id}"]{--bg:${d.bg};--deep:$
     // The cup that is off stage takes the new photo, waits for it to load and then swaps places.
     const incoming = items.find(i => i !== onStage)!, photo = incoming.querySelector<HTMLImageElement>('.et-cup-img')!;
     incoming.className = `et-item is-pre-${dir > 0 ? 'r' : 'l'}`;
-    delete incoming.dataset.strip;
     photo.srcset = `${base}vaso-${id}-sm.webp 480w, ${base}vaso-${id}.webp 880w`;
     photo.src = `${base}vaso-${id}.webp`;
     try { await photo.decode(); } catch { /* shown as soon as it arrives */ }
+    await cupLive(incoming, id);
     if (mine !== turn) return;
     void incoming.offsetWidth;
-    onStage.className = `et-item is-out-${dir > 0 ? 'l' : 'r'}${onStage.classList.contains('has-spin') ? ' has-spin' : ''}`;
-    incoming.className = 'et-item is-on';
+    onStage.className = `et-item is-out-${dir > 0 ? 'l' : 'r'}${onStage.classList.contains('has-turn') ? ' has-turn' : ''}`;
+    incoming.className = `et-item is-on${incoming.classList.contains('has-turn') ? ' has-turn' : ''}`;
     onStage = incoming;
-    strip(onStage, `vaso-${id}`);
   }
   root.addEventListener('click', e => {
     const go = (e.target as Element).closest<HTMLElement>('[data-drink-go]');
@@ -265,8 +262,8 @@ const palette = drinks.map(d => `.et[data-drink="${d.id}"]{--bg:${d.bg};--deep:$
     const incoming = root.querySelector<HTMLElement>(`.et-bag[data-for="${origin.id}"]`)!;
     if (!incoming.classList.contains('is-on')) { incoming.classList.add('is-pre'); void incoming.offsetWidth; incoming.classList.remove('is-pre'); }
     root.querySelectorAll<HTMLElement>('.et-bag, .et-origin').forEach(el => el.classList.toggle('is-on', el.dataset.for === origin.id));
-    spin = 26;
-    strip(incoming, `bolsa-${origin.id}`);
+    // The bag turns edge-on, changes there and comes round from the other side.
+    if (bag) picture(`${base}bolsa-${origin.id}-caras.webp`).then(() => { flipAt = performance.now(); setTimeout(() => bagLive(origin.id), FLIP); }); else spin = 26;
     bagPrice();
   }));
   bagForm.addEventListener('change', bagPrice);
@@ -302,9 +299,15 @@ const palette = drinks.map(d => `.et[data-drink="${d.id}"]{--bg:${d.bg};--deep:$
     const v = clamp(vel, 14), set = (k: string, n: number) => root.style.setProperty(k, n.toFixed(2));
     set('--px', px); set('--py', py);
     set('--ry', clamp(px * 17 + drag + v * 1.1, 42)); set('--rx', clamp(py * -11 + v * 0.5, 16));
-    const bry = clamp(bx * 21 + drag + v * 1.3 + spin, 46), ry = clamp(px * 17 + drag + v * 1.1, 42);
+    const bry = clamp(bx * 27 + drag + v * 1.3 + spin, 52), ry = clamp(px * 24 + drag + v * 1.1, 40);
     set('--bry', bry); set('--brx', clamp(by * -12 + v * 0.5, 16));
-    turnTo(onStage, ry); turnTo(root.querySelector<HTMLElement>('.et-bag.is-on'), bry);
+    if (cupSeen) live.get(onStage)?.draw(ry);
+    if (bagSeen) {
+      // Turning in the first time, and turning over when another origin is chosen.
+      const f = (now - flipAt) / FLIP, e = Math.min(1, (now - enterAt) / 1300), out = (k: number) => (1 - k) ** 3;
+      const over = f < 1 ? 90 * f * f : f < 4 ? -90 * out((f - 1) / 3) : 0;
+      bag?.draw(clamp(bry * (f < 4 ? Math.min(1, Math.abs(1 - f) / 3) : 1) + over - 88 * out(e), 90), clamp(by * 5, 5));
+    }
     place();
     if ((cupSeen || bagSeen) && !document.hidden) requestAnimationFrame(frame); else running = false;
   }
@@ -313,7 +316,7 @@ const palette = drinks.map(d => `.et[data-drink="${d.id}"]{--bg:${d.bg};--deep:$
   addEventListener('scroll', () => { if (!running) place(); }, { passive: true });
   addEventListener('resize', place);
   // The bag arrives with a turn the first time it is seen.
-  new IntersectionObserver(([entry], io) => { if (entry.isIntersecting) { bagStage.classList.add('is-seen', 'is-arriving'); setTimeout(() => bagStage.classList.remove('is-arriving'), 1300); io.disconnect(); } }, { threshold: 0.3 }).observe(bagStage);
+  new IntersectionObserver(([entry], io) => { if (entry.isIntersecting) { enterAt = performance.now(); bagStage.classList.add('is-seen', 'is-arriving'); setTimeout(() => bagStage.classList.remove('is-arriving'), 1300); io.disconnect(); } }, { threshold: 0.3 }).observe(bagStage);
   if (!calm) {
     addEventListener('pointermove', e => {
       if (e.pointerType === 'touch') return;
@@ -336,10 +339,10 @@ const palette = drinks.map(d => `.et[data-drink="${d.id}"]{--bg:${d.bg};--deep:$
     new IntersectionObserver(([entry]) => { cupSeen = entry.isIntersecting; start(); }).observe(stage);
     new IntersectionObserver(([entry]) => {
       bagSeen = entry.isIntersecting; start();
-      if (bagSeen) strip(root.querySelector<HTMLElement>('.et-bag.is-on')!, `bolsa-${origin.id}`);
+      if (bagSeen) bagLive(origin.id);
     }, { rootMargin: '200px' }).observe(bagStage);
-    const firstStrip = () => strip(onStage, `vaso-${current.id}`);
-    if (document.readyState === 'complete') firstStrip(); else addEventListener('load', firstStrip, { once: true });
+    const firstCup = () => cupLive(onStage, current.id);
+    if (document.readyState === 'complete') firstCup(); else addEventListener('load', firstCup, { once: true });
     document.addEventListener('visibilitychange', start);
     start();
   }
@@ -394,7 +397,7 @@ const palette = drinks.map(d => `.et[data-drink="${d.id}"]{--bg:${d.bg};--deep:$
   @keyframes et-bob{from{transform:translateY(-9px) rotate(calc(var(--tilt) - 7deg))}to{transform:translateY(11px) rotate(calc(var(--tilt) + 7deg))}}
 
   .et-cup{position:absolute;z-index:2;left:50%;top:53%;height:min(84svh,58vw);aspect-ratio:880/1325;translate:-50% -50%;transform:translate3d(calc(var(--p)*-23vw),calc(var(--p)*1svh),0) scale(calc(1 - var(--p)*.08)) rotate(calc(var(--p)*-6deg))}
-  .et-tilt{position:absolute;inset:0;transform:perspective(1100px) rotateY(calc(var(--ry,0)*1deg)) rotateX(calc(var(--rx,0)*1deg));transform-style:preserve-3d}
+  .et-tilt{position:absolute;inset:0;transform:perspective(1100px) rotateY(calc(var(--ry,0)*.3deg)) rotateX(calc(var(--rx,0)*1deg));transform-style:preserve-3d}
   .et-deep{position:absolute;left:var(--x);top:var(--y);width:var(--w);height:auto;margin:calc(var(--w)/-2) 0 0 calc(var(--w)/-2);transform:translateZ(var(--tz)) rotate(var(--r));filter:drop-shadow(0 14px 14px #0004);pointer-events:none}
   /* Changing drink is a turn: the old cup turns away edge-on and the new one turns in. */
   .et-item{position:absolute;inset:0;opacity:0;transition:transform .3s cubic-bezier(.5,0,1,.6),opacity .05s .28s}
@@ -405,16 +408,21 @@ const palette = drinks.map(d => `.et[data-drink="${d.id}"]{--bg:${d.bg};--deep:$
   @keyframes et-idle{from{translate:0 -1.2%;rotate:-1.2deg}to{translate:0 1.2%;rotate:1.2deg}}
   .et-cup-img{display:block;width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 40px 40px #0005)}
   .et-sticker{position:absolute;left:50.7%;top:58.1%;width:19%;height:auto;translate:-50% -50%}
-  /* Turn photos: two neighbouring frames of the strip, the second fading in over the first. The plane
-     turns back part of the way, since the photo itself already shows the product turned. */
+  /* Live turn: the canvas draws the product already turned, so the plane it is on only leans a little. */
   .et-item{container-type:size}
-  .et-spin{position:absolute;left:50%;top:50%;width:min(100cqw,calc(100cqh*var(--ar)));aspect-ratio:var(--ar);translate:-50% -50%;display:none;filter:drop-shadow(0 34px 36px #0005)}
-  .et-item .et-spin{--ar:.6642;transform:rotateY(calc(var(--ry,0)*-.6deg))}
-  .et-bag .et-spin{--ar:.8;transform:rotateY(calc(var(--bry,0)*-.6deg));filter:drop-shadow(0 30px 34px #4a2c2055)}
-  .et-spin i{position:absolute;inset:0;background-size:1100% 100%;background-position:calc(var(--a,5)*10%) 0}
-  .et-spin i+i{background-position:calc((var(--a,5) + 1)*10%) 0;opacity:var(--k,0)}
-  .has-spin>.et-spin{display:block}
-  .has-spin>img,.has-spin>.et-label{visibility:hidden}
+  .et-turn{position:absolute;left:50%;top:50%;translate:-50% -50%;display:none;pointer-events:none}
+  .et-item .et-turn{width:min(100cqw,66.42cqh);aspect-ratio:880/1325}
+  .has-turn>.et-turn,.has-turn .et-bag-live{display:block}
+  .has-turn>.et-cup-img,.has-turn>.et-sticker{visibility:hidden}
+  .et-bag-tilt.has-turn .et-bag>*{opacity:0}
+  .et-bag-live{position:absolute;inset:3%;display:none;transform-style:preserve-3d;pointer-events:none}
+  .et-bag-swing,.et-bag-swing .et-turn,.et-round{position:absolute;inset:0;display:block;width:100%;height:100%;translate:none}
+  .et-bag-swing{transition:scale 1.2s cubic-bezier(.16,1.15,.3,1),opacity .4s}
+  .et-round,.et-leaf{transition:opacity .6s .5s}
+  .et.is-live .et-bag-stage:not(.is-seen) .et-bag-swing{scale:.55;opacity:0}
+  .et.is-live .et-bag-stage:not(.is-seen) :is(.et-round,.et-leaf){opacity:0}
+  .et-round{object-fit:contain;transform:translateZ(26px)}
+  .et-leaf{position:absolute;left:72%;top:32%;width:26%;height:auto;transform:translateZ(-60px) rotate(-18deg)}
 
   .et-hero{position:relative;z-index:3;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,1fr);align-items:center;min-height:100svh;padding:110px clamp(18px,4vw,56px) 60px;pointer-events:none}
   .et-hero>*{pointer-events:auto}
@@ -476,7 +484,7 @@ const palette = drinks.map(d => `.et[data-drink="${d.id}"]{--bg:${d.bg};--deep:$
   .et-bag-grid{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr);align-items:center;gap:clamp(24px,5vw,80px);max-width:1180px;margin:0 auto}
   .et-bag-stage{position:relative;aspect-ratio:4/5;border-radius:40px;background:radial-gradient(circle at 50% 45%,#fff,#f3dcbb 75%);touch-action:pan-y}
   .et-bag-stage::after{content:"";position:absolute;left:22%;right:22%;bottom:5%;height:6%;border-radius:50%;background:#4a2c20;filter:blur(18px);opacity:.3;animation:et-shadow 5s ease-in-out infinite alternate}
-  .et-bag-tilt{position:absolute;inset:0;z-index:1;transform:perspective(1000px) rotateY(calc(var(--bry,0)*1deg)) rotateX(calc(var(--brx,0)*1deg));transform-style:preserve-3d;animation:et-bagbob 5s ease-in-out infinite alternate}
+  .et-bag-tilt{position:absolute;inset:0;z-index:1;transform:perspective(1000px) rotateY(calc(var(--bry,0)*.22deg)) rotateX(calc(var(--brx,0)*1deg));transform-style:preserve-3d;animation:et-bagbob 5s ease-in-out infinite alternate}
   @keyframes et-bagbob{from{translate:0 -1.6%}to{translate:0 1.6%}}
   @keyframes et-shadow{from{scale:.86;opacity:.22}to{scale:1;opacity:.34}}
   .et-bag{position:absolute;inset:3%;container-type:size;opacity:0;transform:rotateY(92deg) scale(.82);transition:transform .3s cubic-bezier(.5,0,1,.6),opacity .05s .28s;pointer-events:none}
@@ -487,10 +495,11 @@ const palette = drinks.map(d => `.et[data-drink="${d.id}"]{--bg:${d.bg};--deep:$
   .et.is-live .et-bag-stage:not(.is-seen) .et-bag.is-on{opacity:0;transform:rotateY(-150deg) translateY(12%) scale(.55);transition:none}
   .et.is-live .et-bag-stage:not(.is-seen) .et-deep{opacity:0;scale:.1}
   .et-bag-stage.is-arriving .et-bag.is-on{transition:transform 1.2s cubic-bezier(.16,1.15,.3,1),opacity .3s}
-  .et-hint{position:absolute;left:50%;bottom:-14px;z-index:2;display:none;translate:-50% 0;padding:9px 16px 6px;border-radius:999px;background:var(--brown);white-space:nowrap;font:700 12px/1 "Josefin Sans",sans-serif;letter-spacing:.14em;text-transform:uppercase;color:var(--cream);pointer-events:none}
+  .et .et-hint{position:absolute;left:50%;bottom:-14px;width:max-content;z-index:2;display:none;translate:-50% 0;margin:0;padding:9px 16px 6px;border-radius:999px;background:var(--brown);white-space:nowrap;font:700 12px/1 "Josefin Sans",sans-serif;letter-spacing:.14em;text-transform:uppercase;color:var(--cream);pointer-events:none}
   .et-hint span{display:inline-block;font-size:16px;animation:et-nudge 1.6s ease-in-out infinite alternate}
   @keyframes et-nudge{from{transform:translateX(-5px)}to{transform:translateX(5px)}}
   @media (hover:none){.et.is-live .et-hint{display:block}}
+  @media (max-width:860px){.et-float.is-near{left:86%}}
   .et-bag>img{display:block;width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 30px 34px #4a2c2055)}
   .et-label{position:absolute;left:38.4%;top:35.6%;width:37.6%;height:38.6%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1.1cqw;color:var(--brown);text-align:center;transform:skewY(.6deg)}
   .et-label img{width:6cqw;height:auto}
