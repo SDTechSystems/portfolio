@@ -18,29 +18,29 @@ export const places: Record<string, { href: string; label: Record<Locale, string
 };
 
 const es = {
-  name: 'Asistente de SD Tech', status: 'Asistente con IA', automatic: 'Respuestas automáticas', open: 'Pregúntame', openLong: 'Abrir el asistente de SD Tech Systems', close: 'Cerrar el asistente', restart: 'Empezar de nuevo',
-  log: 'Conversación', input: 'Cuéntame qué necesitas', send: 'Enviar', you: 'Tú: ', me: 'Asistente: ', writing: 'El asistente está escribiendo',
-  hello: 'Hola, soy el asistente de SD Tech Systems. Cuéntame de tu negocio o qué problema quieres resolver, y te digo qué te sirve y qué no.',
+  name: 'Siru', status: 'Asistente con IA', automatic: 'Respuestas automáticas', open: 'Pregúntame', openLong: 'Abrir el chat con Siru, asistente de SD Tech Systems', close: 'Cerrar el chat', restart: 'Empezar de nuevo',
+  log: 'Conversación', input: 'Cuéntame qué necesitas', send: 'Enviar', you: 'Tú: ', me: 'Siru: ', writing: 'Siru está escribiendo',
+  hello: 'Hola, soy Siru, asistente de SD Tech Systems. Cuéntame de tu negocio o qué problema quieres resolver, y te digo qué te sirve y qué no.',
   start: ['Quiero vender por internet', 'Llevo todo en un cuaderno', '¿Cuánto cuesta un chatbot?'],
   privacy: 'Privacidad', person: 'Seguir en WhatsApp',
   offline: 'La IA no está disponible ahora. Te respondo con información preparada.',
   unknown: 'Eso prefiero que te lo responda Juan. Te preparo un mensaje con lo que me contaste, para que no lo repitas.',
   empty: 'Cuéntame primero qué necesitas y con eso te armo el mensaje de WhatsApp.',
   card: 'Tu mensaje de WhatsApp', wait: 'Preparando el resumen…', edit: 'Cámbiale lo que quieras. Nada se envía hasta que tú lo mandes.', whatsapp: 'Enviar por WhatsApp', failed: 'No se pudo abrir el asistente. Revisa tu conexión y vuelve a intentarlo.',
-  message: { hi: 'Hola Juan, hablé con el asistente de tu página. Este es el resumen:', business: 'Negocio', need: 'Necesito', details: 'Detalles', open: 'Por confirmar', said: 'Lo que escribí' },
+  message: { hi: 'Hola Juan, hablé con Siru en tu página. Este es el resumen:', business: 'Negocio', need: 'Necesito', details: 'Detalles', open: 'Por confirmar', said: 'Lo que escribí' },
 };
 type Copy = typeof es;
 const en: Copy = {
-  name: 'SD Tech assistant', status: 'AI assistant', automatic: 'Automated answers', open: 'Ask me', openLong: 'Open the SD Tech Systems assistant', close: 'Close the assistant', restart: 'Start over',
-  log: 'Conversation', input: 'Tell me what you need', send: 'Send', you: 'You: ', me: 'Assistant: ', writing: 'The assistant is writing',
-  hello: 'Hi, I’m the SD Tech Systems assistant. Tell me about your business or the problem you want to solve, and I’ll tell you what would help and what wouldn’t.',
+  name: 'Siru', status: 'AI assistant', automatic: 'Automated answers', open: 'Ask me', openLong: 'Open the chat with Siru, the SD Tech Systems assistant', close: 'Close the chat', restart: 'Start over',
+  log: 'Conversation', input: 'Tell me what you need', send: 'Send', you: 'You: ', me: 'Siru: ', writing: 'Siru is writing',
+  hello: 'Hi, I’m Siru, the SD Tech Systems assistant. Tell me about your business or the problem you want to solve, and I’ll tell you what would help and what wouldn’t.',
   start: ['I want to sell online', 'I run everything on paper', 'How much is a chatbot?'],
   privacy: 'Privacy', person: 'Continue on WhatsApp',
   offline: 'The AI isn’t available right now, so I’m answering with prepared information.',
   unknown: 'I’d rather have Juan answer that. I’ll prepare a message with what you told me, so you don’t have to repeat it.',
   empty: 'Tell me what you need first and I’ll use it to write your WhatsApp message.',
   card: 'Your WhatsApp message', wait: 'Preparing the summary…', edit: 'Change anything you like. Nothing is sent until you send it.', whatsapp: 'Send on WhatsApp', failed: 'The assistant could not open. Check your connection and try again.',
-  message: { hi: 'Hi Juan, I talked to the assistant on your website. Here is the summary:', business: 'Business', need: 'I need', details: 'Details', open: 'To confirm', said: 'What I wrote' },
+  message: { hi: 'Hi Juan, I talked to Siru on your website. Here is the summary:', business: 'Business', need: 'I need', details: 'Details', open: 'To confirm', said: 'What I wrote' },
 };
 export const assistantCopy: Record<Locale, Copy> = { es, en };
 
