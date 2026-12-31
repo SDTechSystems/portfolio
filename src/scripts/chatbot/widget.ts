@@ -2,6 +2,7 @@
 // (service.ts); the answers are always the prepared ones. Nothing is stored.
 import { createBot, type Answer, type Bot } from './engine';
 import { businesses } from './businesses';
+import { focusChat } from './early';
 import { interpret } from './service';
 
 const calm = matchMedia('(prefers-reduced-motion: reduce)');
@@ -47,7 +48,7 @@ export async function startChat(dialog: HTMLElement, hooks: Hooks = {}) {
   function options(list: string[] = []) {
     if (!list.length) return;
     const row = el('div', 'cb-options');
-    list.forEach((o, i) => { const b = el('button', '', o); b.type = 'button'; b.style.setProperty('--i', String(i)); b.addEventListener('click', () => { input.focus({ preventScroll: true }); send(o, true); }); row.append(b); });
+    list.forEach((o, i) => { const b = el('button', '', o); b.type = 'button'; b.style.setProperty('--i', String(i)); b.addEventListener('click', () => { focusChat(dialog); send(o, true); }); row.append(b); });
     log.append(row);
   }
   function show(answer: Answer) {
@@ -89,7 +90,7 @@ export async function startChat(dialog: HTMLElement, hooks: Hooks = {}) {
   function restart() { round++; before = ''; bot.restart(); log.replaceChildren(); show(bot.hello()); }
 
   form.addEventListener('submit', e => { e.preventDefault(); send(input.value); input.value = ''; });
-  $('[data-cb-restart]').addEventListener('click', () => { restart(); input.value = ''; input.focus(); });
+  $('[data-cb-restart]').addEventListener('click', () => { restart(); input.value = ''; focusChat(dialog); });
   restart();
   return { send };
 }

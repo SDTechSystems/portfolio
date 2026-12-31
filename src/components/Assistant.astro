@@ -2,6 +2,7 @@
 // Assistant of SD Tech Systems, on every page of the portfolio. The chat is downloaded when somebody opens it.
 import '../styles/chat.css';
 import '../styles/assistant.css';
+import '../styles/type-in.css';
 import WhatsAppIcon from './WhatsAppIcon.astro';
 import { siteConfig, type Locale } from '../data/catalog';
 import { assistantCopy } from '../data/chatbots/sdtech';
@@ -19,18 +20,18 @@ const icon = { width: 20, height: 20, viewBox: '0 0 24 24', fill: 'none', stroke
       <button type="button" data-sa-close aria-label={c.close}><svg {...icon}><path d="M6 6l12 12M18 6L6 18"/></svg></button></header>
     <div class="cb-log" data-sa-log role="log" aria-label={c.log} tabindex="0"></div>
     <form class="cb-form" novalidate><label class="cb-sr" for="sa-input">{c.input}</label><input id="sa-input" maxlength="500" autocomplete="off" enterkeyhint="send" placeholder={c.input} /><button type="submit" aria-label={c.send}><svg {...icon} width="22" height="22"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button></form>
-    <div class="sa-foot"><button type="button" data-sa-person>{c.person}</button><p>{c.note} <a href={`${base}privacidad/`}>{c.privacy}</a></p></div>
+    <div class="sa-foot"><button type="button" data-sa-person><WhatsAppIcon />{c.person}</button><a href={`${base}privacidad/`}>{c.privacy}</a></div>
     <template><WhatsAppIcon /></template>
   </dialog>
 </div>
 <script>
-  import { holdForm } from '../scripts/chatbot/early';
+  import { aboveKeyboard, focusChat, holdForm } from '../scripts/chatbot/early';
   const root = document.querySelector<HTMLElement>('[data-sa]');
   if (root) {
     const fab = root.querySelector<HTMLButtonElement>('.sa-fab')!, chat = root.querySelector<HTMLDialogElement>('dialog')!, phone = matchMedia('(max-width:640px),(max-height:480px)');
     const release = holdForm(chat.querySelector('form')!);
     let ready: Promise<{ ask: (text: string) => void }> | undefined;
-    root.hidden = false;
+    root.hidden = false; aboveKeyboard(chat);
     const open = async (text = '') => {
       // On phones it covers the screen, so the page behind must not take the focus.
       if (!chat.open) { if (phone.matches) chat.showModal(); else chat.show(); }
@@ -38,7 +39,7 @@ const icon = { width: 20, height: 20, viewBox: '0 0 24 24', fill: 'none', stroke
       ready ??= import('../scripts/assistant').then(m => { const started = m.startAssistant(chat); release(); return started; });
       try { const { ask } = await ready; if (text) ask(text); }
       catch { ready = undefined; chat.querySelector('[data-sa-log]')!.textContent = chat.dataset.failed!; }
-      if (chat.open) chat.querySelector('input')!.focus({ preventScroll: true });
+      if (chat.open) focusChat(chat);
     };
     fab.addEventListener('click', () => open());
     // Any button of the page can open it, with a question or without one.

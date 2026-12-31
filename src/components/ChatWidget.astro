@@ -13,14 +13,14 @@ const base = import.meta.env.BASE_URL;
   </dialog>
 </div>
 <script>
-  import { holdForm } from '../scripts/chatbot/early';
+  import { aboveKeyboard, focusChat, holdForm } from '../scripts/chatbot/early';
   const root = document.querySelector<HTMLElement>('[data-cb]');
   // Not inside the store preview of the panel, which is the page in a frame or a draft.
   if (root && self === top && !new URLSearchParams(location.search).has('borrador')) {
     const fab = root.querySelector<HTMLButtonElement>('.cb-fab')!, chat = root.querySelector<HTMLDialogElement>('dialog')!, phone = matchMedia('(max-width:640px),(max-height:480px)');
     const release = holdForm(chat.querySelector('form')!);
     let ready: Promise<unknown> | undefined;
-    root.hidden = false;
+    root.hidden = false; aboveKeyboard(chat);
     fab.addEventListener('click', async () => {
       if (chat.open) { chat.close(); return; }
       // On phones it covers the screen, so the page behind must not take the focus.
@@ -29,7 +29,7 @@ const base = import.meta.env.BASE_URL;
       ready ??= import('../scripts/chatbot/widget').then(m => m.startChat(chat)).then(release).catch(() => {
         ready = undefined; chat.querySelector('[data-cb-log]')!.textContent = 'No se pudo abrir el chat. Revisa tu conexión, ciérralo y vuelve a intentarlo.';
       });
-      await ready; if (chat.open) chat.querySelector('input')!.focus({ preventScroll: true });
+      await ready; if (chat.open) focusChat(chat);
     });
     chat.addEventListener('close', () => { fab.setAttribute('aria-expanded', 'false'); root.classList.remove('is-open'); fab.focus({ preventScroll: true }); });
     chat.addEventListener('keydown', e => { if (e.key === 'Escape') { e.preventDefault(); chat.close(); } });

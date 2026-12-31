@@ -1,0 +1,8 @@
+/* Text that types itself (src/scripts/type-in.ts). */
+::highlight(untyped){color:transparent}
+.is-typing{position:relative}
+.is-typing a{text-decoration-color:#0000}
+.is-untyped::before,.is-untyped::marker{color:#0000!important}
+.is-typing .cb-actions{visibility:hidden}
+.type-caret{position:absolute;left:0;top:0;width:.55em;pointer-events:none}
+.type-caret::after{content:"";position:absolute;inset:auto 0 12%;height:2px;background:#00BDE8}

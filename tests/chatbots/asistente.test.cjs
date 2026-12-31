@@ -71,7 +71,7 @@ test("without AI it says so, answers what it has ready and hands over the rest",
   assert.match(text, /volcanes/); assert.match(text, /cuaderno/); assert.equal(await page.locator(".sa-off").count(), 1); assert.equal(asked.length, 1, "it does not insist");
 }));
 
-test("the button for Juan works at any time, and the message fits in a link", () => visit("es/", { ai: (_, b) => b.summary ? summary : reply("Entiendo.") }, async (page) => {
+test("the WhatsApp button works at any time, and the message fits in a link", () => visit("es/", { ai: (_, b) => b.summary ? summary : reply("Entiendo.") }, async (page) => {
   await open(page); await page.locator("[data-sa-person]").click(); assert.match(await bots(page).last().innerText(), /primero/); assert.equal(await page.locator(".sa-sum").count(), 0);
   for (let i = 0; i < 9; i++) await ask(page, `mensaje ${i} ${"largo ".repeat(60)}`);
   await page.locator("[data-sa-person]").click(); const text = await message(page);
@@ -106,3 +106,22 @@ test("a message sent before the chat finishes loading waits and is answered", ()
   assert.equal(await page.inputValue("#sa-input"), "¿Cuánto cuesta un chatbot?"); await bots(page).nth(1).waitFor();
   assert.match(await bots(page).nth(1).innerText(), /\$150\.000/); assert.equal(await page.locator("[data-sa] .cb-me").count(), 1); assert.equal(await page.inputValue("#sa-input"), "");
 }));
+
+/** A phone whose keyboard, as the real ones, covers the page without making it shorter. */
+const withKeyboard = (page) => page.addInitScript(() => {
+  const seen = new EventTarget(); let keys = 0;
+  Object.defineProperties(seen, { scale: { value: 1 }, offsetTop: { value: 0 }, height: { get: () => innerHeight - keys } });
+  Object.defineProperty(window, "visualViewport", { value: seen });
+  window.keyboard = (height) => { keys = height; seen.dispatchEvent(new Event("resize")); };
+});
+const phone = { viewport: { width: 390, height: 800 }, isMobile: true, hasTouch: true };
+
+for (const [where, fab, chat, input] of [["es/", ".sa-fab", "#sa-chat", "#sa-input"], ["muestras/pompon/", ".cb-fab", "#cb-chat", "#cb-input"]]) test(`${where}: on a phone the keyboard waits for a touch, and the field stays above it`, async () => {
+  const context = await browser.newContext({ reducedMotion: "reduce", ...phone }), page = await context.newPage(); await service(page); await withKeyboard(page);
+  await page.goto(base + where); await page.locator(fab).click(); await page.waitForFunction((c) => document.activeElement.matches(`${c} .cb-log`), chat);
+  const inside = async (s) => { const b = await page.locator(s).boundingBox(); return { top: b.y, bottom: b.y + b.height }; };
+  await page.locator(input).tap(); await page.evaluate(() => keyboard(420)); await page.waitForFunction((c) => document.querySelector(c).classList.contains("has-keys"), chat);
+  assert.ok((await inside(input)).bottom <= 380, "the field is above the keyboard"); assert.ok((await inside(`${chat} .cb-head`)).top >= 0, "the header too");
+  assert.ok(await page.locator(`${chat} .cb-log`).evaluate((l) => l.scrollHeight - l.clientHeight - l.scrollTop < 2), "the last message is in view");
+  await page.evaluate(() => keyboard(0)); assert.ok((await inside(input)).bottom > 600, "it takes the whole screen again"); await context.close();
+});
