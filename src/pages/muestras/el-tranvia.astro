@@ -11,25 +11,23 @@ const img = (n: string) => `${base}muestras/${S}/${n}.webp`;
 const first = drinks[0];
 // Things that float around the cup: x and y in % of the stage, z is depth (below 1 sits behind the cup
 // and is blurred, above 1 is in front and moves more), s is the size in px on a wide screen.
-type Float = { img: string; x: number; y: number; z: number; s: number; r: number; for?: string };
+// m is its place on a phone [x, y, s]: two tidy columns beside the cup. Without it, it is not shown there.
+type Float = { img: string; x: number; y: number; z: number; s: number; r: number; for?: string; m?: [number, number, number] };
 const floats: Float[] = [
-  { img: 'grano-1', x: 33, y: 15, z: 0.45, s: 54, r: -24 }, { img: 'grano-3', x: 68, y: 12, z: 0.55, s: 60, r: 38 },
+  { img: 'grano-1', x: 25, y: 9, z: 0.45, s: 54, r: -24 }, { img: 'grano-3', x: 68, y: 12, z: 0.55, s: 60, r: 38, m: [91, 25, 34] },
   { img: 'hoja-2', x: 35, y: 86, z: 0.5, s: 120, r: 20 }, { img: 'grano-5', x: 69, y: 80, z: 0.6, s: 52, r: -50 },
-  { img: 'cereza-1', x: 38, y: 40, z: 0.8, s: 70, r: 12 }, { img: 'grano-2', x: 66, y: 46, z: 0.85, s: 70, r: 70 },
-  { img: 'cereza-2', x: 86, y: 14, z: 1.5, s: 130, r: -14 }, { img: 'hoja-1', x: 5, y: 92, z: 1.8, s: 250, r: -30 },
-  { img: 'grano-6', x: 93, y: 88, z: 1.9, s: 170, r: 24 }, { img: 'grano-4', x: 9, y: 16, z: 1.4, s: 96, r: 50 },
-  { img: 'hoja-3', x: 78, y: 76, z: 0.7, s: 110, r: 160 }, { img: 'cereza-3', x: 61, y: 90, z: 1.25, s: 84, r: -20 },
-  ...drinks.flatMap(d => accents[d.id].map((a, i) => ({ img: a, for: d.id, ...(i ? { x: 67, y: 64, z: 1.3, s: 124, r: 18 } : { x: 36, y: 22, z: 1.2, s: 108, r: -16 }) }))),
+  { img: 'cereza-1', x: 71, y: 30, z: 0.8, s: 70, r: 12, m: [9, 66, 44] }, { img: 'grano-2', x: 66, y: 46, z: 0.85, s: 70, r: 70 },
+  { img: 'cereza-2', x: 91, y: 22, z: 1.5, s: 80, r: -14 }, { img: 'hoja-1', x: 5, y: 92, z: 1.8, s: 250, r: -30, m: [7, 88, 78] },
+  { img: 'grano-6', x: 93, y: 88, z: 1.9, s: 170, r: 24 }, { img: 'grano-4', x: 9, y: 16, z: 1.4, s: 96, r: 50, m: [8, 26, 38] },
+  { img: 'hoja-3', x: 74, y: 80, z: 0.7, s: 110, r: 160, m: [91, 68, 52] }, { img: 'cereza-3', x: 61, y: 92, z: 1.25, s: 84, r: -20, m: [90, 88, 38] },
+  ...drinks.flatMap(d => accents[d.id].map((a, i) => ({ img: a, for: d.id, ...(i ? { x: 69, y: 62, z: 1.3, s: 124, r: 18, m: [91, 47, 56] } : { x: 33, y: 24, z: 1.2, s: 108, r: -16, m: [9, 46, 52] }) }) as Float)),
 ];
 // Pieces that sit in front of (tz above 0) or behind the product, so they shift when it turns.
 const deepCup = [
-  { img: 'grano-2', x: 84, y: 66, w: 19, tz: 150, r: 30 }, { img: 'cereza-1', x: 6, y: 74, w: 16, tz: 110, r: -12 },
-  { img: 'grano-5', x: 90, y: 24, w: 13, tz: -150, r: -40 }, { img: 'hoja-2', x: 2, y: 30, w: 26, tz: -170, r: 24 },
+  { img: 'grano-2', x: 106, y: 58, w: 15, tz: 150, r: 30 }, { img: 'cereza-1', x: -6, y: 76, w: 15, tz: 110, r: -12 },
+  { img: 'hoja-2', x: -8, y: 44, w: 22, tz: -170, r: 24 },
 ];
-const deepBag = [
-  { img: 'grano-1', x: 12, y: 18, w: 13, tz: 140, r: -20 }, { img: 'cereza-1', x: 90, y: 80, w: 15, tz: 170, r: 14 }, { img: 'grano-6', x: 10, y: 86, w: 17, tz: 110, r: 40 },
-  { img: 'hoja-3', x: 92, y: 20, w: 24, tz: -160, r: 150 }, { img: 'grano-3', x: 4, y: 52, w: 11, tz: -130, r: 70 },
-];
+const deepBag = [{ img: 'hoja-3', x: 93, y: 9, w: 22, tz: -160, r: 150 }];
 const palette = drinks.map(d => `.et[data-drink="${d.id}"]{--bg:${d.bg};--deep:${d.deep};--ink:${d.ink};--soft:${d.soft};--pop:${d.pop};--pop-ink:${d.popInk}}`).join('');
 ---
 <SampleLayout slug={S} title="El Tranvía Café — café frío y café de origen" description="Café frío en vaso, hecho al momento, y café de especialidad en bolsa de tres orígenes colombianos." theme={first.bg}
@@ -50,7 +48,7 @@ const palette = drinks.map(d => `.et[data-drink="${d.id}"]{--bg:${d.bg};--deep:$
         <div class="et-prod-wrap" aria-hidden="true"><div class="et-prod">
           <div class="et-word" data-word={first.word}></div>
           <div class="et-floats">
-            {floats.map((f, i) => <span class:list={['et-float', { 'is-near': f.for && f.z >= 1.3 }]} data-for={f.for} style={`--x:${f.x}%;--y:${f.y}%;--z:${f.z};--s:${f.s};--r:${f.r}deg;--t:${7 + (i * 3) % 5}s;--dl:${-(i * 1.7) % 6}s;z-index:${f.z < 1 ? 1 : 3}`}><img src={img(f.img)} alt="" width={f.s} height={f.s} loading={f.for && f.for !== first.id ? 'lazy' : 'eager'} decoding="async" /></span>)}
+            {floats.map((f, i) => <span class:list={['et-float', { 'no-phone': !f.m }]} data-for={f.for} style={`--x:${f.x}%;--y:${f.y}%;--z:${f.z};--s:${f.s};${f.m ? `--mx:${f.m[0]}%;--my:${f.m[1]}%;--ms:${f.m[2]}px;` : ''}--r:${f.r}deg;--t:${7 + (i * 3) % 5}s;--dl:${-(i * 1.7) % 6}s;z-index:${f.z < 1 ? 1 : 3}`}><img src={img(f.img)} alt="" width={f.s} height={f.s} loading={f.for && f.for !== first.id ? 'lazy' : 'eager'} decoding="async" /></span>)}
             <div class="et-cup">
               <div class="et-tilt">
                 {deepCup.map(d => <img class="et-deep" src={img(d.img)} alt="" width="120" height="120" decoding="async" style={`--x:${d.x}%;--y:${d.y}%;--w:${d.w}%;--tz:${d.tz}px;--r:${d.r}deg`} />)}
@@ -84,11 +82,16 @@ const palette = drinks.map(d => `.et[data-drink="${d.id}"]{--bg:${d.bg};--deep:$
 
         <div class="et-config" id="gusto">
           <form class="et-panel" data-cup-form aria-labelledby="gusto-t" novalidate>
+            <div class="et-mini" data-mini aria-hidden="true"><div class="et-item is-on">
+              <img class="et-cup-img" src={img(`vaso-${first.id}-sm`)} alt="" width="480" height="723" loading="lazy" decoding="async" />
+              <img class="et-sticker" src={`${base}marcas/${S}/logo-simbolo.svg`} alt="" width="46" height="48" loading="lazy" />
+              <canvas class="et-turn"></canvas>
+            </div></div>
             <p class="et-over">A tu gusto</p>
             <h2 id="gusto-t" data-cup-name>{first.name}</h2>
-            <fieldset><legend>Tamaño</legend><div class="et-pills">{cupSizes.map((s, i) => <label><input type="radio" name="size" value={s.id} checked={i === 1} /><span>{s.label}</span></label>)}</div></fieldset>
-            <fieldset><legend>Leche</legend><div class="et-pills">{milks.map((m, i) => <label><input type="radio" name="milk" value={m.id} checked={i === 0} /><span>{m.label}{m.extra ? <small> +{cop(m.extra)}</small> : null}</span></label>)}</div></fieldset>
-            <fieldset><legend>Dulce</legend><div class="et-pills">{sweets.map((s, i) => <label><input type="radio" name="sweet" value={s} checked={i === 2} /><span>{s}</span></label>)}</div></fieldset>
+            <fieldset><legend>Tamaño</legend><div class="et-pills" style="--n:3">{cupSizes.map((s, i) => <label><input type="radio" name="size" value={s.id} checked={i === 1} /><span>{s.label}</span></label>)}</div></fieldset>
+            <fieldset><legend>Leche</legend><div class="et-pills" style="--n:2">{milks.map((m, i) => <label><input type="radio" name="milk" value={m.id} checked={i === 0} /><span>{m.label}{m.extra ? <small> +{cop(m.extra)}</small> : null}</span></label>)}</div></fieldset>
+            <fieldset><legend>Dulce</legend><div class="et-pills" style="--n:3">{sweets.map((s, i) => <label><input type="radio" name="sweet" value={s} checked={i === 2} /><span>{s}</span></label>)}</div></fieldset>
             <div class="et-total">
               <div class="et-qty" role="group" aria-label="Cantidad"><button type="button" data-qty="-1" aria-label="Uno menos">−</button><output data-cup-qty aria-live="polite">1</output><button type="button" data-qty="1" aria-label="Uno más">+</button></div>
               <p><small>Total</small><strong data-cup-total>{cop(first.price)}</strong></p>
@@ -124,7 +127,7 @@ const palette = drinks.map(d => `.et[data-drink="${d.id}"]{--bg:${d.bg};--deep:$
             </article>)}
             <form class="et-bag-form" data-bag-form novalidate>
               <label class="et-field"><span>Molienda</span><select name="grind">{grinds.map(g => <option>{g}</option>)}</select></label>
-              <fieldset><legend>Tamaño</legend><div class="et-pills">{bagSizes.map((s, i) => <label><input type="radio" name="size" value={s.id} checked={i === 0} /><span>{s.label}</span></label>)}</div></fieldset>
+              <fieldset><legend>Tamaño</legend><div class="et-pills" style={`--n:${bagSizes.length}`}>{bagSizes.map((s, i) => <label><input type="radio" name="size" value={s.id} checked={i === 0} /><span>{s.label}</span></label>)}</div></fieldset>
               <div class="et-total"><p><small>Total</small><strong data-bag-total>{cop(origins[0].price)}</strong></p><button type="submit" class="et-btn">Pedir la bolsa</button></div>
             </form>
           </div>
@@ -192,7 +195,11 @@ const palette = drinks.map(d => `.et[data-drink="${d.id}"]{--bg:${d.bg};--deep:$
   }
 
   // ---- Drink on stage -------------------------------------------------------------------------
-  const items = [...root.querySelectorAll<HTMLElement>('.et-item')];
+  const items = [...root.querySelectorAll<HTMLElement>('.et-tilt .et-item')];
+  // On a phone the big cup scrolls away with the cover, and a smaller one waits on the "A tu gusto" card.
+  const phone = matchMedia('(max-width: 860px)');
+  const mini = root.querySelector<HTMLElement>('[data-mini]')!, miniCup = mini.querySelector<HTMLElement>('.et-item')!;
+  let miniSeen = false, miniAt = -1e9;
   const word = root.querySelector<HTMLElement>('.et-word')!;
   const route = root.querySelector<HTMLElement>('.et-route')!;
   let current = drinks[0], onStage = items[0], turn = 0;
@@ -207,6 +214,8 @@ const palette = drinks.map(d => `.et[data-drink="${d.id}"]{--bg:${d.bg};--deep:$
     root.querySelectorAll<HTMLElement>('.et-stop').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.drinkGo === id)));
     document.querySelector('meta[name=theme-color]')?.setAttribute('content', next.bg);
     price();
+    miniCup.querySelector<HTMLImageElement>('.et-cup-img')!.src = `${base}vaso-${id}-sm.webp`;
+    if (phone.matches && cups.has(miniCup)) cupLive(miniCup, id);
     // The cup that is off stage takes the new photo, waits for it to load and then swaps places.
     const incoming = items.find(i => i !== onStage)!, photo = incoming.querySelector<HTMLImageElement>('.et-cup-img')!;
     incoming.className = `et-item is-pre-${dir > 0 ? 'r' : 'l'}`;
@@ -238,9 +247,11 @@ const palette = drinks.map(d => `.et[data-drink="${d.id}"]{--bg:${d.bg};--deep:$
   function price() {
     cupForm.querySelector('[data-cup-name]')!.textContent = current.name;
     cupForm.querySelector('[data-cup-qty]')!.textContent = String(qty);
+    mini.dataset.size = picked(cupForm, 'size');
     cupForm.querySelector('[data-cup-total]')!.textContent = cop(cupTotal());
   }
   cupForm.addEventListener('change', price);
+  addEventListener('pageshow', price);  // the browser may bring back an earlier choice
   cupForm.addEventListener('click', e => {
     const step = (e.target as Element).closest<HTMLElement>('[data-qty]');
     if (step) { qty = Math.min(12, Math.max(1, qty + Number(step.dataset.qty))); price(); }
@@ -281,9 +292,11 @@ const palette = drinks.map(d => `.et[data-drink="${d.id}"]{--bg:${d.bg};--deep:$
   root.classList.add('is-live');
     let px = 0, py = 0, bx = 0, by = 0, mx = 0, my = 0, hx = 0, hy = 0, gx = 0, gy = 0, vel = 0, drag = 0, spin = 0, lastY = scrollY, lastTouch = 0;
   let mouseAt = -1e9, overBag = false, gyro = false, running = false, cupSeen = true, bagSeen = false;
+  let scrolled = 0;
   function place() {
     const top = stage.getBoundingClientRect().top, span = config.offsetTop || 1;
     root.style.setProperty('--p', Math.min(1, Math.max(0, -top / span)).toFixed(4));
+    scrolled = -top;
     root.style.setProperty('--sc', Math.max(0, -top).toFixed(1));
   }
   function frame(now: number) {
@@ -301,7 +314,8 @@ const palette = drinks.map(d => `.et[data-drink="${d.id}"]{--bg:${d.bg};--deep:$
     set('--ry', clamp(px * 17 + drag + v * 1.1, 42)); set('--rx', clamp(py * -11 + v * 0.5, 16));
     const bry = clamp(bx * 27 + drag + v * 1.3 + spin, 52), ry = clamp(px * 24 + drag + v * 1.1, 40);
     set('--bry', bry); set('--brx', clamp(by * -12 + v * 0.5, 16));
-    if (cupSeen) live.get(onStage)?.draw(ry);
+    if (cupSeen && !(phone.matches && scrolled > innerHeight)) live.get(onStage)?.draw(ry);
+    if (miniSeen) live.get(miniCup)?.draw(ry - 85 * (1 - Math.min(1, (now - miniAt) / 1100)) ** 3);
     if (bagSeen) {
       // Turning in the first time, and turning over when another origin is chosen.
       const f = (now - flipAt) / FLIP, e = Math.min(1, (now - enterAt) / 1300), out = (k: number) => (1 - k) ** 3;
@@ -336,6 +350,12 @@ const palette = drinks.map(d => `.et[data-drink="${d.id}"]{--bg:${d.bg};--deep:$
       if (e.gamma == null || e.beta == null) return;
       gyro = true; gx = clamp(e.gamma / 28, 0.9); gy = clamp((e.beta - 45) / 35, 0.8);
     });
+    new IntersectionObserver(([entry]) => {
+      miniSeen = entry.isIntersecting;
+      if (miniSeen && !cups.has(miniCup)) cupLive(miniCup, current.id);
+    }, { rootMargin: '300px' }).observe(mini);
+    // It pops out of the card once the big one has gone.
+    new IntersectionObserver(([entry], io) => { if (entry.isIntersecting) { miniAt = performance.now(); mini.classList.add('is-seen'); io.disconnect(); } }, { rootMargin: '0px 0px -30% 0px', threshold: 0.5 }).observe(mini);
     new IntersectionObserver(([entry]) => { cupSeen = entry.isIntersecting; start(); }).observe(stage);
     new IntersectionObserver(([entry]) => {
       bagSeen = entry.isIntersecting; start();
@@ -358,6 +378,9 @@ const palette = drinks.map(d => `.et[data-drink="${d.id}"]{--bg:${d.bg};--deep:$
   .et p,.et ul,.et dl,.et dd,.et fieldset,.et blockquote{margin:0;padding:0;border:0}
   .et ul{list-style:none}
   .et a{color:inherit}
+  /* A long press while scrolling must not select the controls. */
+  .et :is(button,label,legend,.et-btn,.et-prod,.et-route,.et-bag-stage){-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
+  .et :is(h1,h2,h3,.et-fine){text-wrap:balance}
   .et :focus-visible{outline:3px solid currentColor;outline-offset:3px;border-radius:8px}
   .et-over{font:700 14px/1 "Josefin Sans",sans-serif;letter-spacing:.2em;text-transform:uppercase}
   .et-btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:54px;padding:14px 30px 11px;border:0;border-radius:999px;background:var(--pop);color:var(--pop-ink)!important;font:700 17px/1 "Josefin Sans",sans-serif;letter-spacing:.02em;text-decoration:none;cursor:pointer;transition:transform .25s cubic-bezier(.2,1.4,.4,1),background-color .7s,color .7s}
@@ -394,10 +417,12 @@ const palette = drinks.map(d => `.et[data-drink="${d.id}"]{--bg:${d.bg};--deep:$
   .et-float[style*="--z:1."] img{filter:blur(calc((var(--z) - 1.15)*8px)) drop-shadow(0 24px 22px #0004)}
   .et-float[data-for]{opacity:0;scale:.3;transition:opacity .5s,scale .7s cubic-bezier(.2,1.5,.4,1)}
   .et[data-drink="coldbrew"] [data-for="coldbrew"],.et[data-drink="arequipe"] [data-for="arequipe"],.et[data-drink="mora"] [data-for="mora"],.et[data-drink="mandarina"] [data-for="mandarina"],.et[data-drink="coco"] [data-for="coco"]{opacity:1;scale:1}
+  @keyframes et-bob-s{from{transform:translateY(-4px) rotate(calc(var(--tilt) - 5deg))}to{transform:translateY(4px) rotate(calc(var(--tilt) + 5deg))}}
   @keyframes et-bob{from{transform:translateY(-9px) rotate(calc(var(--tilt) - 7deg))}to{transform:translateY(11px) rotate(calc(var(--tilt) + 7deg))}}
 
   .et-cup{position:absolute;z-index:2;left:50%;top:53%;height:min(84svh,58vw);aspect-ratio:880/1325;translate:-50% -50%;transform:translate3d(calc(var(--p)*-23vw),calc(var(--p)*1svh),0) scale(calc(1 - var(--p)*.08)) rotate(calc(var(--p)*-6deg))}
   .et-tilt{position:absolute;inset:0;transform:perspective(1100px) rotateY(calc(var(--ry,0)*.3deg)) rotateX(calc(var(--rx,0)*1deg));transform-style:preserve-3d}
+  .et-mini{display:none}
   .et-deep{position:absolute;left:var(--x);top:var(--y);width:var(--w);height:auto;margin:calc(var(--w)/-2) 0 0 calc(var(--w)/-2);transform:translateZ(var(--tz)) rotate(var(--r));filter:drop-shadow(0 14px 14px #0004);pointer-events:none}
   /* Changing drink is a turn: the old cup turns away edge-on and the new one turns in. */
   .et-item{position:absolute;inset:0;opacity:0;transition:transform .3s cubic-bezier(.5,0,1,.6),opacity .05s .28s}
@@ -499,7 +524,6 @@ const palette = drinks.map(d => `.et[data-drink="${d.id}"]{--bg:${d.bg};--deep:$
   .et-hint span{display:inline-block;font-size:16px;animation:et-nudge 1.6s ease-in-out infinite alternate}
   @keyframes et-nudge{from{transform:translateX(-5px)}to{transform:translateX(5px)}}
   @media (hover:none){.et.is-live .et-hint{display:block}}
-  @media (max-width:860px){.et-float.is-near{left:86%}}
   .et-bag>img{display:block;width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 30px 34px #4a2c2055)}
   .et-label{position:absolute;left:38.4%;top:35.6%;width:37.6%;height:38.6%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1.1cqw;color:var(--brown);text-align:center;transform:skewY(.6deg)}
   .et-label img{width:6cqw;height:auto}
@@ -573,17 +597,24 @@ const palette = drinks.map(d => `.et[data-drink="${d.id}"]{--bg:${d.bg};--deep:$
     .et{font-size:17px}
     .et-head nav{display:none}
     .et-head{justify-content:space-between;padding-top:12px}
-    /* On a phone the cup steps aside while the text scrolls past and comes back above the form. */
-    .et-floats{bottom:auto;height:60svh;opacity:max(calc(1 - var(--p)*3.2),calc((var(--p) - .82)*6))}
-    .et-cup{top:31svh;height:min(52svh,118vw);transform:translate3d(0,calc(var(--p)*-13svh),0) scale(calc(1 - var(--p)*.42))}
-    .et-float{width:calc(var(--s)*.5px)}
-    .et-word{align-items:start;padding-top:20svh}
-    .et-hero{display:flex;flex-direction:column;align-items:stretch;justify-content:flex-end;gap:22px;padding:56svh 18px 30px}
+    /* On a phone the cover scrolls away as one piece: the cup never passes over the text. */
+    .et-stage::before{background:radial-gradient(85vw 32svh at 50% 28svh,#ffffff2b,transparent 100%)}
+    .et .et-prod,.et.is-live .et-prod{position:relative}
+    .et-floats{bottom:auto;height:52svh}
+    .et-cup{top:27.5svh;height:min(47svh,112vw);transform:none}
+    .et-float.no-phone,.et-tilt>.et-deep{display:none}
+    .et-float{left:var(--mx);top:var(--my);width:var(--ms);transform:translate3d(calc(var(--px)*var(--z)*-5px),calc(var(--py)*var(--z)*-5px),0)}
+    .et-float img,.et-float[style*="--z:1."] img{animation-name:et-bob-s;filter:blur(calc(max(var(--z) - 1.35,0)*4px)) drop-shadow(0 8px 8px #0003)}
+    .et-word{align-items:start;padding-top:16svh;transform:none}
+    .et-word::before{font-size:18vw}
+    .et-hero{display:flex;flex-direction:column;align-items:stretch;justify-content:flex-start;gap:18px;min-height:0;padding:52.5svh 18px 0}
     .et-copies{max-width:none}
-    .et-copy h1{margin:12px 0 10px}
-    .et-lead{font-size:1.02rem}
+    .et-copy h1{margin:10px 0 6px;font-size:min(8vw,2.5rem);white-space:nowrap}
+    .et-copy>.et-lead{font-size:1.02rem;line-height:1.45}
     .et-notes{display:none}
-    .et-price{margin:14px 0 14px!important;font-size:2rem}
+    .et-copy .et-price{display:inline-flex;flex-direction:column;gap:5px;vertical-align:middle;margin:14px 14px 0 0!important;font-size:1.65rem}
+    .et-copy .et-price small{font-size:12px}
+    .et-copy .et-btn{vertical-align:middle;margin-top:14px;padding-inline:18px;gap:8px;font-size:16px}
     .et-route{order:-1;justify-self:auto;display:flex;justify-content:space-between;gap:6px;padding:0}
     .et-route::before{left:22px;right:22px;top:50%;bottom:auto;border-left:0;border-top:3px dashed currentColor}
     .et-route-t,.et-tram{display:none}
@@ -592,7 +623,22 @@ const palette = drinks.map(d => `.et[data-drink="${d.id}"]{--bg:${d.bg};--deep:$
     .et-stop i{width:46px;height:46px;background:var(--bg);transition:background-color .7s,color .3s,transform .3s cubic-bezier(.2,1.5,.4,1)}
     .et-stop[aria-pressed="true"] i{background:var(--ink);color:var(--bg);border-color:var(--ink);transform:scale(1.18)}
     .et-stop:hover{transform:none}
-    .et-config{display:block;min-height:0;padding:30svh 14px 60px}
+    .et-config{display:block;min-height:0;padding:116px 14px 56px}
+    /* The cup stands on the corner of the card and grows with the size chosen. */
+    .et-panel{position:relative}
+    .et-panel .et-over,.et-panel h2{max-width:calc(100% - 128px)}
+    .et-panel h2{display:flex;align-items:center;min-height:2.3em;margin:8px 0 14px;font-size:1.75rem}
+    .et-mini{display:block;position:absolute;right:-2px;top:-92px;width:154px;aspect-ratio:880/1325;transform-origin:50% 96%;transition:transform .5s cubic-bezier(.2,1.5,.4,1);pointer-events:none}
+    .et-mini[data-size="10"]{transform:scale(.88)}
+    .et-mini[data-size="16"]{transform:scale(1.1)}
+    .et-mini .et-item{transition:scale .9s cubic-bezier(.2,1.4,.4,1),opacity .25s;transform-origin:50% 96%}
+    .et-mini .et-cup-img{filter:drop-shadow(0 12px 12px #0003)}
+    .et.is-live .et-mini:not(.is-seen) .et-item{scale:.3;opacity:0}
+    .et-pills{display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr))}
+    .et-pills span{padding:12px 4px 9px;text-align:center;white-space:nowrap;font-size:15.5px}
+    .et-pills input:checked+span{transform:none}
+    .et-tabs{gap:8px}
+    .et-tabs button{padding:12px 15px 9px;font-size:16px}
     .et-bag-grid{grid-template-columns:1fr}
     .et-bag-info{margin-top:14px}
     .et-cards{grid-template-columns:repeat(2,minmax(0,1fr));gap:110px 12px}
@@ -604,10 +650,17 @@ const palette = drinks.map(d => `.et[data-drink="${d.id}"]{--bg:${d.bg};--deep:$
     .et-shops ul{grid-template-columns:1fr}
     .et-farm-band blockquote{position:relative;left:auto;bottom:auto;max-width:none;margin:-40px 14px 30px}
   }
+  /* Short phones: a little less cup, so the price and the button still fit on the first screen. */
+  @media (max-width:860px) and (max-height:700px){
+    .et-floats{height:47svh}
+    .et-cup{top:25svh;height:min(43svh,112vw)}
+    .et-hero{gap:14px;padding-top:47.5svh}
+  }
   @media (prefers-reduced-motion:reduce){
     .et-intro{display:none}
     .et *,.et *::before{animation:none!important;transition:none!important}
     .et-float,.et-word,.et-tilt,.et-bag-tilt{transform:none}
     .et-hint{display:none!important}
+    .et .et-mini .et-item{scale:1!important;opacity:1!important}
   }
 </style>
