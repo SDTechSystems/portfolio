@@ -116,7 +116,7 @@ export function setDetail(n: number) { detail = n; fits.forEach(fit => fit()); }
 
 // Shared by both products: keeps the canvas at the size it is shown and swaps the photo.
 function stage(canvas: HTMLCanvasElement, gl: WebGL2RenderingContext, paint: (yaw: number, pitch: number) => void): Turn {
-  let asked: HTMLImageElement | null = null, tex: WebGLTexture | null = null, lost = false, box = { w: 0, h: 0 };
+  let asked: HTMLImageElement | null = null, tex: WebGLTexture | null = null, lost = false, box = { w: 0, h: 0 }, shown = '';
   canvas.addEventListener('webglcontextlost', () => { lost = true; canvas.closest('.has-turn')?.classList.remove('has-turn'); });
   let size = { width: 0, height: 0 };
   const fit = () => { const dpr = Math.min(devicePixelRatio || 1, detail); box = { w: Math.round(size.width * dpr), h: Math.round(size.height * dpr) }; };
@@ -129,13 +129,17 @@ function stage(canvas: HTMLCanvasElement, gl: WebGL2RenderingContext, paint: (ya
       const ready = await createImageBitmap(photo, { premultiplyAlpha: 'premultiply' }).catch(() => photo);
       if (asked !== photo || lost) return false;
       const old = tex;
-      tex = texture(gl, 0, ready);
+      tex = texture(gl, 0, ready); shown = '';
       if (old) gl.deleteTexture(old);
       if (ready !== photo) (ready as ImageBitmap).close();
       return true;
     },
     draw(yaw, pitch = 0) {
       if (!tex || lost || !box.w) return;
+      // The same picture is not drawn again: while the page scrolls, that leaves the phone free for the scroll.
+      const next = `${yaw.toFixed(2)} ${pitch.toFixed(2)} ${box.w} ${box.h}`;
+      if (next === shown) return;
+      shown = next;
       if (canvas.width !== box.w || canvas.height !== box.h) { canvas.width = box.w; canvas.height = box.h; }
       gl.viewport(0, 0, box.w, box.h);
       gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);

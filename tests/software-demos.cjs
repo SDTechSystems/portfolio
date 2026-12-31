@@ -783,11 +783,47 @@ async function testSampleSites() {
       assert.ok(await page.locator("#sd-order").evaluate((d) => d.open), `${slug}: order preview opens`);
       assert.ok((await page.locator("#sd-order-text").innerText()).length > 20, `${slug}: order message`);
     }
+    if (slug === "el-tranvia") await calmWhileScrolling();
     assert.ok(requests.every((u) => u.startsWith(new URL(base).origin) || u.startsWith("data:")), `${slug}: external request`);
     assert.deepEqual(errors, [], `${slug}: browser errors`);
     await context.close();
     console.log(`PASS muestras/${slug}: loads, accessibility, reflow, order flow and no external requests`);
   }
+}
+
+// El Tranvía on a phone: a thumb scrolls with its small wobble, in a hand that moves. The products must face the
+// front and not shake; a finger that moves sideways over the bag does turn it.
+async function calmWhileScrolling() {
+  const context = await browser.newContext({ viewport: { width: 393, height: 727 }, isMobile: true, hasTouch: true }), page = await context.newPage(), cdp = await context.newCDPSession(page);
+  await page.goto(`${base}muestras/el-tranvia/`); await page.waitForTimeout(2500);
+  const touch = (type, x, y) => cdp.send("Input.dispatchTouchEvent", { type, touchPoints: type === "touchEnd" ? [] : [{ x, y }] });
+  // Angle of the product on every frame of the gesture.
+  const watch = async (selector, gesture) => {
+    await page.evaluate((s) => { const el = document.querySelector(s), log = (window.angles = []); window.watching = true; (function look() { log.push(Number(/rotateY\(([-.\d]+)deg/.exec(el.style.transform)?.[1] ?? 0)); if (window.watching) requestAnimationFrame(look); })(); }, selector);
+    await gesture(); return page.evaluate(() => { window.watching = false; return window.angles; });
+  };
+  let n = 0;
+  const scroll = async (from, to, steps) => {
+    n = 0; await touch("touchStart", 200, from);
+    for (let i = 1; i <= steps; i++) {
+      n++; await touch("touchMove", 200 + Math.sin(n * 1.1) * 6 * Math.min(1, n / 6) + Math.sin(n * 0.23) * 12, from + ((to - from) * i) / steps);
+      await page.evaluate((k) => dispatchEvent(new DeviceOrientationEvent("deviceorientation", { alpha: 0, beta: 50 + Math.sin(k * 0.7) * 4, gamma: 9 + Math.sin(k * 0.9) * 5 })), n); await page.waitForTimeout(12);
+    }
+    await touch("touchEnd");
+  };
+  const calm = (angles, what) => {
+    const steps = angles.slice(1).map((a, i) => a - angles[i]).filter((d) => Math.abs(d) > 0.02), turns = steps.filter((d, i) => i && d * steps[i - 1] < 0).length;
+    assert.ok(turns <= 2, `el-tranvia: ${what} does not shake while scrolling (${turns} changes of direction)`);
+    assert.ok(Math.max(0, ...steps.map(Math.abs)) < 1, `el-tranvia: ${what} does not jump while scrolling`);
+    assert.ok(Math.abs(angles.at(-1)) < 1, `el-tranvia: ${what} ends facing the front (${angles.at(-1)}°)`);
+  };
+  calm(await watch(".et-tilt", async () => { await scroll(600, 330, 24); await scroll(330, 600, 24); await scroll(650, 200, 6); await scroll(200, 650, 6); }), "the cup");
+  await page.locator("[data-bag-stage]").evaluate((el) => el.scrollIntoView({ block: "center" })); await page.waitForTimeout(1800);
+  calm(await watch(".et-bag-tilt", async () => { await scroll(500, 350, 24); await scroll(350, 500, 24); }), "the bag");
+  await page.locator("[data-bag-stage]").evaluate((el) => el.scrollIntoView({ block: "center" })); await page.waitForTimeout(600);
+  const turned = await watch(".et-bag-tilt", async () => { await touch("touchStart", 100, 380); for (let x = 107; x < 280; x += 7) { await touch("touchMove", x, 380); await page.waitForTimeout(12); } await touch("touchEnd"); });
+  assert.ok(Math.max(...turned) > 8, `el-tranvia: a finger turns the bag (${Math.max(...turned)}°)`);
+  await context.close(); console.log("PASS muestras/el-tranvia: the products stay still and centred while the page scrolls");
 }
 
 async function damagedDataThenBigText(page, slug) {

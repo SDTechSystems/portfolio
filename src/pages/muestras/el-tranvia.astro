@@ -229,7 +229,7 @@ const palette = drinks.map(d => `.et[data-drink="${d.id}"]{--bg:${d.bg};--deep:$
   // On a phone the big cup scrolls away with the cover, and a smaller one waits on the "A tu gusto" card.
   const phone = matchMedia('(max-width: 860px)');
   const mini = root.querySelector<HTMLElement>('[data-mini]')!, miniCup = mini.querySelector<HTMLElement>('.et-item')!;
-  let miniSeen = false, miniAt = -1e9;
+  let miniSeen = false;
   const word = root.querySelector<HTMLElement>('.et-word')!;
   const route = root.querySelector<HTMLElement>('.et-route')!;
   let current = drinks[0], onStage = items[0], turn = 0;
@@ -314,11 +314,14 @@ const palette = drinks.map(d => `.et[data-drink="${d.id}"]{--bg:${d.bg};--deep:$
   const bagStage = root.querySelector<HTMLElement>('[data-bag-stage]')!;
 
   // ---- Movement ---------------------------------------------------------------------------------
-  // The products turn in 3D on their own, lean towards the mouse or with the phone, swing with the
-  // scroll and can be turned with a finger. --p goes from 0 (cover) to 1 ("A tu gusto") on a
+  // The products turn in 3D on their own, lean towards the mouse or with the phone, and can be turned
+  // with a finger that moves sideways over them. While the page scrolls they face the front and stay
+  // still: neither the scroll, nor the wobble of the thumb, nor the hand may shake them. --p goes from 0 (cover) to 1 ("A tu gusto") on a
   // wide screen; `scrolled` is how far the stage has scrolled, in px.
   root.classList.add('is-live');
-  let px = 0, py = 0, bx = 0, by = 0, mx = 0, my = 0, hx = 0, hy = 0, gx = 0, gy = 0, vel = 0, drag = 0, spin = 0, lastY = scrollY, lastTouch = 0;
+  let px = 0, py = 0, bx = 0, by = 0, mx = 0, my = 0, hx = 0, hy = 0, gx = 0, gy = 0, drag = 0, dragTo = 0, spin = 0;
+  // `ease` goes from 0 (the page is moving: face the front) to 1 (free); `sway` is the clock of the slow turn.
+  let ease = 1, sway = 0, movedAt = -1e9, finger: 'cup' | 'bag' | 'page' | null = null, startX = 0, startY = 0, lastX = 0, flat: { g: number; b: number } | null = null;
   let mouseAt = -1e9, overBag = false, gyro = false, running = false, cupSeen = true, bagSeen = false;
   // Every piece gets its own transform. Setting variables on the page instead would make the browser
   // work out the style of everything in it again on every frame.
@@ -334,38 +337,42 @@ const palette = drinks.map(d => `.et[data-drink="${d.id}"]{--bg:${d.bg};--deep:$
   }
   // If the phone cannot keep up, the canvases drop a step in sharpness instead of in smoothness.
   let lastFrame = 0, pace = 16, slow = 0, detail = 2;
-  function keepUp(now: number) {
-    const dt = now - lastFrame; lastFrame = now;
+  function keepUp(dt: number) {
     if (dt > 100) return;
     pace += (dt - pace) * 0.05;
     slow = pace > 22 ? slow + 1 : 0;
-    if (slow > 45 && detail > 1.25) { detail -= 0.375; slow = 0; pace = 16; setDetail(detail); }
+    if (slow > 45 && detail > 1.25 && ease > 0.9) { detail -= 0.375; slow = 0; pace = 16; setDetail(detail); }
   }
   function frame(now: number) {
-    keepUp(now); place();
-    const t = now / 1000, mouse = now - mouseAt < 2500;
+    const dt = now - lastFrame; lastFrame = now;
+    keepUp(dt); place();
+    // Same speed on screens of 60 and 120 Hz.
+    const sec = Math.min(dt, 50) / 1000, near = (rate: number) => 1 - Math.exp(-sec * rate);
+    const mouse = now - mouseAt < 2500, still = finger === null && now - movedAt > 260, small = phone.matches;
+    ease += ((still ? 1 : 0) - ease) * near(still ? 1.8 : 9);
+    sway += sec * ease;
     // Where each product wants to look: the mouse, the phone's tilt, or a slow turn of its own.
-    const ax = mouse ? mx : clamp(gx + Math.sin(t * 0.9) * (gyro ? 0.45 : 0.9), 1.2);
-    const ay = mouse ? my : clamp(gy + Math.sin(t * 0.63 + 1) * 0.4, 1);
-    px += (ax - px) * 0.07; py += (ay - py) * 0.07;
-    bx += ((mouse ? (overBag ? hx : 0) : clamp(gx + Math.sin(t * 0.8 + 2) * (gyro ? 0.5 : 1), 1.2)) - bx) * 0.07;
-    by += ((mouse ? (overBag ? hy : 0) : clamp(gy + Math.sin(t * 0.55) * 0.35, 1)) - by) * 0.07;
-    vel += ((scrollY - lastY) - vel) * 0.12; lastY = scrollY;
-    drag *= 0.95; spin *= 0.9;
-    const v = clamp(vel, 14), small = phone.matches;
-    const bry = clamp(bx * 27 + drag + v * 1.3 + spin, 52), ry = clamp(px * 24 + drag + v * 1.1, 40);
+    const ax = mouse ? mx : clamp(gx + Math.sin(sway * 0.9) * (gyro ? 0.45 : 0.9), 1.2) * ease;
+    const ay = mouse ? my : clamp(gy + Math.sin(sway * 0.63) * 0.4, 1) * ease;
+    const k = near(4.4);
+    px += (ax - px) * k; py += (ay - py) * k;
+    bx += ((mouse ? (overBag ? hx : 0) : clamp(gx + Math.sin(sway * 0.8) * (gyro ? 0.5 : 1), 1.2) * ease) - bx) * k;
+    by += ((mouse ? (overBag ? hy : 0) : clamp(gy + Math.sin(sway * 0.55) * 0.35, 1) * ease) - by) * k;
+    if (finger !== 'cup' && finger !== 'bag') dragTo -= dragTo * near(3);
+    drag += (dragTo - drag) * near(16); spin -= spin * near(6.3);
+    const bry = clamp(bx * 27 + drag + spin, 52), ry = clamp(px * 24 + drag, 40);
     if (cupSeen && !(small && scrolled > innerHeight)) {
       const down = Math.max(0, scrolled);
-      tilt.style.transform = `perspective(1100px) rotateY(${(clamp(px * 17 + drag + v * 1.1, 42) * 0.3).toFixed(2)}deg) rotateX(${clamp(py * -11 + v * 0.5, 16).toFixed(2)}deg)`;
+      tilt.style.transform = `perspective(1100px) rotateY(${(clamp(px * 17 + drag, 42) * 0.3).toFixed(3)}deg) rotateX(${(py * -11).toFixed(3)}deg)`;
       for (const { el, z } of floats) {
-        el.style.transform = small ? `translate3d(${(px * z * -5).toFixed(1)}px,${(py * z * -5).toFixed(1)}px,0)` : `translate3d(${(px * z * -34).toFixed(1)}px,${(py * z * -24 - down * z * 0.3).toFixed(1)}px,0)`;
+        el.style.transform = small ? `translate3d(${(px * z * -5).toFixed(2)}px,${(py * z * -5).toFixed(2)}px,0)` : `translate3d(${(px * z * -34).toFixed(2)}px,${(py * z * -24 - down * z * 0.3).toFixed(2)}px,0)`;
       }
       word.style.transform = small ? '' : `translate3d(${(down * -0.35 - px * 20).toFixed(1)}px,calc(${(down * 0.12).toFixed(1)}px - 4svh),0)`;
       live.get(onStage)?.draw(ry);
     }
-    if (miniSeen) live.get(miniCup)?.draw(ry - 85 * (1 - Math.min(1, (now - miniAt) / 1100)) ** 3);
+    if (miniSeen) live.get(miniCup)?.draw(ry);
     if (bagSeen) {
-      bagTilt.style.transform = `perspective(1000px) rotateY(${(bry * 0.22).toFixed(2)}deg) rotateX(${clamp(by * -12 + v * 0.5, 16).toFixed(2)}deg)`;
+      bagTilt.style.transform = `perspective(1000px) rotateY(${(bry * 0.22).toFixed(3)}deg) rotateX(${(by * -12).toFixed(3)}deg)`;
       // Turning in the first time, and turning over when another origin is chosen.
       const f = (now - flipAt) / FLIP, e = Math.min(1, (now - enterAt) / 1300), out = (k: number) => (1 - k) ** 3;
       const over = f < 1 ? 90 * f * f : f < 4 ? -90 * out((f - 1) / 3) : 0;
@@ -373,9 +380,9 @@ const palette = drinks.map(d => `.et[data-drink="${d.id}"]{--bg:${d.bg};--deep:$
     }
     if ((cupSeen || bagSeen) && !document.hidden) requestAnimationFrame(frame); else running = false;
   }
-  const start = () => { if (!running && !calm && (cupSeen || bagSeen) && !document.hidden) { running = true; lastY = scrollY; requestAnimationFrame(frame); } };
+  const start = () => { if (!running && !calm && (cupSeen || bagSeen) && !document.hidden) { running = true; lastFrame = performance.now(); requestAnimationFrame(frame); } };
   measure();
-  addEventListener('scroll', () => { if (!running) place(); }, { passive: true });
+  addEventListener('scroll', () => { movedAt = performance.now(); if (finger) finger = 'page'; if (!running) place(); }, { passive: true });
   addEventListener('resize', measure);
   addEventListener('load', measure);
   phone.addEventListener('change', () => { cupBox.style.removeProperty('--p'); lastP = -1; measure(); });
@@ -390,22 +397,37 @@ const palette = drinks.map(d => `.et[data-drink="${d.id}"]{--bg:${d.bg};--deep:$
       overBag = e.clientX > r.left && e.clientX < r.right && e.clientY > r.top && e.clientY < r.bottom;
       hx = ((e.clientX - r.left) / r.width - 0.5) * 2; hy = ((e.clientY - r.top) / r.height - 0.5) * 2;
     }, { passive: true });
-    // A finger moving sideways turns the product, more so when it starts on the bag.
-    addEventListener('touchstart', e => { lastTouch = e.touches[0].clientX; }, { passive: true });
-    addEventListener('touchmove', e => {
-      const x = e.touches[0].clientX, onBag = bagStage.contains(e.target as Node);
-      drag = clamp(drag + (x - lastTouch) * (onBag ? 0.9 : 0.4), 60); lastTouch = x;
+    // A finger that starts on a product and moves sideways turns it. The first 10 px decide: any other
+    // direction is the page scrolling, and until it lifts it no longer turns anything.
+    const inside = (el: Element, x: number, y: number) => { const r = el.getBoundingClientRect(); return x > r.left && x < r.right && y > r.top && y < r.bottom; };
+    let onto: 'cup' | 'bag' | null = null, decided = false;
+    addEventListener('touchstart', e => {
+      const { clientX: x, clientY: y } = e.touches[0];
+      if (e.touches.length > 1) { finger = 'page'; decided = true; return; }
+      startX = lastX = x; startY = y; decided = false;
+      onto = bagStage.contains(e.target as Node) ? 'bag' : inside(cupBox, x, y) || (phone.matches && inside(mini, x, y)) ? 'cup' : null;
     }, { passive: true });
+    addEventListener('touchmove', e => {
+      const { clientX: x, clientY: y } = e.touches[0], dx = Math.abs(x - startX), dy = Math.abs(y - startY);
+      if (!decided && Math.max(dx, dy) > 10) { decided = true; finger = onto && dx > dy * 1.6 ? onto : 'page'; lastX = x; }
+      if (finger === 'cup' || finger === 'bag') dragTo = clamp(dragTo + (x - lastX) * (finger === 'bag' ? 0.9 : 0.6), 60);
+      lastX = x;
+    }, { passive: true });
+    const lift = (e: TouchEvent) => { if (!e.touches.length) { finger = null; movedAt = Math.max(movedAt, performance.now() - 100); } };
+    addEventListener('touchend', lift, { passive: true }); addEventListener('touchcancel', lift, { passive: true });
+    // Tilting the phone counts from how it is being held, so the product always comes back to the centre.
     addEventListener('deviceorientation', e => {
       if (e.gamma == null || e.beta == null) return;
-      gyro = true; gx = clamp(e.gamma / 28, 0.9); gy = clamp((e.beta - 45) / 35, 0.8);
+      gyro = true; flat ??= { g: e.gamma, b: e.beta };
+      flat.g += (e.gamma - flat.g) * 0.012; flat.b += (e.beta - flat.b) * 0.012;
+      gx += (clamp((e.gamma - flat.g) / 28, 0.9) - gx) * 0.12; gy += (clamp((e.beta - flat.b) / 35, 0.8) - gy) * 0.12;
     });
     new IntersectionObserver(([entry]) => {
       miniSeen = entry.isIntersecting;
       if (miniSeen && !cups.has(miniCup)) cupLive(miniCup);
     }, { rootMargin: '300px' }).observe(mini);
     // It pops out of the card once the big one has gone.
-    new IntersectionObserver(([entry], io) => { if (entry.isIntersecting) { miniAt = performance.now(); mini.classList.add('is-seen'); io.disconnect(); } }, { rootMargin: '0px 0px -30% 0px', threshold: 0.5 }).observe(mini);
+    new IntersectionObserver(([entry], io) => { if (entry.isIntersecting) { mini.classList.add('is-seen'); io.disconnect(); } }, { rootMargin: '0px 0px -30% 0px', threshold: 0.5 }).observe(mini);
     new IntersectionObserver(([entry]) => { cupSeen = entry.isIntersecting; start(); }).observe(stage);
     new IntersectionObserver(([entry]) => {
       bagSeen = entry.isIntersecting; start();
