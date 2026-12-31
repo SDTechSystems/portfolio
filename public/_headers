@@ -2,3 +2,10 @@
 # Files in /_astro/ have a content hash in their name, so a new version always gets a new URL.
 /_astro/*
   Cache-Control: public, max-age=31536000, immutable
+# These names have no hash: fonts are kept a month, photos a day, and both refresh in the background.
+/muestras/_fonts/*
+  Cache-Control: public, max-age=2592000, stale-while-revalidate=604800
+/muestras/*.webp
+  Cache-Control: public, max-age=86400, stale-while-revalidate=604800
+/muestras/*.avif
+  Cache-Control: public, max-age=86400, stale-while-revalidate=604800
