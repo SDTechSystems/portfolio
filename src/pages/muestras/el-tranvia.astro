@@ -1,0 +1,494 @@
+---
+// El Tranvía Café: a product page where the drink is the star. Photoreal cups tilt in 3D with the
+// pointer, swap with a spin when another drink is chosen and travel with the visitor down the page.
+import SampleLayout from '../../components/samples/SampleLayout.astro';
+import Photo from '../../components/samples/Photo.astro';
+import Logo from '../../components/samples/Logo.astro';
+import { drinks, accents, cupSizes, milks, sweets, origins, grinds, bagSizes, shops, cop } from '../../data/samples/el-tranvia';
+const S = 'el-tranvia';
+const base = import.meta.env.BASE_URL;
+const img = (n: string) => `${base}muestras/${S}/${n}.webp`;
+const first = drinks[0];
+// Things that float around the cup: x and y in % of the stage, z is depth (below 1 sits behind the cup
+// and is blurred, above 1 is in front and moves more), s is the size in px on a wide screen.
+type Float = { img: string; x: number; y: number; z: number; s: number; r: number; for?: string };
+const floats: Float[] = [
+  { img: 'grano-1', x: 33, y: 15, z: 0.45, s: 54, r: -24 }, { img: 'grano-3', x: 68, y: 12, z: 0.55, s: 60, r: 38 },
+  { img: 'hoja-2', x: 35, y: 86, z: 0.5, s: 120, r: 20 }, { img: 'grano-5', x: 69, y: 80, z: 0.6, s: 52, r: -50 },
+  { img: 'cereza-1', x: 38, y: 40, z: 0.8, s: 70, r: 12 }, { img: 'grano-2', x: 66, y: 46, z: 0.85, s: 70, r: 70 },
+  { img: 'cereza-2', x: 86, y: 14, z: 1.5, s: 130, r: -14 }, { img: 'hoja-1', x: 5, y: 92, z: 1.8, s: 250, r: -30 },
+  { img: 'grano-6', x: 93, y: 88, z: 1.9, s: 170, r: 24 }, { img: 'grano-4', x: 9, y: 16, z: 1.4, s: 96, r: 50 },
+  { img: 'hoja-3', x: 78, y: 76, z: 0.7, s: 110, r: 160 }, { img: 'cereza-3', x: 61, y: 90, z: 1.25, s: 84, r: -20 },
+  ...drinks.flatMap(d => accents[d.id].map((a, i) => ({ img: a, for: d.id, ...(i ? { x: 67, y: 64, z: 1.3, s: 124, r: 18 } : { x: 36, y: 22, z: 1.2, s: 108, r: -16 }) }))),
+];
+const palette = drinks.map(d => `.et[data-drink="${d.id}"]{--bg:${d.bg};--deep:${d.deep};--ink:${d.ink};--soft:${d.soft};--pop:${d.pop};--pop-ink:${d.popInk}}`).join('');
+---
+<SampleLayout slug={S} title="El Tranvía Café — café frío y café de origen" description="Café frío en vaso, hecho al momento, y café de especialidad en bolsa de tres orígenes colombianos." theme={first.bg}
+  fonts={[{ family: 'Pacifico', file: 'pacifico-latin-400-normal.woff2', weight: 400 }, { family: 'Josefin Sans', file: 'josefin-sans-latin-400-normal.woff2', weight: 400 }, { family: 'Josefin Sans', file: 'josefin-sans-latin-600-normal.woff2', weight: 600 }, { family: 'Josefin Sans', file: 'josefin-sans-latin-700-normal.woff2', weight: 700 }]}>
+  <style set:html={palette}></style>
+  <div class="et" data-drink={first.id}>
+    <div class="et-intro" aria-hidden="true">
+      <Logo brand={S} variant="logo-blanco" height={90} />
+      {[1, 2, 3, 4, 5, 6].map(n => <img class="et-drop" src={img(`grano-${n}`)} alt="" width="80" height="80" style={`--x:${8 + n * 13}%;--d:${(n * 37) % 100 / 250}s;--r:${n * 67}deg`} />)}
+    </div>
+    <header class="et-head">
+      <a class="et-brand" href="#inicio" aria-label="El Tranvía Café, inicio"><Logo brand={S} height={30} /></a>
+      <nav aria-label="Secciones"><a href="#bebidas">Bebidas</a><a href="#bolsa">Café en bolsa</a><a href="#carta">La carta</a><a href="#sedes">Dónde estamos</a></nav>
+      <a class="et-btn et-btn-sm" href="#gusto">Pedir</a>
+    </header>
+    <main id="inicio">
+      <section class="et-stage" id="bebidas" aria-label="Bebidas frías">
+        <div class="et-prod-wrap" aria-hidden="true"><div class="et-prod">
+          <div class="et-word" data-word={first.word}></div>
+          <div class="et-floats">
+            {floats.map((f, i) => <span class="et-float" data-for={f.for} style={`--x:${f.x}%;--y:${f.y}%;--z:${f.z};--s:${f.s};--r:${f.r}deg;--t:${7 + (i * 3) % 5}s;--dl:${-(i * 1.7) % 6}s;z-index:${f.z < 1 ? 1 : 3}`}><img src={img(f.img)} alt="" width={f.s} height={f.s} loading={f.for && f.for !== first.id ? 'lazy' : 'eager'} decoding="async" /></span>)}
+            <div class="et-cup">
+              <div class="et-tilt">
+                {[0, 1].map(n => <div class:list={['et-item', { 'is-on': n === 0 }]}>
+                  <img class="et-cup-img" src={n === 0 ? img(`vaso-${first.id}`) : undefined} srcset={n === 0 ? `${img(`vaso-${first.id}-sm`)} 480w, ${img(`vaso-${first.id}`)} 880w` : undefined} sizes="(max-width: 860px) 70vw, 40vw" alt="" width="880" height="1325" fetchpriority={n === 0 ? 'high' : undefined} decoding="async" />
+                  <img class="et-sticker" src={`${base}marcas/${S}/logo-simbolo.svg`} alt="" width="92" height="96" />
+                </div>)}
+              </div>
+            </div>
+          </div>
+        </div></div>
+
+        <div class="et-hero">
+          <div class="et-copies">
+            {drinks.map(d => <article class="et-copy" data-for={d.id}>
+              <p class="et-line"><span>Línea {d.line}</span> {d.kicker}</p>
+              <h1 class={d.id === first.id ? undefined : 'et-h1'}>{d.name}</h1>
+              <p class="et-lead">{d.lead}</p>
+              <ul class="et-notes" aria-label="Lleva">{d.notes.map(n => <li>{n}</li>)}</ul>
+              <p class="et-price"><small>Desde</small> {cop(Math.round(d.price * cupSizes[0].factor / 100) * 100)}</p>
+              <a class="et-btn" href="#gusto">Armarlo a mi gusto <span aria-hidden="true">↓</span></a>
+            </article>)}
+          </div>
+          <div class="et-route" role="group" aria-label="Elige tu bebida" style="--i:0">
+            <p class="et-route-t" aria-hidden="true">Las líneas</p>
+            <span class="et-tram" aria-hidden="true"><svg viewBox="0 0 44 30" width="44" height="30"><path d="M12 3h20M22 3v4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><rect x="3" y="7" width="38" height="17" rx="5" fill="currentColor"/><rect x="8" y="11" width="7" height="6" rx="1.5" fill="var(--bg)"/><rect x="18.5" y="11" width="7" height="6" rx="1.5" fill="var(--bg)"/><rect x="29" y="11" width="7" height="6" rx="1.5" fill="var(--bg)"/><circle cx="12" cy="26" r="3" fill="currentColor"/><circle cx="32" cy="26" r="3" fill="currentColor"/></svg></span>
+            {drinks.map((d, i) => <button type="button" class="et-stop" data-drink-go={d.id} aria-pressed={i === 0 ? 'true' : 'false'}><i aria-hidden="true">{d.line}</i><span>{d.word}</span></button>)}
+          </div>
+        </div>
+
+        <div class="et-config" id="gusto">
+          <form class="et-panel" data-cup-form aria-labelledby="gusto-t" novalidate>
+            <p class="et-over">A tu gusto</p>
+            <h2 id="gusto-t" data-cup-name>{first.name}</h2>
+            <fieldset><legend>Tamaño</legend><div class="et-pills">{cupSizes.map((s, i) => <label><input type="radio" name="size" value={s.id} checked={i === 1} /><span>{s.label}</span></label>)}</div></fieldset>
+            <fieldset><legend>Leche</legend><div class="et-pills">{milks.map((m, i) => <label><input type="radio" name="milk" value={m.id} checked={i === 0} /><span>{m.label}{m.extra ? <small> +{cop(m.extra)}</small> : null}</span></label>)}</div></fieldset>
+            <fieldset><legend>Dulce</legend><div class="et-pills">{sweets.map((s, i) => <label><input type="radio" name="sweet" value={s} checked={i === 2} /><span>{s}</span></label>)}</div></fieldset>
+            <div class="et-total">
+              <div class="et-qty" role="group" aria-label="Cantidad"><button type="button" data-qty="-1" aria-label="Uno menos">−</button><output data-cup-qty aria-live="polite">1</output><button type="button" data-qty="1" aria-label="Uno más">+</button></div>
+              <p><small>Total</small><strong data-cup-total>{cop(first.price)}</strong></p>
+            </div>
+            <button type="submit" class="et-btn et-btn-wide">Pedir por WhatsApp</button>
+            <p class="et-fine">Listo en 5 minutos para recoger en Laureles o El Poblado.</p>
+          </form>
+        </div>
+      </section>
+
+      <section class="et-bags" id="bolsa" aria-labelledby="bolsa-t">
+        <div class="et-title" data-reveal><p class="et-over">Para la casa</p><h2 id="bolsa-t">Café de especialidad, tostado cada lunes</h2><p>Tres fincas, tres sabores. Lo molemos el día que lo pides, para tu cafetera.</p></div>
+        <div class="et-bag-grid">
+          <div class="et-bag-stage" data-bag-stage>
+            <div class="et-bag-tilt">
+              {origins.map((o, i) => <div class:list={['et-bag', { 'is-on': i === 0 }]} data-for={o.id} style={`--c:${o.color}`}>
+                <img src={img(`bolsa-${o.id}`)} alt={`Bolsa de café ${o.name}`} width="760" height="950" loading="lazy" decoding="async" />
+                <div class="et-label" aria-hidden="true"><img src={`${base}marcas/${S}/logo-simbolo.svg`} alt="" width="46" height="48" /><b>El Tranvía</b><strong>{o.name}</strong><span>{o.process} · {o.altitude}</span><em>{o.notes.map(n => n.label).join(' · ')}</em><i>Café de origen · 250 g</i></div>
+              </div>)}
+            </div>
+          </div>
+          <div class="et-bag-info">
+            <div class="et-tabs" role="group" aria-label="Elige el origen">{origins.map((o, i) => <button type="button" data-origin-go={o.id} aria-pressed={i === 0 ? 'true' : 'false'} style={`--c:${o.color}`}>{o.name}</button>)}</div>
+            {origins.map((o, i) => <article class:list={['et-origin', { 'is-on': i === 0 }]} data-for={o.id} style={`--c:${o.color}`}>
+              <h3>{o.name}</h3>
+              <p class="et-farm">{o.farm}</p>
+              <p>{o.lead}</p>
+              <ul class="et-tastes" aria-label="Notas de sabor">{o.notes.map(n => <li><img src={img(n.img)} alt="" width="54" height="54" loading="lazy" />{n.label}</li>)}</ul>
+              <dl><div><dt>Altura</dt><dd>{o.altitude}</dd></div><div><dt>Proceso</dt><dd>{o.process}</dd></div><div><dt>Variedad</dt><dd>{o.variety}</dd></div></dl>
+            </article>)}
+            <form class="et-bag-form" data-bag-form novalidate>
+              <label class="et-field"><span>Molienda</span><select name="grind">{grinds.map(g => <option>{g}</option>)}</select></label>
+              <fieldset><legend>Tamaño</legend><div class="et-pills">{bagSizes.map((s, i) => <label><input type="radio" name="size" value={s.id} checked={i === 0} /><span>{s.label}</span></label>)}</div></fieldset>
+              <div class="et-total"><p><small>Total</small><strong data-bag-total>{cop(origins[0].price)}</strong></p><button type="submit" class="et-btn">Pedir la bolsa</button></div>
+            </form>
+          </div>
+        </div>
+      </section>
+
+      <section class="et-menu" id="carta" aria-labelledby="carta-t">
+        <div class="et-title" data-reveal><p class="et-over">La carta</p><h2 id="carta-t">Cinco líneas, cinco antojos</h2></div>
+        <ul class="et-cards">
+          {drinks.map(d => <li class="et-card" data-reveal style={`--c:${d.bg};--k:${d.ink};--pp:${d.pop};--ppk:${d.popInk}`}>
+            <div class="et-card-cup"><img src={img(`vaso-${d.id}-sm`)} alt={`Vaso de ${d.name}`} width="480" height="723" loading="lazy" decoding="async" /><img class="et-sticker" src={`${base}marcas/${S}/logo-simbolo.svg`} alt="" width="46" height="48" loading="lazy" /></div>
+            <p class="et-card-line">Línea {d.line}</p>
+            <h3>{d.name}</h3>
+            <p>{d.notes.join(' · ')}</p>
+            <div><strong>{cop(d.price)}</strong><button type="button" data-drink-go={d.id} data-scroll>Verla en grande</button></div>
+          </li>)}
+        </ul>
+      </section>
+
+      <section class="et-farm-band" aria-label="De dónde viene">
+        <div class="et-farm-photo"><Photo site={S} slot="finca" ratio="16/9" alt="Laderas sembradas de café al atardecer en los Andes colombianos" sizes="100vw" /></div>
+        <blockquote data-reveal><p>De la finca a tu mano en doce días.</p><footer>Compramos directo a tres familias caficultoras y tostamos cada lunes.</footer></blockquote>
+      </section>
+
+      <section class="et-shops" id="sedes" aria-labelledby="sedes-t">
+        <div class="et-title" data-reveal><p class="et-over">Dónde estamos</p><h2 id="sedes-t">Pasa por un tinto y una buena charla</h2></div>
+        <ul>{shops.map(s => <li data-reveal><h3>{s.name}</h3><p>{s.address}</p><p>{s.hours}</p></li>)}</ul>
+      </section>
+    </main>
+    <footer class="et-foot">
+      <div class="et-foot-logo" aria-hidden="true"><Logo brand={S} variant="logo-blanco" height={200} /></div>
+      <p>El Tranvía Café · Medellín · Un tinto y una buena charla</p>
+    </footer>
+  </div>
+</SampleLayout>
+
+<script>
+  import { drinks, cupSizes, milks, origins, bagSizes, cop } from '../../data/samples/el-tranvia';
+  const root = document.querySelector<HTMLElement>('.et')!;
+  const stage = root.querySelector<HTMLElement>('.et-stage')!;
+  const config = root.querySelector<HTMLElement>('.et-config')!;
+  const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const base = root.querySelector<HTMLImageElement>('.et-cup-img')!.src.replace(/vaso-[a-z]+(-sm)?\.webp.*$/, '');
+
+  // ---- Drink on stage -------------------------------------------------------------------------
+  const items = [...root.querySelectorAll<HTMLElement>('.et-item')];
+  const word = root.querySelector<HTMLElement>('.et-word')!;
+  const route = root.querySelector<HTMLElement>('.et-route')!;
+  let current = drinks[0], onStage = items[0], turn = 0;
+  async function show(id: string) {
+    const next = drinks.find(d => d.id === id);
+    if (!next || next === current) return;
+    const dir = next.line > current.line ? 1 : -1, mine = ++turn;
+    current = next;
+    root.dataset.drink = id;
+    word.dataset.word = next.word;
+    route.style.setProperty('--i', String(next.line - 1));
+    root.querySelectorAll<HTMLElement>('.et-stop').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.drinkGo === id)));
+    document.querySelector('meta[name=theme-color]')?.setAttribute('content', next.bg);
+    price();
+    // The cup that is off stage takes the new photo, waits for it to load and then swaps places.
+    const incoming = items.find(i => i !== onStage)!, photo = incoming.querySelector<HTMLImageElement>('.et-cup-img')!;
+    incoming.className = `et-item is-pre-${dir > 0 ? 'r' : 'l'}`;
+    photo.srcset = `${base}vaso-${id}-sm.webp 480w, ${base}vaso-${id}.webp 880w`;
+    photo.src = `${base}vaso-${id}.webp`;
+    try { await photo.decode(); } catch { /* shown as soon as it arrives */ }
+    if (mine !== turn) return;
+    void incoming.offsetWidth;
+    onStage.className = `et-item is-out-${dir > 0 ? 'l' : 'r'}`;
+    incoming.className = 'et-item is-on';
+    onStage = incoming;
+  }
+  root.addEventListener('click', e => {
+    const go = (e.target as Element).closest<HTMLElement>('[data-drink-go]');
+    if (!go) return;
+    show(go.dataset.drinkGo!);
+    if (go.hasAttribute('data-scroll')) stage.scrollIntoView({ behavior: calm ? 'auto' : 'smooth' });
+  });
+
+  // ---- "A tu gusto": price and order ----------------------------------------------------------
+  const cupForm = root.querySelector<HTMLFormElement>('[data-cup-form]')!;
+  let qty = 1;
+  const picked = (form: HTMLFormElement, name: string) => (form.elements.namedItem(name) as RadioNodeList).value;
+  const cupTotal = () => {
+    const size = cupSizes.find(s => s.id === picked(cupForm, 'size'))!, milk = milks.find(m => m.id === picked(cupForm, 'milk'))!;
+    return (Math.round(current.price * size.factor / 100) * 100 + milk.extra) * qty;
+  };
+  function price() {
+    cupForm.querySelector('[data-cup-name]')!.textContent = current.name;
+    cupForm.querySelector('[data-cup-qty]')!.textContent = String(qty);
+    cupForm.querySelector('[data-cup-total]')!.textContent = cop(cupTotal());
+  }
+  cupForm.addEventListener('change', price);
+  cupForm.addEventListener('click', e => {
+    const step = (e.target as Element).closest<HTMLElement>('[data-qty]');
+    if (step) { qty = Math.min(12, Math.max(1, qty + Number(step.dataset.qty))); price(); }
+  });
+  cupForm.addEventListener('submit', e => {
+    e.preventDefault();
+    const size = cupSizes.find(s => s.id === picked(cupForm, 'size'))!, milk = milks.find(m => m.id === picked(cupForm, 'milk'))!;
+    (window as any).sdOrder(`Hola, El Tranvía. Quiero pedir:\n${qty} × ${current.name}, ${size.label}\nLeche: ${milk.label.toLowerCase()} · Dulce: ${picked(cupForm, 'sweet').toLowerCase()}\nTotal: ${cop(cupTotal())}\nPaso a recogerlo.`);
+  });
+
+  // ---- Coffee bags ----------------------------------------------------------------------------
+  const bagForm = root.querySelector<HTMLFormElement>('[data-bag-form]')!;
+  let origin = origins[0];
+  const bagTotal = () => Math.round(origin.price * bagSizes.find(s => s.id === picked(bagForm, 'size'))!.factor / 500) * 500;
+  const bagPrice = () => { bagForm.querySelector('[data-bag-total]')!.textContent = cop(bagTotal()); };
+  root.querySelectorAll<HTMLElement>('[data-origin-go]').forEach(tab => tab.addEventListener('click', () => {
+    origin = origins.find(o => o.id === tab.dataset.originGo)!;
+    root.querySelectorAll<HTMLElement>('[data-origin-go]').forEach(t => t.setAttribute('aria-pressed', String(t === tab)));
+    root.querySelectorAll<HTMLElement>('.et-bag, .et-origin').forEach(el => el.classList.toggle('is-on', el.dataset.for === origin.id));
+    bagPrice();
+  }));
+  bagForm.addEventListener('change', bagPrice);
+  bagForm.addEventListener('submit', e => {
+    e.preventDefault();
+    const size = bagSizes.find(s => s.id === picked(bagForm, 'size'))!;
+    (window as any).sdOrder(`Hola, El Tranvía. Quiero una bolsa de café:\nOrigen: ${origin.name} (${origin.process.toLowerCase()})\nTamaño: ${size.label} · Molienda: ${(bagForm.elements.namedItem('grind') as HTMLSelectElement).value.toLowerCase()}\nTotal: ${cop(bagTotal())}`);
+  });
+  const bagStage = root.querySelector<HTMLElement>('[data-bag-stage]')!;
+  if (!calm) {
+    bagStage.addEventListener('pointermove', e => {
+      const r = bagStage.getBoundingClientRect();
+      bagStage.style.setProperty('--bx', String(((e.clientX - r.left) / r.width - 0.5) * 2));
+      bagStage.style.setProperty('--by', String(((e.clientY - r.top) / r.height - 0.5) * 2));
+    });
+    bagStage.addEventListener('pointerleave', () => { bagStage.style.setProperty('--bx', '0'); bagStage.style.setProperty('--by', '0'); });
+  }
+
+  // ---- Movement: the cup follows the scroll and leans towards the pointer ----------------------
+  // --p goes from 0 (cover) to 1 ("A tu gusto"); --sc is how far the stage has scrolled, in px.
+  root.classList.add('is-live');
+  let px = 0, py = 0, tx = 0, ty = 0, vel = 0, lastY = scrollY, running = false, visible = true;
+  function place() {
+    const top = stage.getBoundingClientRect().top, span = config.offsetTop || 1;
+    root.style.setProperty('--p', Math.min(1, Math.max(0, -top / span)).toFixed(4));
+    root.style.setProperty('--sc', Math.max(0, -top).toFixed(1));
+  }
+  function frame() {
+    px += (tx - px) * 0.07; py += (ty - py) * 0.07;
+    vel += ((scrollY - lastY) - vel) * 0.12; lastY = scrollY;
+    root.style.setProperty('--px', px.toFixed(4));
+    root.style.setProperty('--py', py.toFixed(4));
+    root.style.setProperty('--vel', Math.max(-14, Math.min(14, vel)).toFixed(2));
+    place();
+    if (visible && !document.hidden) requestAnimationFrame(frame); else running = false;
+  }
+  const start = () => { if (!running && !calm && visible && !document.hidden) { running = true; lastY = scrollY; requestAnimationFrame(frame); } };
+  place();
+  addEventListener('scroll', () => { if (!running) place(); }, { passive: true });
+  addEventListener('resize', place);
+  if (!calm) {
+    addEventListener('pointermove', e => { if (e.pointerType !== 'touch') { tx = (e.clientX / innerWidth - 0.5) * 2; ty = (e.clientY / innerHeight - 0.5) * 2; } }, { passive: true });
+    new IntersectionObserver(([entry]) => { visible = entry.isIntersecting; start(); }).observe(stage);
+    document.addEventListener('visibilitychange', start);
+    start();
+  }
+</script>
+
+<style is:global>
+  .et{--bg:#4A2C20;--deep:#1F0F09;--ink:#FBEEDB;--soft:#E9D2B4;--pop:#D7263D;--pop-ink:#fff;--cream:#FBEEDB;--brown:#4A2C20;--red:#D7263D;--mint:#8FD5C4;--p:0;--px:0;--py:0;--sc:0;--vel:0;
+    position:relative;background:var(--cream);color:var(--brown);font:400 18px/1.6 "Josefin Sans",system-ui,sans-serif;overflow-x:clip}
+  .et *{box-sizing:border-box}
+  .et h1,.et h2,.et h3{margin:0;font-family:Pacifico,cursive;font-weight:400;line-height:1.15;letter-spacing:0}
+  .et p,.et ul,.et dl,.et dd,.et fieldset,.et blockquote{margin:0;padding:0;border:0}
+  .et ul{list-style:none}
+  .et a{color:inherit}
+  .et :focus-visible{outline:3px solid currentColor;outline-offset:3px;border-radius:8px}
+  .et-over{font:700 14px/1 "Josefin Sans",sans-serif;letter-spacing:.2em;text-transform:uppercase}
+  .et-btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:54px;padding:14px 30px 11px;border:0;border-radius:999px;background:var(--pop);color:var(--pop-ink)!important;font:700 17px/1 "Josefin Sans",sans-serif;letter-spacing:.02em;text-decoration:none;cursor:pointer;transition:transform .25s cubic-bezier(.2,1.4,.4,1),background-color .7s,color .7s}
+  .et-btn:hover{transform:translateY(-3px) scale(1.03)}
+  .et-btn-sm{min-height:44px;padding:11px 22px 8px;font-size:15px}
+  .et-btn-wide{width:100%}
+
+  /* Entrance: the brand name, a few falling beans, and the curtain lifts. */
+  .et-intro{position:fixed;inset:0;z-index:90;display:grid;place-items:center;background:var(--red);pointer-events:none;overflow:hidden;animation:et-curtain 1.7s cubic-bezier(.7,0,.2,1) forwards}
+  .et-intro>img:first-child{width:min(70vw,520px);height:auto;animation:et-pop 1s cubic-bezier(.2,1.4,.4,1) both}
+  .et-drop{position:absolute;left:var(--x);top:-90px;width:clamp(40px,7vw,80px);height:auto;animation:et-fall 1.15s var(--d) cubic-bezier(.4,0,.8,.6) both}
+  @keyframes et-curtain{0%,62%{transform:none;visibility:visible}100%{transform:translateY(-102%);visibility:hidden}}
+  @keyframes et-pop{0%{transform:scale(.5) rotate(-6deg);opacity:0}60%,100%{transform:none;opacity:1}}
+  @keyframes et-fall{to{transform:translateY(125vh) rotate(var(--r))}}
+
+  .et-head{position:absolute;top:0;left:0;right:0;z-index:20;display:flex;align-items:center;gap:28px;padding:18px clamp(18px,4vw,56px)}
+  .et-brand{display:flex;padding:9px 18px 7px;border-radius:999px;background:var(--cream)}
+  .et-brand img{display:block;height:30px;width:auto}
+  .et-head nav{display:flex;gap:26px;margin-left:auto;color:var(--ink);font-weight:600;font-size:16px;transition:color .7s}
+  .et-head nav a{text-decoration:none;padding:8px 2px}
+  .et-head nav a:hover{text-decoration:underline;text-underline-offset:6px}
+
+  /* The stage: cover and "A tu gusto" share one sticky layer where the cup lives. */
+  .et-stage{position:relative;background-color:var(--bg);color:var(--ink);transition:background-color .7s,color .7s}
+  .et-stage::before{content:"";position:absolute;inset:0;background:radial-gradient(60% 50% at 50% 38%,#fff3,transparent 70%),linear-gradient(180deg,transparent 55%,#0003);pointer-events:none}
+  .et-prod-wrap{position:absolute;inset:0;z-index:2;pointer-events:none}
+  .et-prod{position:relative;top:0;height:100svh;overflow:hidden}
+  .et.is-live .et-prod{position:sticky}
+  .et-word{position:absolute;inset:0;display:grid;place-items:center;transform:translate3d(calc(var(--sc)*-.35px + var(--px)*-20px),calc(var(--sc)*.12px - 4svh),0)}
+  .et-word::before{content:attr(data-word);font:400 clamp(7rem,25vw,24rem)/1 Pacifico,cursive;white-space:nowrap;color:var(--ink);opacity:.13;transition:color .7s}
+  .et-floats{position:absolute;inset:0}
+  .et-float{position:absolute;left:var(--x);top:var(--y);width:calc(var(--s)*clamp(.5px,.085vw,1.15px));transform:translate3d(calc(var(--px)*var(--z)*-34px),calc(var(--py)*var(--z)*-24px + var(--sc)*var(--z)*-.3px),0);will-change:transform}
+  .et-float img{display:block;width:100%;height:auto;margin:-50% 0 0 -50%;animation:et-bob var(--t) var(--dl) ease-in-out infinite alternate;filter:blur(calc((1 - var(--z))*5px)) drop-shadow(0 18px 18px #0003);--tilt:var(--r)}
+  .et-float[style*="--z:1."] img{filter:blur(calc((var(--z) - 1.15)*8px)) drop-shadow(0 24px 22px #0004)}
+  .et-float[data-for]{opacity:0;scale:.3;transition:opacity .5s,scale .7s cubic-bezier(.2,1.5,.4,1)}
+  .et[data-drink="coldbrew"] [data-for="coldbrew"],.et[data-drink="arequipe"] [data-for="arequipe"],.et[data-drink="mora"] [data-for="mora"],.et[data-drink="mandarina"] [data-for="mandarina"],.et[data-drink="coco"] [data-for="coco"]{opacity:1;scale:1}
+  @keyframes et-bob{from{transform:translateY(-9px) rotate(calc(var(--tilt) - 7deg))}to{transform:translateY(11px) rotate(calc(var(--tilt) + 7deg))}}
+
+  .et-cup{position:absolute;z-index:2;left:50%;top:53%;height:min(84svh,58vw);aspect-ratio:880/1325;translate:-50% -50%;transform:translate3d(calc(var(--p)*-23vw),calc(var(--p)*1svh),0) scale(calc(1 - var(--p)*.08)) rotate(calc(var(--p)*-6deg))}
+  .et-tilt{position:absolute;inset:0;transform:perspective(1100px) rotateY(calc(var(--px)*17deg)) rotateX(calc(var(--py)*-11deg + var(--vel)*.5deg));transform-style:preserve-3d}
+  .et-item{position:absolute;inset:0;opacity:0;transition:transform .5s cubic-bezier(.6,0,.9,.4),opacity .4s .1s,filter .5s}
+  .et-item.is-on{opacity:1;transform:none;filter:none;transition:transform .9s cubic-bezier(.16,1.25,.3,1),opacity .3s,filter .6s;animation:et-idle 6s ease-in-out infinite alternate}
+  .et-item.is-pre-r,.et-item.is-out-r{transform:translateX(75%) rotate(32deg) scale(.5);filter:blur(8px)}
+  .et-item.is-pre-l,.et-item.is-out-l{transform:translateX(-75%) rotate(-32deg) scale(.5);filter:blur(8px)}
+  .et-item.is-pre-r,.et-item.is-pre-l{transition:none}
+  @keyframes et-idle{from{translate:0 -1.2%;rotate:-1.2deg}to{translate:0 1.2%;rotate:1.2deg}}
+  .et-cup-img{display:block;width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 40px 40px #0005)}
+  .et-sticker{position:absolute;left:50.7%;top:58.1%;width:19%;height:auto;translate:-50% -50%}
+
+  .et-hero{position:relative;z-index:3;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,1fr);align-items:center;min-height:100svh;padding:110px clamp(18px,4vw,56px) 60px;pointer-events:none}
+  .et-hero>*{pointer-events:auto}
+  .et-copies{max-width:430px}
+  .et-copy{display:none}
+  .et[data-drink="coldbrew"] .et-copy[data-for="coldbrew"],.et[data-drink="arequipe"] .et-copy[data-for="arequipe"],.et[data-drink="mora"] .et-copy[data-for="mora"],.et[data-drink="mandarina"] .et-copy[data-for="mandarina"],.et[data-drink="coco"] .et-copy[data-for="coco"]{display:block}
+  .et-copy>*{animation:et-rise .7s cubic-bezier(.16,1,.3,1) both}
+  .et-copy>:nth-child(2){animation-delay:.06s}.et-copy>:nth-child(3){animation-delay:.12s}.et-copy>:nth-child(4){animation-delay:.18s}.et-copy>:nth-child(5){animation-delay:.24s}.et-copy>:nth-child(6){animation-delay:.3s}
+  @keyframes et-rise{from{opacity:0;transform:translateY(26px)}}
+  .et-line{display:flex;align-items:center;gap:12px;font-weight:600;font-size:16px}
+  .et-line span{padding:7px 14px 4px;border-radius:999px;background:var(--ink);color:var(--bg);font:700 13px/1.2 "Josefin Sans",sans-serif;letter-spacing:.14em;text-transform:uppercase;transition:background-color .7s,color .7s}
+  .et-copy h1{margin:18px 0 16px;font-size:clamp(2.5rem,4.6vw,4.4rem)}
+  .et-lead{color:var(--soft);font-size:1.12rem;transition:color .7s}
+  .et-notes{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px!important}
+  .et-notes li{padding:7px 14px 4px;border:1.5px solid currentColor;border-radius:999px;font-weight:600;font-size:15px}
+  .et-price{margin:22px 0 20px!important;font:400 2.3rem/1 Pacifico,cursive}
+  .et-price small{font:600 15px "Josefin Sans",sans-serif;letter-spacing:.1em;text-transform:uppercase}
+
+  /* The drinks are tram lines: a little tram rides to the chosen stop. */
+  .et-route{grid-column:3;justify-self:end;position:relative;display:grid;gap:6px;padding-left:58px;--step:62px}
+  .et-route::before{content:"";position:absolute;left:21px;top:calc(34px + var(--step)/2);bottom:calc(var(--step)/2);border-left:3px dashed currentColor;opacity:.45}
+  .et-route-t{height:28px;font:700 13px/1 "Josefin Sans",sans-serif;letter-spacing:.2em;text-transform:uppercase}
+  .et-tram{position:absolute;left:0;top:calc(34px + (var(--step) - 30px)/2 + var(--i)*(var(--step) + 6px));z-index:1;display:flex;padding:0 0 0 0;color:var(--ink);transition:top .7s cubic-bezier(.3,1.2,.4,1),color .7s}
+  .et-stop{display:flex;align-items:center;gap:12px;height:var(--step);padding:0 22px 0 8px;border:0;border-radius:999px;background:transparent;color:inherit;font:600 19px/1 "Josefin Sans",sans-serif;cursor:pointer;text-align:left;transition:background-color .3s,transform .3s}
+  .et-stop i{display:grid;place-items:center;width:40px;height:40px;padding-top:3px;border:2px solid currentColor;border-radius:50%;font:700 17px/1 "Josefin Sans",sans-serif;font-style:normal}
+  .et-stop:hover{transform:translateX(-4px)}
+  .et-stop[aria-pressed="true"]{background:var(--ink);color:var(--bg)}
+
+  .et-config{position:relative;z-index:3;display:grid;grid-template-columns:1fr minmax(0,470px);align-items:center;min-height:100svh;padding:60px clamp(18px,7vw,120px);pointer-events:none}
+  .et-panel{grid-column:2;pointer-events:auto;padding:clamp(24px,3vw,38px);border-radius:32px;background:var(--cream);color:var(--brown);box-shadow:0 40px 90px #0005}
+  .et-panel h2{margin:12px 0 20px;font-size:clamp(1.8rem,2.6vw,2.4rem)}
+  .et-panel .et-over{color:#B01B2E}
+  .et fieldset{margin-bottom:16px}
+  .et legend,.et-field>span{display:block;margin-bottom:8px;padding:0;font:700 13px/1 "Josefin Sans",sans-serif;letter-spacing:.16em;text-transform:uppercase}
+  .et-pills{display:flex;flex-wrap:wrap;gap:8px}
+  .et-pills label{position:relative;cursor:pointer}
+  .et-pills input{position:absolute;inset:0;opacity:0;cursor:pointer}
+  .et-pills span{display:block;padding:11px 17px 8px;border:1.5px solid #4a2c2055;border-radius:999px;font-weight:600;font-size:16px;line-height:1.2;transition:background-color .25s,color .25s,transform .25s cubic-bezier(.2,1.5,.4,1)}
+  .et-pills small{font-size:13px;font-weight:400}
+  .et-pills input:checked+span{border-color:var(--brown);background:var(--brown);color:var(--cream);transform:scale(1.05)}
+  .et-pills input:focus-visible+span{outline:3px solid var(--red);outline-offset:3px}
+  .et-total{display:flex;align-items:center;justify-content:space-between;gap:16px;margin:22px 0 18px}
+  .et-total p{display:flex;flex-direction:column;align-items:flex-end;line-height:1}
+  .et-total small{font:700 12px/1 "Josefin Sans",sans-serif;letter-spacing:.16em;text-transform:uppercase}
+  .et-total strong{margin-top:6px;font:400 2.2rem/1 Pacifico,cursive;color:var(--red)}
+  .et-qty{display:flex;align-items:center;gap:4px;padding:4px;border:1.5px solid #4a2c2055;border-radius:999px}
+  .et-qty button{width:44px;height:44px;border:0;border-radius:50%;background:transparent;color:inherit;font:600 24px/1 system-ui,sans-serif;cursor:pointer}
+  .et-qty button:hover{background:#4a2c201a}
+  .et-qty output{min-width:30px;text-align:center;font-weight:700;font-size:19px}
+  .et-panel .et-btn,.et-bag-form .et-btn{background:var(--red);color:#fff!important}
+  .et-fine{margin-top:12px!important;font-size:14.5px;text-align:center;color:#6b4a3c}
+
+  .et-title{max-width:720px;margin:0 auto clamp(30px,5vw,60px);text-align:center}
+  .et-title h2{margin:16px 0 12px;font-size:clamp(2.2rem,5vw,3.9rem)}
+  .et-title .et-over{color:#B01B2E}
+
+  /* Coffee bags */
+  .et-bags{padding:clamp(70px,9vw,130px) clamp(18px,5vw,80px)}
+  .et-bag-grid{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr);align-items:center;gap:clamp(24px,5vw,80px);max-width:1180px;margin:0 auto}
+  .et-bag-stage{position:relative;aspect-ratio:4/5;--bx:0;--by:0;border-radius:40px;background:radial-gradient(circle at 50% 45%,#fff,#f3dcbb 75%)}
+  .et-bag-tilt{position:absolute;inset:0;transform:perspective(1000px) rotateY(calc(var(--bx)*20deg)) rotateX(calc(var(--by)*-13deg)) scale(calc(1 + var(--by)*var(--by)*.02));transition:transform .25s ease-out}
+  .et-bag{position:absolute;inset:3%;container-type:inline-size;opacity:0;transform:rotateY(-80deg) scale(.8);transition:transform .45s cubic-bezier(.6,0,.9,.4),opacity .3s;pointer-events:none}
+  .et-bag.is-on{opacity:1;transform:none;transition:transform .8s .15s cubic-bezier(.16,1.2,.3,1),opacity .3s .15s}
+  .et-bag>img{display:block;width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 30px 34px #4a2c2055)}
+  .et-label{position:absolute;left:38.4%;top:35.6%;width:37.6%;height:38.6%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1.1cqw;color:var(--brown);text-align:center;transform:skewY(.6deg)}
+  .et-label img{width:6cqw;height:auto}
+  .et-label b{font:400 3.6cqw/1 Pacifico,cursive;color:var(--red)}
+  .et-label strong{margin:1cqw 0 .4cqw;font:400 6.6cqw/1.05 Pacifico,cursive;color:var(--c)}
+  .et-label span,.et-label em,.et-label i{font:600 2.2cqw/1.25 "Josefin Sans",sans-serif;font-style:normal;letter-spacing:.06em;text-transform:uppercase}
+  .et-label em{padding:.9cqw 0;border-block:1px solid #4a2c2066;letter-spacing:.02em}
+  .et-label i{font-weight:400;opacity:.8}
+  .et-tabs{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:26px}
+  .et-tabs button{min-height:48px;padding:12px 22px 9px;border:2px solid var(--c);border-radius:999px;background:transparent;color:var(--c);font:700 17px/1 "Josefin Sans",sans-serif;cursor:pointer;transition:background-color .3s,color .3s,transform .3s cubic-bezier(.2,1.5,.4,1)}
+  .et-tabs button[aria-pressed="true"]{background:var(--c);color:var(--cream);transform:scale(1.06)}
+  .et-origin{display:none}
+  .et-origin.is-on{display:block;animation:et-rise .6s cubic-bezier(.16,1,.3,1) both}
+  .et-origin h3{font-size:clamp(2.4rem,4.4vw,3.6rem);color:var(--c)}
+  .et-farm{margin:6px 0 12px!important;font-weight:700;letter-spacing:.04em}
+  .et-tastes{display:flex;flex-wrap:wrap;gap:10px 22px;margin:20px 0!important}
+  .et-tastes li{display:flex;align-items:center;gap:10px;font-weight:600}
+  .et-tastes img{width:54px;height:54px;object-fit:contain;filter:drop-shadow(0 8px 8px #4a2c2033);transition:transform .4s cubic-bezier(.2,1.6,.4,1)}
+  .et-tastes li:hover img{transform:translateY(-6px) rotate(-12deg) scale(1.15)}
+  .et-origin dl{display:flex;flex-wrap:wrap;gap:10px 34px;padding:16px 0;border-block:1.5px solid #4a2c2030}
+  .et-origin dt{font:700 12px/1 "Josefin Sans",sans-serif;letter-spacing:.16em;text-transform:uppercase;color:#7a5646}
+  .et-origin dd{margin-top:6px;font-weight:700;font-size:19px}
+  .et-bag-form{margin-top:22px}
+  .et-field{display:block;margin-bottom:16px}
+  .et-field select{width:100%;min-height:50px;padding:10px 16px 7px;border:1.5px solid #4a2c2055;border-radius:16px;background:#fff;color:inherit;font:600 17px "Josefin Sans",sans-serif}
+  .et-bag-form .et-total{margin-bottom:0}
+  .et-bag-form .et-total p{align-items:flex-start}
+
+  /* Menu */
+  .et-menu{padding:clamp(70px,9vw,130px) clamp(18px,4vw,56px) clamp(60px,8vw,110px);background:#2A1710;color:var(--cream)}
+  .et-menu .et-title .et-over{color:var(--mint)}
+  .et-cards{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:18px;max-width:1380px;margin:0 auto;padding-top:90px!important}
+  .et-card{position:relative;display:flex;flex-direction:column;padding:178px 20px 20px;border-radius:28px;background:var(--c);color:var(--k)}
+  .et-card-cup{position:absolute;left:50%;top:-100px;height:270px;aspect-ratio:480/723;translate:-50% 0;filter:drop-shadow(0 22px 20px #0005);transition:transform .6s cubic-bezier(.2,1.4,.4,1)}
+  .et-card-cup>img:first-child{display:block;width:100%;height:100%}
+  .et-card:hover .et-card-cup{transform:translateY(-22px) rotate(-7deg) scale(1.09)}
+  .et-card-line{font:700 12px/1 "Josefin Sans",sans-serif;letter-spacing:.18em;text-transform:uppercase}
+  .et-card h3{margin:10px 0 8px;font-size:1.5rem}
+  .et-card>p:not(.et-card-line){font-size:15.5px;line-height:1.45}
+  .et-card div{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;margin-top:auto;padding-top:18px}
+  .et-card strong{font:400 1.5rem/1 Pacifico,cursive}
+  .et-card button{min-height:44px;padding:11px 16px 8px;border:0;border-radius:999px;background:var(--pp);color:var(--ppk);font:700 14.5px/1 "Josefin Sans",sans-serif;cursor:pointer;transition:transform .25s cubic-bezier(.2,1.5,.4,1)}
+  .et-card button:hover{transform:scale(1.07)}
+
+  .et-farm-band{position:relative;overflow:hidden;background:var(--brown)}
+  .et-farm-photo{height:clamp(420px,70vh,720px);overflow:hidden}
+  .et-farm-photo img{width:100%;height:124%!important;object-fit:cover;aspect-ratio:auto!important;transform:translateY(-9%)}
+  .et-farm-band blockquote{position:absolute;left:clamp(18px,5vw,80px);bottom:clamp(22px,5vw,70px);max-width:min(560px,calc(100% - 36px));padding:clamp(22px,3vw,36px);border-radius:28px;background:var(--cream)}
+  .et-farm-band blockquote p{font:400 clamp(1.8rem,3.6vw,2.9rem)/1.2 Pacifico,cursive;color:var(--red)}
+  .et-farm-band footer{margin-top:12px;font-weight:600}
+
+  .et-shops{padding:clamp(70px,9vw,120px) clamp(18px,5vw,80px)}
+  .et-shops ul{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px;max-width:920px;margin:0 auto}
+  .et-shops li{padding:30px;border-radius:28px;background:#fff;box-shadow:0 14px 40px #4a2c2014}
+  .et-shops h3{margin-bottom:8px;font-size:1.9rem;color:var(--red)}
+
+  .et-foot{padding:clamp(50px,7vw,90px) clamp(18px,4vw,56px) 30px;background:var(--red);color:#fff;text-align:center;overflow:hidden}
+  .et-foot-logo img{display:block;width:min(100%,1100px);height:auto;margin:0 auto}
+  .et-foot p{margin-top:30px;font-weight:600}
+
+  @media (max-width:1100px){
+    .et-cards{grid-template-columns:repeat(3,minmax(0,1fr));row-gap:120px}
+    .et-route{--step:54px}
+    .et-stop{font-size:17px}
+  }
+  @media (max-width:860px){
+    .et{font-size:17px}
+    .et-head nav{display:none}
+    .et-head{justify-content:space-between;padding-top:12px}
+    /* On a phone the cup steps aside while the text scrolls past and comes back above the form. */
+    .et-floats{bottom:auto;height:60svh;opacity:max(calc(1 - var(--p)*3.2),calc((var(--p) - .82)*6))}
+    .et-cup{top:31svh;height:min(52svh,118vw);transform:translate3d(0,calc(var(--p)*-13svh),0) scale(calc(1 - var(--p)*.42))}
+    .et-float{width:calc(var(--s)*.5px)}
+    .et-word{align-items:start;padding-top:20svh}
+    .et-hero{display:flex;flex-direction:column;align-items:stretch;justify-content:flex-end;gap:22px;padding:56svh 18px 30px}
+    .et-copies{max-width:none}
+    .et-copy h1{margin:12px 0 10px}
+    .et-lead{font-size:1.02rem}
+    .et-notes{display:none}
+    .et-price{margin:14px 0 14px!important;font-size:2rem}
+    .et-route{order:-1;justify-self:auto;display:flex;justify-content:space-between;gap:6px;padding:0}
+    .et-route::before{left:22px;right:22px;top:50%;bottom:auto;border-left:0;border-top:3px dashed currentColor}
+    .et-route-t,.et-tram{display:none}
+    .et-stop{position:relative;height:auto;padding:0;background:transparent!important}
+    .et-stop span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+    .et-stop i{width:46px;height:46px;background:var(--bg);transition:background-color .7s,color .3s,transform .3s cubic-bezier(.2,1.5,.4,1)}
+    .et-stop[aria-pressed="true"] i{background:var(--ink);color:var(--bg);border-color:var(--ink);transform:scale(1.18)}
+    .et-stop:hover{transform:none}
+    .et-config{display:block;min-height:0;padding:30svh 14px 60px}
+    .et-bag-grid{grid-template-columns:1fr}
+    .et-cards{grid-template-columns:repeat(2,minmax(0,1fr));gap:110px 12px}
+    .et-card{padding:150px 14px 16px}
+    .et-card-cup{top:-90px;height:232px}
+    .et-shops ul{grid-template-columns:1fr}
+    .et-farm-band blockquote{position:relative;left:auto;bottom:auto;max-width:none;margin:-40px 14px 30px}
+  }
+  @media (prefers-reduced-motion:reduce){
+    .et-intro{display:none}
+    .et *,.et *::before{animation:none!important;transition:none!important}
+    .et-float,.et-word,.et-tilt,.et-bag-tilt{transform:none}
+  }
+</style>

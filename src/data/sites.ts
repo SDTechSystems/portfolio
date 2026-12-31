@@ -68,6 +68,14 @@ export const sites: SampleSite[] = [
     colors: ['#13233F', '#B39158', '#F3EFE6', '#5A6272'],
   },
   {
+    slug: 'el-tranvia', brand: 'el-tranvia', name: 'El Tranvía Café', kind: 'landing', ...sample('el-tranvia'),
+    style: { es: 'Inmersiva', en: 'Immersive' }, sector: { es: 'Café frío y café de origen', en: 'Iced coffee and specialty coffee' },
+    title: { es: 'El producto se mueve y se antoja.', en: 'The product moves, and you want it.' },
+    summary: { es: 'Página de producto con vasos fotorrealistas que se inclinan en 3D, cambian de bebida con un giro y acompañan al visitante mientras baja. Cada bebida tiñe toda la página.', en: 'Product page with photoreal cups that tilt in 3D, swap drinks with a spin and travel with the visitor down the page. Each drink recolors the whole page.' },
+    features: { es: ['Producto en 3D que sigue el puntero y el scroll', 'Cada bebida cambia colores e ingredientes', 'Arma tu bebida con precio al instante', 'Café en bolsa por origen y molienda'], en: ['3D product that follows pointer and scroll', 'Each drink changes colors and ingredients', 'Build your drink with instant pricing', 'Bagged coffee by origin and grind'] },
+    colors: ['#D7263D', '#8FD5C4', '#FBEEDB', '#4A2C20'],
+  },
+  {
     slug: 'brasa-brava', brand: 'brasa-brava', name: 'Brasa Brava', kind: 'landing', ...sample('brasa-brava'),
     style: { es: 'Llamativa', en: 'Bold' }, sector: { es: 'Hamburguesería', en: 'Burger joint' },
     title: { es: 'Hambre de pedir desde el primer vistazo.', en: 'Hungry to order at first sight.' },
