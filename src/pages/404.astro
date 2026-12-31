@@ -1,5 +1,86 @@
 ---
+// Cloudflare serves this page for any address that does not exist, so it carries both languages and shows the one of
+// the address. The things that float are in src/scripts/lost/.
 import '../styles.css';
-const base=import.meta.env.BASE_URL;
+import Brand from '../components/Brand.astro';
+import { waLink } from '../data/catalog';
+import sansFont from '../assets/sd-sans.woff2?url';
+import sansBoldFont from '../assets/sd-sans-bold.woff2?url';
+const base = import.meta.env.BASE_URL;
+const copy = {
+  es: { title: 'Esta página perdió la gravedad', text: 'El enlace cambió o ya no existe.', touch: 'Agita el teléfono o lanza algo con el dedo.', ask: 'Toca «Agitar» y sacude el teléfono.', mouse: 'Arrastra lo que flota y lánzalo.', home: 'Volver al inicio', shake: 'Agitar', talk: 'Hablemos', skip: 'Saltar al contenido', message: 'Hola Juan, llegué a una página que no existe en tu portafolio y quiero hablar contigo.' },
+  en: { title: 'This page lost its gravity', text: 'The link changed or no longer exists.', touch: 'Shake your phone or throw something with your finger.', ask: 'Tap “Shake” and shake your phone.', mouse: 'Drag what floats and throw it.', home: 'Back to home', shake: 'Shake', talk: 'Let’s talk', skip: 'Skip to content', message: 'Hi Juan, I landed on a page that does not exist in your portfolio and I would like to talk.' },
+};
 ---
-<!doctype html><html lang="es"><head><meta charset="utf-8"/><meta name="viewport" content="width=device-width, initial-scale=1"/><title>404 — SD Tech Systems</title></head><body><main class="wrap detail-hero"><p class="eyebrow">SD TECH SYSTEMS · 404</p><h1>Página no encontrada.</h1><p class="client-copy">El enlace puede haber cambiado. / <span lang="en">This page may have moved.</span></p><div class="contact-links"><a href={`${base}es/`}>Inicio en español →</a><a href={`${base}en/`} lang="en">Home in English →</a></div></main></body></html>
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8"/><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"/>
+  <title>404 — SD Tech Systems</title><meta name="robots" content="noindex"/><meta name="theme-color" content="#07111F"/>
+  <link rel="preload" href={sansBoldFont} as="font" type="font/woff2" crossorigin/><link rel="preload" href={sansFont} as="font" type="font/woff2" crossorigin/>
+  <link rel="icon" href={`${base}favicon.ico`} sizes="any"/><link rel="icon" href={`${base}favicon-32.png`} type="image/png" sizes="32x32"/>
+  <script is:inline define:vars={{ base }}>
+    const root = document.documentElement; root.classList.add('js');
+    if (location.pathname.startsWith(base + 'en/') || location.pathname === base + 'en') root.lang = 'en';
+    try {
+      const saved = JSON.parse(localStorage.getItem('sd-tech-accessibility-v1') || '{}');
+      if (saved && typeof saved === 'object') {
+        if (['1', '1.15', '1.3', '1.5'].includes(saved.size)) root.style.setProperty('--text-scale', saved.size);
+        ['contrast', 'spacing', 'links', 'motion'].forEach(key => root.toggleAttribute(`data-${key}`, saved[key] === true));
+      }
+    } catch {}
+  </script>
+</head>
+<body class="lost">
+  <canvas class="lost-room" aria-hidden="true"></canvas>
+  <p class="lost-number" aria-hidden="true">404</p>
+  {(['es', 'en'] as const).map(lang => { const c = copy[lang]; return (
+    <div class="lost-page" lang={lang} data-lost={lang}>
+      <header class="lost-bar"><Brand href={`${base}${lang}/`}/><a href={waLink(c.message)} target="_blank" rel="noopener noreferrer">{c.talk} <span aria-hidden="true">↗</span></a></header>
+      <main class="lost-text">
+        <p class="lost-code">Error 404</p>
+        <h1>{c.title.split(' ').map((word, i) => <>{i ? ' ' : ''}<span class="lost-word">{word}</span></>)}</h1>
+        <p class="lost-lead">{c.text} <span class="lost-hint" data-touch={c.touch} data-ask={c.ask} data-mouse={c.mouse}></span></p>
+        <div class="lost-go"><a href={`${base}${lang}/`}>{c.home}</a><button type="button" hidden>{c.shake}</button></div>
+      </main>
+    </div>
+  ); })}
+</body>
+</html>
+<script>
+  const page = document.querySelector<HTMLElement>(`[data-lost=${document.documentElement.lang}]`)!, canvas = document.querySelector<HTMLCanvasElement>('.lost-room')!;
+  const hint = page.querySelector<HTMLElement>('.lost-hint')!, button = page.querySelector('button')!, touch = matchMedia('(hover:none) and (pointer:coarse)').matches;
+  // Before the things are placed, because they rest under the text.
+  hint.textContent = (touch ? hint.dataset.touch : hint.dataset.mouse)!; button.hidden = false;
+  import('../scripts/lost').then(m => m.start(canvas, page.querySelector('.lost-text')!, [...page.querySelectorAll<HTMLElement>('.lost-word')])).then(room => {
+    document.body.classList.add('is-floating'); (window as any).lost = room;
+    if (room.calm) { button.hidden = true; hint.textContent = hint.dataset.mouse!; return; }
+    button.addEventListener('click', () => { void room.shake(); });
+    if (touch) setTimeout(() => { if (room.waiting()) hint.textContent = hint.dataset.ask!; }, 1200);
+  }).catch(() => { canvas.remove(); button.hidden = true; hint.textContent = ''; });
+</script>
+<style is:global>
+  .lost{min-height:100dvh;background:#07111F;color:var(--sd-white);overflow-x:hidden}
+  .lost-room{position:fixed;inset:0;width:100%;height:100%;opacity:0;touch-action:pinch-zoom;transition:opacity .35s}.is-floating .lost-room{opacity:1}.is-floating .lost-room.is-behind{opacity:.35}
+  .js:lang(es) [data-lost=en],.js:lang(en) [data-lost=es]{display:none}
+  .lost-page{position:relative;pointer-events:none}.lost-page :is(a,button,.lost-word){pointer-events:auto}
+  .lost-bar{display:flex;align-items:center;justify-content:space-between;gap:20px;max-width:1240px;margin:0 auto;padding:max(18px,env(safe-area-inset-top)) 24px 0}
+  .lost-bar>a:last-child{display:inline-flex;align-items:center;gap:.4em;min-height:44px;font-size:.95rem;color:var(--sd-muted)}.lost-bar>a:last-child:hover{color:var(--sd-white)}
+  .lost-text{max-width:900px;margin:0 auto;padding:clamp(10px,3.5vh,40px) 24px 0;text-align:center}
+  .lost-code{color:var(--sd-cyan);font-weight:700;font-size:.95rem}
+  .lost h1{margin:10px 0 0;font-size:clamp(2.35rem,min(6.6vw,9.4vh),5rem);line-height:1.04;letter-spacing:-.04em;text-wrap:balance}
+  .lost-word{display:inline-block;will-change:transform;touch-action:none;user-select:none;-webkit-user-select:none;cursor:grab;text-shadow:0 2px 18px #07111f}.is-holding,.is-holding *{cursor:grabbing!important}
+  .lost-lead{max-width:34em;margin:14px auto 0;color:#D3DEEA;font-size:1.05rem;line-height:1.55;text-wrap:balance;text-shadow:0 1px 10px #07111f}
+  .lost-go{position:relative;z-index:1;display:flex;flex-wrap:wrap;justify-content:center;gap:10px;margin-top:20px}
+  .lost-go>*{display:inline-flex;align-items:center;min-height:48px;padding:0 22px;border-radius:26px;font-weight:700;font-size:1rem}.lost-go [hidden]{display:none}
+  .lost-go a{background:var(--sd-cyan);color:#07111F}.lost-go a:hover{background:#5ad9f6}
+  .lost-go button{border:0;background:#ffffff1c;color:var(--sd-white);box-shadow:inset 0 0 0 1px #ffffff3d,inset 0 1px 0 #ffffff4d;backdrop-filter:blur(10px)}.lost-go button:hover{background:#ffffff30}
+  /* Without 3D: the number, still. */
+  .lost-number{position:fixed;inset:auto 0 0;margin:0;text-align:center;font-weight:700;font-size:min(46vw,46vh);line-height:.9;letter-spacing:-.05em;color:#0f2c5c;transition:opacity .3s}.js .lost-number{opacity:0;animation:lost-late .3s 4s forwards}.is-floating .lost-number{display:none}
+  @keyframes lost-late{to{opacity:1}}
+  html:not(.js) .lost-number{display:none}html:not(.js) .lost-page+.lost-page{margin-top:60px}
+  /* Short phones: everything a little closer, to leave room for the things. */
+  @media (max-width:599px) and (max-height:700px){.lost-text{padding-top:2px}.lost h1{margin-top:4px;font-size:clamp(1.65rem,8.2vw,2.1rem)}.lost-lead{margin-top:8px;font-size:1rem;line-height:1.45}.lost-go{margin-top:12px}}
+  /* A phone lying down: the text on one side and the things on the other. */
+  @media (min-width:600px) and (max-height:480px){.lost-bar{padding-top:10px}.lost-text{max-width:none;width:50%;margin:0;padding:6px 0 0 max(24px,env(safe-area-inset-left));text-align:left}.lost h1{font-size:clamp(1.8rem,4.6vw,2.6rem)}.lost-lead{margin:8px 0 0}.lost-go{justify-content:flex-start;margin-top:14px}}
+</style>
