@@ -39,9 +39,11 @@
 .cb-form input{flex:1;min-width:0;min-height:50px;padding:10px 16px;border:1.5px solid var(--cb-muted);border-radius:calc(var(--cb-r)*.9);background:var(--cb-bubble);color:var(--cb-ink);font:500 1rem var(--cb-body)}.cb .cb-form input:focus-visible{outline-width:2px;outline-offset:0}.cb-form input::placeholder{color:var(--cb-muted);opacity:1}
 .cb-form button{display:grid;place-items:center;flex:none;width:50px;border:0;border-radius:calc(var(--cb-r)*.9);background:var(--cb-accent);color:var(--cb-accent-ink);cursor:pointer}.cb-form button:hover svg{transform:translateX(3px)}.cb-form svg{transition:transform .25s}
 .cb-note{margin:0;padding:0 16px 14px;color:var(--cb-muted);font:500 .82rem/1.45 var(--cb-body)}.cb-note a{color:var(--cb-ink);font-weight:700}
+/* With the keyboard open there is only room for the conversation and the field. */
+.has-keys .cb-note{display:none}.has-keys .cb-form{padding-bottom:12px}
 body:has(.cb:not([hidden])) .sd-foot{padding-bottom:100px}
 html:has(.cb-chat:modal){overflow:hidden}
-@media(max-width:640px),(max-height:480px){.cb-chat{inset:0;width:100%;max-width:none;height:100dvh;border-radius:0}.cb-ico{width:58px;height:58px}}
+@media(max-width:640px),(max-height:480px){.cb-chat{inset:var(--seen-top,0px) 0 auto;width:100%;max-width:none;height:var(--seen-height,100dvh);border-radius:0}.cb-ico{width:58px;height:58px}}
 @media(hover:none){.cb-fab:focus-visible .cb-tip{max-width:0;opacity:0;padding:0}}
 @keyframes cb-land{from{transform:translateY(120px) scale(.6)}}
 @keyframes cb-open{from{opacity:0;transform:translateY(26px) scale(.96)}}

@@ -2,6 +2,8 @@
 // of src/data/chatbots/sdtech.ts are used. The conversation lives in this tab, so that it goes on when the visitor opens
 // another page, and it is erased when the tab is closed or with "start over".
 import { assistantCopy, places, ready } from '../data/chatbots/sdtech';
+import { focusChat } from './chatbot/early';
+import { typeIn } from './type-in';
 import { answer, summarize, type Reply, type Said, type Summary } from './chatbot/service';
 
 type Lang = 'es' | 'en';
@@ -39,7 +41,7 @@ export function startAssistant(box: HTMLElement) {
   function options(list: string[] = []) {
     if (!list.length) return;
     const row = el('div', 'cb-options');
-    list.forEach((o, i) => { const b = el('button', '', o); b.type = 'button'; b.style.setProperty('--i', String(i)); b.addEventListener('click', () => { input.focus({ preventScroll: true }); send(o); }); row.append(b); });
+    list.forEach((o, i) => { const b = el('button', '', o); b.type = 'button'; b.style.setProperty('--i', String(i)); b.addEventListener('click', () => { focusChat(box); send(o); }); row.append(b); });
     log.append(row);
   }
   function bubble(t: Turn) {
@@ -49,6 +51,7 @@ export function startAssistant(box: HTMLElement) {
     const place = t.link && Object.hasOwn(places, t.link) ? places[t.link] : undefined;
     if (place) { const row = el('div', 'cb-actions'), a = el('a', '', place.label[lang]); a.href = base + place.href.replace('{l}', lang); row.append(a); b.append(row); }
     log.append(b);
+    return b;
   }
   const clean = () => log.querySelectorAll('.cb-options').forEach(o => o.remove());
 
@@ -82,16 +85,16 @@ export function startAssistant(box: HTMLElement) {
       await wait(600 - (Date.now() - start)); dots.remove(); if (now !== round) return;
       if (withAi && !ai && !told) { told = true; log.append(el('p', 'sa-off', c.offline)); }
       const turn: Turn = { role: 'assistant', text: reply.text, options: reply.options, link: reply.link }; turns.push(turn); save();
-      clean(); bubble(turn);
+      clean(); const said = bubble(turn); down(); await typeIn(said); if (now !== round) return;
       if (reply.close !== 'no') void hand(); else options(reply.options);
       down();
     });
   }
-  function begin() { log.replaceChildren(); bubble({ role: 'assistant', text: c.hello }); if (!turns.length) options(c.start); }
+  function begin() { log.replaceChildren(); const hello = bubble({ role: 'assistant', text: c.hello }); if (!turns.length) { void typeIn(hello, { wait: 250 }); options(c.start); } }
   function restart() { round++; turns = []; told = false; queue = Promise.resolve(); try { sessionStorage.removeItem(KEY); } catch { /* Nothing was kept. */ } begin(); input.value = ''; }
 
   form.addEventListener('submit', e => { e.preventDefault(); send(input.value); input.value = ''; });
-  $('[data-sa-restart]').addEventListener('click', () => { restart(); input.focus(); });
+  $('[data-sa-restart]').addEventListener('click', () => { restart(); focusChat(box); });
   $('[data-sa-person]').addEventListener('click', () => {
     if (turns.some(t => t.role === 'user')) { clean(); void hand(); return; }
     bubble({ role: 'assistant', text: c.empty }); down(); input.focus();

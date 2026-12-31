@@ -1,0 +1,84 @@
+---
+// Shell of the legal pages: each part is <section class="lg-part"><h2/><div class="lg-body"/></section>. The text types
+// itself quickly as each part reaches the screen; it is always complete in the page (src/scripts/type-in.ts).
+import '../styles.css';
+import '../styles/type-in.css';
+import Brand from './Brand.astro';
+import TerminalTitle from './TerminalTitle.astro';
+import sansFont from '../assets/sd-sans.woff2?url';
+import sansBoldFont from '../assets/sd-sans-bold.woff2?url';
+const { title, description, eyebrow, first, second, back = { href: 'es/', label: 'Volver al inicio' } } = Astro.props as { title: string; description: string; eyebrow: string; first: string; second: string; back?: { href: string; label: string } };
+const base = import.meta.env.BASE_URL;
+---
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8"/><meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <title>{title}</title><meta name="description" content={description}/><meta name="theme-color" content="#07111F"/>
+  <link rel="preload" href={sansFont} as="font" type="font/woff2" crossorigin/><link rel="preload" href={sansBoldFont} as="font" type="font/woff2" crossorigin/>
+  <link rel="icon" href={`${base}favicon.ico`} sizes="any"/><link rel="icon" href={`${base}favicon-32.png`} type="image/png" sizes="32x32"/>
+  <script is:inline>
+    try {
+      const saved = JSON.parse(localStorage.getItem('sd-tech-accessibility-v1') || '{}');
+      if (saved && typeof saved === 'object') {
+        if (['1', '1.15', '1.3', '1.5'].includes(saved.size)) document.documentElement.style.setProperty('--text-scale', saved.size);
+        ['contrast', 'spacing', 'links', 'motion'].forEach(key => document.documentElement.toggleAttribute(`data-${key}`, saved[key] === true));
+      }
+    } catch {}
+    // The text waits hidden only while the effect loads. If it does not, everything is shown.
+    if ('highlights' in CSS && !matchMedia('(prefers-reduced-motion: reduce)').matches && !document.documentElement.hasAttribute('data-motion')) {
+      document.documentElement.dataset.typing = 'wait';
+      setTimeout(() => { delete document.documentElement.dataset.typing; }, 1600);
+    }
+  </script>
+</head>
+<body class="lg">
+  <a class="skip" href="#contenido">Saltar al contenido</a>
+  <header class="lg-bar"><Brand href={`${base}es/`} /><a href={base + back.href}><span aria-hidden="true">← </span>{back.label}</a></header>
+  <main id="contenido">
+    <div class="lg-top"><p class="eyebrow">{eyebrow}</p><TerminalTitle first={first} second={second} /></div>
+    <slot />
+  </main>
+</body>
+</html>
+<script>
+  import { canType, typeIn } from '../scripts/type-in';
+  const parts = [...document.querySelectorAll<HTMLElement>('.lg-part,.lg-key')];
+  if (canType() && 'IntersectionObserver' in window) {
+    parts.forEach(p => p.classList.add('is-waiting'));
+    const seen = new IntersectionObserver(entries => entries.filter(e => e.isIntersecting).forEach((e, i) => {
+      const part = e.target as HTMLElement; seen.unobserve(part);
+      // Those that arrive together start one after another.
+      setTimeout(() => { void typeIn(part, { least: 700, most: 1300 }); part.classList.remove('is-waiting'); }, i * 160 + (part.matches('.lg-key') ? 500 : 0));
+    }), { rootMargin: '0px 0px -6% 0px' });
+    parts.forEach(p => seen.observe(p));
+  }
+  delete document.documentElement.dataset.typing;
+</script>
+<style is:global>
+  .lg-bar{display:flex;align-items:center;justify-content:space-between;gap:20px;max-width:1160px;margin:0 auto;padding:22px 24px}
+  .lg-bar>a:last-child,.lg-end a{display:inline-flex;align-items:center;min-height:44px;color:var(--sd-muted);font-size:.95rem;white-space:pre}.lg-bar>a:last-child:hover,.lg-end a:hover{color:var(--sd-white)}
+  .lg main{max-width:1160px;margin:0 auto;padding:clamp(36px,7vw,90px) 24px 90px}
+  .lg-top .eyebrow{color:var(--sd-cyan)}
+  .lg h1{margin:18px 0 0;font-size:clamp(2.6rem,8vw,5.4rem);line-height:1.04;letter-spacing:-.045em;text-wrap:balance}.lg h1 em{color:var(--sd-cyan);font-style:normal}
+  .lg-date{margin-top:22px;color:var(--sd-muted);font-size:1rem;line-height:1.6}
+  .lg main a:not(.lg-end a){text-decoration:underline;text-decoration-color:var(--sd-cyan);text-underline-offset:4px;overflow-wrap:anywhere}.lg main a:hover{color:var(--sd-cyan)}
+  /* The three things most people come to check. */
+  .lg-key{display:grid;margin:clamp(40px,6vw,64px) 0 0;padding:clamp(8px,2vw,18px) clamp(20px,4vw,40px);border-radius:28px;list-style:none;background:linear-gradient(150deg,#0b2b66,var(--sd-navy) 60%);box-shadow:inset 0 0 0 1px #ffffff1f,inset 0 1.5px 1px #ffffff47}
+  .lg-key li{display:flex;gap:.7em;padding:clamp(16px,2.4vw,24px) 0;font-size:clamp(1.15rem,2.5vw,1.5rem);font-weight:700;line-height:1.35;letter-spacing:-.01em}.lg-key li+li{border-top:1px solid #ffffff24}
+  .lg-key li::before{content:"\003E";flex:none;color:var(--sd-cyan)}
+  .lg-part{padding:clamp(34px,5vw,56px) 0;border-top:1px solid var(--line);transition:opacity .2s}
+  .lg-date+.lg-part,.lg-key+.lg-part{margin-top:clamp(40px,6vw,64px)}
+  .lg-part h2{font-size:clamp(1.45rem,3vw,1.9rem);line-height:1.2;letter-spacing:-.025em;text-wrap:balance}
+  .lg-body{display:grid;gap:1.1em;max-width:66ch;margin-top:18px;color:#D3DEEA;font-size:1.0625rem;line-height:1.7}
+  .lg-body strong{color:var(--sd-white)}
+  .lg-body ul{display:grid;gap:.6em;margin:0;padding:0;list-style:none}
+  .lg-body li{position:relative;padding-left:1.5em}.lg-body li::before{content:"\203A";position:absolute;left:.2em;color:var(--sd-cyan);font-weight:700}
+  .lg-body .lg-short{grid-template-columns:repeat(auto-fit,minmax(min(100%,15em),1fr));column-gap:1.6em}
+  .lg-second{margin-top:40px;padding:clamp(56px,8vw,96px) 0 clamp(36px,5vw,56px);border-top:1px solid var(--sd-cyan)}.lg-second h2{margin-top:16px;font-size:clamp(2rem,5vw,3.4rem);line-height:1.08;letter-spacing:-.04em}
+  .lg-end{display:flex;flex-wrap:wrap;gap:6px 32px;padding-top:28px;border-top:1px solid var(--line)}
+  .is-waiting,html[data-typing=wait] :is(.lg-part,.lg-key){opacity:0}
+  html[data-contrast] .lg-body{color:#fff}
+  @media(min-width:900px){.lg-part{display:grid;grid-template-columns:minmax(0,4fr) minmax(0,8fr);gap:48px}.lg-part h2{position:sticky;top:36px;align-self:start}.lg-body{margin-top:4px}}
+  @media print{.is-waiting{opacity:1}::highlight(untyped){color:inherit}}
+</style>
